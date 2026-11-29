@@ -6822,25 +6822,68 @@ function DOC(){var D={};try{D=JSON.parse(localStorage.getItem('muh.doc')||'{}')}
 var MFR={'يناير':'janvier','فبراير':'février','مارس':'mars','أبريل':'avril','ماي':'mai','يونيو':'juin','يوليوز':'juillet','غشت':'août','شتنبر':'septembre','أكتوبر':'octobre','نونبر':'novembre','دجنبر':'décembre'};
 function sessOf(o){var c=(window.EX6&&window.EX6.cfg)||{},m=c.month,y=c.year;if(!m)return o.ar?'………………':'………………';return o.ar?m+' '+y:(MFR[m]||m)+' '+y}
 function pt(x){return String(x).replace('.',',')}
+function examArabicPointLabel(x){var n=Number(x),v=pt(n);if(Math.abs(n-1)<0.0001)return 'نقطة واحدة';if(Math.abs(n-2)<0.0001)return 'نقطتان';return v+(n<2?' نقطة':' نقط')}
 var B='#000';
 function schoolYear(){var c=(window.EX6&&window.EX6.cfg)||{},y=Number(c.year)||2027,m=c.month||'يناير',i=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'].indexOf(m);return i>=8?y+'/'+(y+1):(y-1)+'/'+y}
-function head(o){/* تخطيط مطابق لنموذج التجميعية: المتعلم يسارا، عنوان الامتحان وسطا، بيانات المؤسسة يمينا */
- var D=DOC(),v=function(x){return x?E(x):'………………………'},logo=window.LOGO_MIN?'<img src="'+window.LOGO_MIN+'" alt="" style="height:42px;max-width:76px;object-fit:contain;display:block;margin:0 auto 3px">':'';
- var tit=o.ar?'الامتحان الموحد المحلي على صعيد المؤسسة':'Examen normalisé local';
+function head(o){
+ var D=DOC(),v=function(x){return x?E(x):'………………………'},logo='<img class="ministry-logo" src="./ministry-logo.jpg" alt="وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل" style="display:block;width:170px;max-width:95%;height:105px;object-fit:contain;margin:0 auto 3px;background:#fff">';
+ var tit=o.ar?'الامتحان الموحد المحلي على صعيد المؤسسة':'Examen normalisé local au niveau de l’établissement';
  var s2=o.ar?'دورة '+sessOf(o):'Session : '+sessOf(o);
  var sub=o.ar?'امتحان مادة '+E(o.sub):'Examen de '+E(o.sub);
- var level=o.ar?'السنة السادسة ابتدائي':'Sixième année primaire';
- var info=o.ar?['الأكاديمية الجهوية: '+v(D.acad),'المديرية الإقليمية: '+v(D.dir),'المؤسسة: '+v(D.school),'السنة الدراسية: '+schoolYear(),'مدة الامتحان: '+E(o.dur)]:['Académie : '+v(D.acad),'Direction provinciale : '+v(D.dir),'Établissement : '+v(D.school),'Année scolaire : '+schoolYear(),'Durée de l’examen : '+E(o.dur)];
- var student=o.ar?'<b>اسم ونسب المتعلم:</b><div style="border-bottom:1px dotted #555;height:20px;margin:0 0 4px"></div><b>رقم الامتحان:</b><div style="border-bottom:1px dotted #555;height:18px;margin:0 0 4px"></div><b>النقطة:</b> <span style="white-space:nowrap"><span style="display:inline-block;border-bottom:1px solid #222;width:30px;height:17px;vertical-align:middle"></span> /<b class="exam-total">'+o.tot+'</b></span>':'<b>Nom et prénom de l’apprenant :</b><div style="border-bottom:1px dotted #555;height:20px;margin:0 0 4px"></div><b>N° d’examen :</b><div style="border-bottom:1px dotted #555;height:18px;margin:0 0 4px"></div><b>Note :</b> <span style="white-space:nowrap"><span style="display:inline-block;border-bottom:1px solid #222;width:30px;height:17px;vertical-align:middle"></span> /<b class="exam-total">'+o.tot+'</b></span>';
- var studentCell='<td style="width:27%;border:1px solid '+B+';padding:5px 7px;vertical-align:middle;text-align:start;font-size:12px;line-height:1.65">'+student+'</td>';
- var centerCell='<td style="width:43%;border:1px solid '+B+';padding:5px 6px;vertical-align:middle;text-align:center">'+logo+'<div style="font:800 16px Cairo,Tahoma,sans-serif;color:'+B+';line-height:1.45">'+tit+'</div><div style="font:700 13px Cairo,Tahoma,sans-serif;margin-top:2px">'+level+'</div><div style="font:700 13px Cairo,Tahoma,sans-serif">'+s2+'</div><div style="font:700 13px Cairo,Tahoma,sans-serif">'+sub+'</div></td>';
- var infoCell='<td style="width:30%;border:1px solid '+B+';padding:5px 7px;vertical-align:middle;text-align:start;font-size:11.5px;line-height:1.75">'+info.join('<br>')+'</td>';
+ var level=o.ar?'السنة السادسة من التعليم الابتدائي':'Sixième année de l’enseignement primaire';
+ var info=o.ar?['الأكاديمية الجهوية للتربية والتكوين: '+v(D.acad),'المديرية الإقليمية: '+v(D.dir),'المؤسسة: '+v(D.school),'السنة الدراسية: '+schoolYear()]:['Académie régionale : '+v(D.acad),'Direction provinciale : '+v(D.dir),'Établissement : '+v(D.school),'Année scolaire : '+schoolYear()];
+ var score=o.tot>10?(o.ar?'<b>النقطة النهائية:</b> <span class="exam-score-line"></span> /<b class="exam-total">'+o.tot+'</b> = <span class="exam-score-line"></span> /10':'<b>Note finale :</b> <span class="exam-score-line"></span> /<b class="exam-total">'+o.tot+'</b> = <span class="exam-score-line"></span> /10'):(o.ar?'<b>النقطة:</b> <span class="exam-score-line"></span> /<b class="exam-total">'+o.tot+'</b>':'<b>Note :</b> <span class="exam-score-line"></span> /<b class="exam-total">'+o.tot+'</b>');
+ var student=o.ar?'<b>اسم ونسب المتعلم:</b><div class="exam-fill-line"></div><b>رقم الامتحان:</b><div class="exam-fill-line"></div>'+score:'<b>Nom et prénom de l’apprenant :</b><div class="exam-fill-line"></div><b>N° d’examen :</b><div class="exam-fill-line"></div>'+score;
+ var studentCell='<td class="exam-header-student" style="width:27%;border:1px solid '+B+';padding:6px 8px;vertical-align:middle;text-align:start;font-size:12px;line-height:1.7">'+student+'<div style="margin-top:5px">'+(o.ar?'مدة الامتحان: ':'Durée de l’examen : ')+E(o.dur)+'</div></td>';
+ var centerCell='<td class="exam-header-center" style="width:43%;border:1px solid '+B+';padding:5px 7px;vertical-align:middle;text-align:center">'+logo+'<div style="font:900 16px Cairo,Tahoma,sans-serif;color:'+B+';line-height:1.4">'+tit+'</div><div style="font:700 13px Cairo,Tahoma,sans-serif;margin-top:2px">'+level+'</div><div style="font:700 13px Cairo,Tahoma,sans-serif">'+s2+'</div><div style="font:800 13px Cairo,Tahoma,sans-serif">'+sub+'</div></td>';
+ var infoCell='<td class="exam-header-info" style="width:30%;border:1px solid '+B+';padding:6px 8px;vertical-align:middle;text-align:start;font-size:11.5px;line-height:1.85">'+info.join('<br>')+'</td>';
  var cells=o.ar?infoCell+centerCell+studentCell:studentCell+centerCell+infoCell,dir=o.ar?'rtl':'ltr';
- return '<div dir="'+dir+'" style="font-family:Cairo,Tahoma,sans-serif;margin-bottom:10px"><table class="plain" style="width:100%;table-layout:fixed;border:1.8px solid '+B+';border-collapse:collapse;background:#fff"><tr>'+cells+'</tr></table></div>'}
-function band(t,p,ar){return '<div style="margin:14px 0 6px;break-after:avoid;page-break-after:avoid"><span style="display:inline-block;background:#000;color:#fff;border-radius:'+(ar?'0 22px 22px 0':'22px 0 0 22px')+';padding:4px 20px;font:700 17px Cairo,Tahoma,sans-serif">'+t+' ('+(ar?pt(p)+' نقط':pt(p)+' pts')+')</span></div>'}
-function Q(n,body,p,ar){return '<div style="display:flex;gap:8px;margin:7px 0;break-inside:avoid"><div style="flex:1;line-height:1.9">'+(n?'<b>'+n+'</b> ':'')+body+'</div><div style="width:46px;flex:none;text-align:center;color:#000;font-weight:700;border-inline-start:1.5px dashed #555;font-size:14px;display:flex;align-items:center;justify-content:center" dir="ltr">'+pt(p)+(ar?'ن':'')+'</div></div>'}
+ return '<div class="exam-header" dir="'+dir+'" style="font-family:Cairo,Tahoma,sans-serif;margin-bottom:10px"><table class="plain" style="width:100%;table-layout:fixed;border:1.8px solid '+B+';border-collapse:collapse;background:#fff"><tr>'+cells+'</tr></table></div>';
+}
+function band(t,p,ar){return '<div class="exam-band" style="margin:12px 0 6px;break-after:avoid;page-break-after:avoid"><span>'+t+' ('+(ar?examArabicPointLabel(p):pt(p)+' pts')+')</span></div>'}
+function Q(n,body,p,ar){return '<div class="exam-question" style="display:flex;gap:8px;margin:7px 0;break-inside:avoid"><div style="flex:1;line-height:1.9">'+(n?'<b>'+n+'</b> ':'')+body+'</div><div class="exam-q-points" style="width:46px;flex:none;text-align:center;color:#000;font-weight:700;border-inline-start:1.5px dashed #555;font-size:14px;display:flex;align-items:center;justify-content:center" dir="ltr">'+pt(p)+(ar?'ن':'')+'</div></div>'}
 function dots(k,w){var s='';for(var i=0;i<(k||1);i++)s+='<div style="border-bottom:1px dotted #777;height:24px"></div>';return s}
-function ktitle(ar){return '<div class="pgsep" style="page-break-before:always;break-before:page"></div><h3>'+(ar?'عناصر الإجابة':'Éléments de réponse')+'</h3>'}
+function ktitle(ar){return '<h2 class="exam-key-title">'+(ar?'عناصر الإجابة وسلم التنقيط':'Éléments de réponse et barème')+'</h2>'}
+
+(function(){
+ if(document.getElementById('exam-document-print-style'))return;
+ var st=document.createElement('style');st.id='exam-document-print-style';
+ st.textContent=`
+ #f-out .exam-document{font-family:Cairo,Tahoma,Arial,sans-serif;color:#000;background:#fff;direction:rtl;line-height:1.75}
+ #f-out .exam-document[dir="ltr"]{direction:ltr}
+ #f-out .exam-document .exam-header table{border-collapse:collapse!important;width:100%!important;table-layout:fixed!important}
+ #f-out .exam-document .exam-header td{border:1.5px solid #000!important;background:#fff!important;color:#000!important;vertical-align:middle!important}
+ #f-out .exam-document .ministry-logo{display:block!important;filter:none!important;max-height:105px!important;object-fit:contain!important;background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ #f-out .exam-document .exam-fill-line{height:19px;border-bottom:1px dotted #444;margin:0 0 4px}
+ #f-out .exam-document .exam-score-line{display:inline-block;width:28px;height:17px;border-bottom:1px solid #000;vertical-align:middle;margin:0 2px}
+ #f-out .exam-document .exam-band{display:block!important;margin:12px 0 7px!important;padding:0!important;border:1px solid #000!important;background:#000!important;color:#fff!important;break-after:avoid!important;page-break-after:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ #f-out .exam-document .exam-band span{display:block!important;padding:5px 10px!important;background:#000!important;color:#fff!important;font:900 15px Cairo,Tahoma,sans-serif!important;text-align:right!important}
+ #f-out .exam-document[dir="ltr"] .exam-band span{text-align:left!important}
+ #f-out .exam-document .exam-lesson-label{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:8px 0 4px!important;padding:4px 7px!important;border:1px solid #777!important;background:#f4f4f4!important;color:#000!important;font-weight:800!important;break-after:avoid!important;page-break-after:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ #f-out .exam-document .exam-lesson-label *{color:#000!important;background:transparent!important}
+ #f-out .exam-document .rph3{font:800 14px Cairo,Tahoma,sans-serif!important;color:#000!important;border:0!important;border-bottom:1px solid #000!important;border-radius:0!important;padding:3px 0!important;margin:9px 0 5px!important;break-after:avoid!important;page-break-after:avoid!important}
+ #f-out .exam-document .rph3 span{font:700 12px Cairo,Tahoma,sans-serif!important;color:#000!important}
+ #f-out .exam-document .exam-question{break-inside:avoid!important;page-break-inside:avoid!important}
+ #f-out .exam-document .exam-source-document{border:1px solid #000!important;padding:8px 10px!important;margin:6px 0!important;background:#fff!important;color:#000!important;break-inside:avoid!important}
+ #f-out .exam-document table:not(.plain){border-collapse:collapse!important;width:100%!important}
+ #f-out .exam-document table:not(.plain) th,#f-out .exam-document table:not(.plain) td{border:1px solid #000!important;padding:5px 6px!important;color:#000!important}
+ #f-out .exam-document .exam-correction-page{break-before:page!important;page-break-before:always!important;margin-top:0!important}
+ #f-out .exam-document .exam-key-title{background:#000!important;color:#fff!important;border:1px solid #000!important;border-radius:0!important;padding:6px 10px!important;text-align:center!important;font:900 16px Cairo,Tahoma,sans-serif!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ #f-out .exam-document .exam-correction-header{margin-bottom:9px!important}
+ #f-out .exam-document .exam-score-summary th,#f-out .exam-document .exam-score-summary td{border:1px solid #000!important;padding:4px 7px!important;background:#fff!important;color:#000!important}
+ #f-out .exam-document .exam-rubric{border:1px solid #000!important;padding:8px 10px!important;margin-top:12px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #f-out .exam-document .exam-rubric h3{font:900 14px Cairo,Tahoma,sans-serif!important;border-bottom:1px solid #000!important;margin:0 0 6px!important;padding:0 0 4px!important}
+ #f-out .exam-document .exam-rubric li{margin:3px 0!important}
+ @media print{
+  #f-out .exam-document .exam-band,#f-out .exam-document .exam-band span,#f-out .exam-document .exam-key-title{background:#000!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  #f-out .exam-document .exam-header td{background:#fff!important}
+  #f-out .exam-document .exam-lesson-label{background:#f4f4f4!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  #f-out .exam-document .exam-correction-page{break-before:page!important;page-break-before:always!important}
+ }
+ `;
+ document.head.appendChild(st);
+})();
+
 
 /* ================= الرياضيات ================= */
 function dfmt(v,d){/* v: BigInt-like Number integer, d: decimals */var neg=v<0;v=Math.abs(v);var s=String(v);if(d>0){while(s.length<=d)s='0'+s;var a=s.slice(0,-d),b=s.slice(-d).replace(/0+$/,'');s=a.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(b?','+b:'')}else s=s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (neg?'-':'')+s}
@@ -7138,8 +7181,8 @@ var U=window.EX6&&window.EX6._u;
 if(!U)return;
 var E=U.E,band=U.band,Q=U.Q,dots=U.dots,head=U.head,RG=U.RG;
 var SRC={
-0:{sub:'اللغة العربية',ar:1,total:40,dur:'ساعة ونصف',sections:{
-read:{title:'أولا: القراءة والفهم',pts:12,variants:[
+0:{sub:'اللغة العربية',ar:1,total:50,dur:'ساعة ونصف',sections:{
+read:{title:'أولا: القراءة والفهم',pts:20,variants:[
 {source:'ص 32–38',intro:'<div style="font-weight:800;text-align:center;margin:6px">العمل التطوعي</div><p style="line-height:2;text-align:justify">العمل التطوعي عطاء يقدمه الإنسان لمساعدة غيره دون انتظار مقابل. فهو يقوي روح التضامن والتعاون، ويساعد المحتاجين على تجاوز الصعوبات. كما يستفيد المتطوع من استثمار وقته وتنمية مهاراته والشعور بالرضا. وتزداد أهمية هذا العمل عند الأزمات والكوارث، حين يتعاون الناس لتخفيف المعاناة.</p>',qs:[
 ['أحدد نوع النص: مقالة أم قصيدة أم رسالة؟',2,'مقالة.'],
 ['أختار عنوانا مناسبا للنص من بين: العمل التطوعي – الحضارة والتقدم – قيمة التسامح.',2,'العمل التطوعي.'],
@@ -7170,7 +7213,7 @@ lang:{title:'ثانيا: الظواهر اللغوية',pts:12,variants:[
 ['أحول «زر المريض وقف مع المحتاج» حسب الضمائر: أنتما، أنتم، أنتن.',2,'أنتما: زورا المريض وقفا مع المحتاج؛ أنتم: زوروا المريض وقفوا مع المحتاج؛ أنتن: زرن المريض وقفن مع المحتاج.'],
 ['أحدد اسم الفاعل واسم المفعول من «نظر»، وأذكر وزنيهما.',2,'ناظر: فاعل؛ منظور: مفعول.'] ]}
 ]},
-orth:{title:'ثالثا: الإملاء',pts:4,variants:[
+orth:{title:'ثانيا: الظواهر اللغوية – الإملاء',pts:3,variants:[
 {source:'ص 34–38',qs:[
 ['أتمم بالألف المناسبة: دعـ...، رمـ...، مزايـ...، الفتـ....',1.5,'دعا، رمى، مزايا، الفتى.'],
 ['أضع همزة الوصل أو القطع: ...يمان، ...جتهد، ...ستخراج، ...حسان.',1.5,'إيمان، اجتهد، استخراج، إحسان.'],
@@ -7180,7 +7223,7 @@ orth:{title:'ثالثا: الإملاء',pts:4,variants:[
 ['أكتب «ابن» أو «بن» في: عمر ... الخطاب؛ علي ... أبي طالب؛ ... بطوطة.',1,'عمر بن الخطاب؛ علي بن أبي طالب؛ ابن بطوطة.'],
 ['أضبط الكلمات بالشكل التام: المشاركين – الاعتبار – ديننا.',1,'تقبل الصيغ المضبوطة وفق سياق النص.'] ]}
 ]},
-write:{title:'رابعا: الكتابة',pts:12,variants:[
+write:{title:'ثالثا: الكتابة',pts:15,variants:[
 {source:'ص 35–38',qs:[
 ['أكتب طلبا موجها إلى مدير المؤسسة ألتمس فيه تخصيص ركن للقراءة لفائدة المتعلمين.',12,'شبكة التقويم: احترام عناصر الطلب (3 ن)، وضوح الموضوع والأفكار (3 ن)، سلامة الرصيد اللغوي والتراكيب (3 ن)، علامات الترقيم والإملاء (1.5 ن)، التنظيم والخط المقروء (1.5 ن).',8] ]},
 {source:'ص 60–63',intro:'<p style="line-height:1.9">موضوع الكتابة: يرغب صديق أجنبي في التعرف على مدينة مغربية. اكتب إليه رسالة تعرفه فيها بمدينة مراكش، وتصف بعض معالمها السياحية، وتشجعه على زيارتها.</p>',qs:[
@@ -7279,7 +7322,7 @@ prod:{title:'VI. Production de l’écrit',pts:7,variants:[
 ]}
 }},
 2:{sub:'الرياضيات',ar:1,total:40,dur:'ساعة ونصف',sections:{
-count:{title:'المجال الأول: الأعداد والحساب',pts:13,variants:[
+count:{title:'المجال الأول: الأعداد والحساب',pts:16,variants:[
 {source:'ص 3–5',qs:[
 ['أضع وأنجز العمليات عموديا:<table dir="ltr" style="width:100%;border-collapse:collapse;margin:6px 0"><tr><td style="border:1px solid #777;padding:7px">(341 763,84 − 337 309) × 2,5</td><td style="border:1px solid #777;padding:7px">376,74 ÷ 4,6</td></tr></table>',4,'11 137,1 ؛ 81,9.'],
 ['أكمل كتابة العددين بالحروف والأرقام: <span dir="ltr" style="unicode-bidi:isolate">78 005 000,4</span> ؛ «سبعة ملايين وثمان مئة وثلاثة وستون ألفا ومئتان».',2,'ثمانية وسبعون مليونا وخمسة آلاف وأربعة أعشار؛ 7 863 200.'],
@@ -7306,7 +7349,7 @@ count:{title:'المجال الأول: الأعداد والحساب',pts:13,var
 ['أحدد قواسم العدد 32.',2,'1، 2، 4، 8، 16، 32.'],
 ['يدخر سعيد 1200 درهم شهريا. أحسب ادخاره في سنة، وعدد الأشهر اللازمة لادخار 21 600 درهم.',3,'14 400 درهم؛ 18 شهرا.'] ]}
 ]},
-geo:{title:'المجال الثاني: الهندسة',pts:11,variants:[
+geo:{title:'المجال الثاني: الهندسة',pts:4,variants:[
 {source:'ص 3–4',qs:[
 ['أنشئ نقطتين مختلفتين A وB، ثم مستقيما d1 يمر من A، ومستقيما d2 عموديا على d1 ويمر من A، ومستقيما d3 عموديا على d2 ويمر من B.<div style="height:92px;border:1px solid #777;margin:6px 0"></div>',4,'الإنشاء بالأدوات الهندسية؛ يستنتج أن d1 وd3 متوازيان لأنهما عموديان على d2.'],
 ['أنشئ دائرة نصف قطرها 2 cm.<div style="height:80px;border:1px solid #777;margin:6px 0"></div>',3,'دائرة مركزها مختار ونصف قطرها 2 cm.'],
@@ -7325,7 +7368,7 @@ geo:{title:'المجال الثاني: الهندسة',pts:11,variants:[
 ['ماذا تستنتج بالنسبة للمستقيمين F وd1؟',2,'المستقيمان F وd1 متوازيان لأنهما عموديان على المستقيم E.'],
 ['أرسم متوازي الأضلاع ABCD حيث <span dir="ltr" style="unicode-bidi:isolate">AB=5 cm</span> و<span dir="ltr" style="unicode-bidi:isolate">BC=4 cm</span>.<div style="height:82px;border:1px solid #777;margin:6px 0"></div>',3,'متوازي أضلاع صحيح، أضلاعه المتقابلة متوازية ومتساوية.'] ]}
 ]},
-measure:{title:'المجال الثالث: القياس',pts:13,variants:[
+measure:{title:'المجال الثالث: القياس',pts:17,variants:[
 {source:'ص 7–8',qs:[
 ['أحول الوحدات التالية إلى ما هو مطلوب:<div dir="ltr" style="text-align:left;line-height:1.9;margin:5px 0">8 hm 7 dam 2 m = … m<br>15,23 q = … t<br>542 cm³ = … l<br>1,15 Go = … Mo</div>',8,'872 m؛ 1,523 t؛ 0,542 l؛ 1 150 Mo (وفق التحويل العشري المعتمد في النموذج).'],
 ['خزان مكعب طول حرفه 2 m. أحسب حجمه بالمتر المكعب ثم باللتر.',5,'V=2×2×2=8 m³؛ 8 000 l.'] ]},
@@ -7359,8 +7402,8 @@ data:{title:'المجال الرابع: تنظيم ومعالجة البيانا
 ['مخطط رفع الأثقال:<table style="width:100%;border-collapse:collapse;margin:6px 0"><tr><th>الاسم</th><th>فريد</th><th>عمر</th><th>خالد</th><th>علي</th></tr><tr><th>الوزن (kg)</th><td dir="ltr">270</td><td dir="ltr">210</td><td dir="ltr">180</td><td dir="ltr">240</td></tr></table>أنظم القيم في جدول وأحدد صاحب أكبر وزن.',3,'الجدول بالقيم المعطاة؛ أكبر وزن لفريد (270 kg).'] ]}
 ]}
 }},
-3:{sub:'الاجتماعيات',ar:1,total:10,dur:'ساعة ونصف',sections:{
-history:{title:'التاريخ',pts:4,variants:[
+3:{sub:'الاجتماعيات',ar:1,total:30,dur:'45 دقيقة',sections:{
+history:{title:'التاريخ',pts:10,variants:[
 {source:'ص 54–56',intro:'<p style="line-height:1.9">عُثر في جبل إيغود قرب اليوسفية على بقايا بشرية أثناء استخراج معدن الباريت سنة 1960. وأظهرت الدراسات اللاحقة أن البقايا تعود إلى الإنسان العاقل، وأن عمرها يقارب 315 ألف سنة، مما جعل الموقع ذا أهمية عالمية في دراسة تاريخ الإنسان.</p>',qs:[
 ['أملأ بطاقة دراسة الحدث: موضوع النص، زمن الحدث، مكانه، وسبب اكتشاف البقايا.',2,'الموضوع: بقايا الإنسان العاقل بجبل إيغود؛ الزمن: 1960؛ المكان: جبل إيغود/اليوسفية؛ السبب: العثور على جمجمة أثناء استخراج الباريت.'],
 ['ما العمر الذي نُسب إلى أقدم بقايا الإنسان العاقل المذكورة؟',1,'نحو 315 000 سنة.'],
@@ -7370,7 +7413,7 @@ history:{title:'التاريخ',pts:4,variants:[
 ['ما اسم العدوتين اللتين ارتبطتا بمدينة فاس، وما التاريخان الواردان في التصحيح؟',1,'عدوة الأندلس (808م) وعدوة القرويين (908م).'],
 ['أحدد السنة الهجرية التي تذكرها الوثيقة لبدء بناء عدوة القرويين.',1,'192 هـ. تنبيه للمصحح: يورد تصحيح نموذج آخر في التجميعية تاريخ 908م لعدوة القرويين؛ أُبقي التاريخان مرتبطين بموضعيهما في المصدر دون توحيد.'] ]}
 ]},
-geography:{title:'الجغرافيا',pts:3,variants:[
+geography:{title:'الجغرافيا',pts:10,variants:[
 {source:'ص 54–56، 64–66',qs:[
 ['أذكر القارات الست كما وردت في تصحيح هذا النموذج.',1,'إفريقيا، أوقيانوسيا، أوروبا، آسيا، أمريكا، القارة المتجمدة الجنوبية. ملاحظة: نموذج الخريطة في صفحة أخرى يفصل أمريكا الشمالية والجنوبية ويستعمل تصنيفا مختلفا.'],
 ['أكمل: يقع المغرب في شمال غرب قارة …، ويحده شرقا … وجنوبا …، ويطل غربا على … وشمالا على … .',1,'إفريقيا؛ الجزائر؛ موريتانيا؛ المحيط الأطلسي؛ البحر الأبيض المتوسط.'],
@@ -7380,7 +7423,7 @@ geography:{title:'الجغرافيا',pts:3,variants:[
 ['أكتب صحيحا أو خطأ: خط الاستواء هو الخط الأصلي لخطوط العرض؛ يقع المغرب شرق غرينيتش؛ يقع المغرب في أقصى غرب شمال إفريقيا.',1,'صحيح؛ خطأ؛ صحيح.'],
 ['أذكر المناخين السائدين بالمغرب، وأوضح لماذا يختلف التوقيت في العالم.',1,'المتوسطي والصحراوي؛ يختلف التوقيت بسبب اختلاف النطاقات الزمنية بحسب خطوط الطول.'] ]}
 ]},
-civic:{title:'التربية على المواطنة',pts:3,variants:[
+civic:{title:'التربية على المواطنة',pts:10,variants:[
 {source:'ص 55–56، 65–67',qs:[
 ['أصنف: التنقل بحرية من البيت إلى المدرسة؛ احترام ميثاق القسم؛ التعبير عن الرأي؛ احترام قواعد المرور. إلى حق أو واجب أو مسؤولية.',1,'التنقل: حق؛ احترام ميثاق القسم: واجب؛ التعبير عن الرأي: حق؛ احترام قواعد المرور: مسؤولية/واجب بحسب صياغة العبارة.'],
 ['أعرف الحياة الخاصة للشخص.',1,'هي المعلومات والمعطيات التي تخص الشخص وله حق تقرير نشرها واستعمالها، وعلى الآخرين احترام خصوصيتها.'],
@@ -7392,7 +7435,7 @@ civic:{title:'التربية على المواطنة',pts:3,variants:[
 ]}
 }},
 4:{sub:'النشاط العلمي',ar:1,total:10,dur:'45 دقيقة',sections:{
-air:{title:'العلوم الفيزيائية: الهواء والاحتراق والتحولات',pts:3,variants:[
+air:{title:'العلوم الفيزيائية: المادة والهواء والطاقة والتحولات',pts:3,variants:[
 {source:'ص 20–21، 68–69',qs:[
 ['أتمم: يتكون الهواء أساسا من غاز … بنسبة <span dir="ltr">78%</span>، وغاز … بنسبة <span dir="ltr">21%</span>، وغازات أخرى بنسبة <span dir="ltr">1%</span>.',1,'ثنائي الآزوت؛ ثنائي الأكسجين.'],
 ['أجيب بصحيح أو خطأ: الهواء ضروري للاحتراق؛ خلال التحول الفيزيائي يتغير تركيب المادة؛ خلال التحول الكيميائي تظهر خواص جديدة.',1,'صحيح؛ خطأ؛ صحيح.'],
@@ -7409,7 +7452,7 @@ nervous:{title:'علوم الحياة: الجهاز العصبي وأعضاء ا
 {source:'ص 20–21، 48–50',qs:[
 ['أربط بين: الشم، اللمس، السمع، الإحساس الواعي، الدماغ، النخاع الشوكي؛ ثم أرتب مسار الاستجابة عند لمس جسم ساخن.',1,'الشم واللمس والسمع من الحواس؛ الإحساس الواعي يرتبط بالدماغ. مسار الاستجابة: الجلد ← العصب الحسي ← النخاع الشوكي ← العصب الحركي ← العضلة.'] ]}
 ]},
-movement:{title:'علوم الحياة: الحركات الإرادية والانعكاسية',pts:2,variants:[
+movement:{title:'الحركة والقوى والتحركات الإرادية والانعكاسية',pts:2,variants:[
 {source:'ص 20–21',qs:[
 ['أحدد نوع الحركة: حمل قلم للكتابة بإرادة الشخص؛ سحب الرجل بسرعة بعد وخزها أثناء النوم.',1,'الأولى إرادية؛ الثانية انعكاسية/لا إرادية.'],
 ['أكمل مسار الاستجابة الانعكاسية: الجلد ← … ← النخاع الشوكي ← … ← الرجل.',1,'الجلد ← العصب الحسي ← النخاع الشوكي ← العصب الحركي ← الرجل.'] ]},
@@ -7492,7 +7535,7 @@ function buildSourceExam(si,chosen,seed){
  order.forEach(function(id){if(ids.indexOf(id)<0)return;var sec=def.sections[id],pack=pickVariant(si+'|'+id,sec.variants,g);if(!pack)return;
   body+=band(sec.title,sec.pts,def.ar);
   if(pack.intro)body+=pack.intro;
-  var answers=[];pack.qs.forEach(function(q,i){var prompt=q[0],pts=Number(q[1])||0,ans=q[2]||'يراجع الأستاذ الجواب وفق المطلوب.',lines=q.length>3&&q[3]!=null?Number(q[3]):1;body+=Q((i+1)+')',prompt+(lines?dots(lines):''),pts,def.ar);answers.push((i+1)+') '+ans+' ('+String(pts).replace('.',',')+' ن)')});
+  var answers=[],qsum=pack.qs.reduce(function(n,q){return n+(Number(q[1])||0)},0),qused=0;pack.qs.forEach(function(q,i){var prompt=q[0],rawPts=Number(q[1])||0,pts=i===pack.qs.length-1?Number((sec.pts-qused).toFixed(2)):Number((sec.pts*(qsum?rawPts/qsum:1/pack.qs.length)).toFixed(2)),ans=q[2]||'يراجع الأستاذ الجواب وفق المطلوب.',lines=q.length>3&&q[3]!=null?Number(q[3]):1;qused=Number((qused+pts).toFixed(2));body+=Q((i+1)+')',prompt+(lines?dots(lines):''),pts,def.ar);answers.push((i+1)+') '+ans+' ('+String(pts).replace('.',',')+' ن)')});
   keys.push('<div style="font-weight:800;margin:8px 0 3px">'+E(sec.title)+'</div><div style="font-size:11px;color:#555;margin-bottom:4px">مرجع البنك: '+E(pack.source||'التجميعية')+'</div>'+answers.map(function(x){return '<div style="margin:3px 0;line-height:1.8">'+x+'</div>'}).join(''));
   total+=sec.pts;
  });
@@ -8020,13 +8063,58 @@ function examIslamicSummaryPack(lesson,seed){
  html+=U.EX(3,'أستخلص قيمة أو سلوكا تربويا من درس «'+esc(t)+'»، وأبين كيف أطبقه في حياتي اليومية.',3,U.DOTS(3,25));
  return {html:html,key:['المفاهيم الأساسية: '+terms.join('، '), 'مضامين الدرس: '+facts.join(' | '), 'تقبل الإجابات التي تستند إلى القيم والأحكام الواردة في الدرس «'+t+'».'],total:10};
 }
+function examSocialLessonPack(lesson,seed){
+ var U=window.T12U,t=String(lesson.t||'الدرس المحدد'),c=String(lesson.c||''),u=String(lesson.u||''),z=(c+' '+u+' '+t),facts=(lesson.b||[]).filter(function(x){return String(x||'').trim()}).slice(0,4),terms=(lesson.k||[]).filter(function(x){return String(x||'').trim()}).slice(0,5),domain=examDomainFor(3,lesson).key,h='',key=[],source=facts.length?facts.join(' '):(terms.length?'تتناول الوثيقة المفاهيم الآتية المرتبطة بالدرس: '+terms.join('، ')+'.':'يتناول هذا الدرس مفاهيم ومعطيات مرتبطة بموضوعه، ويُرجع في التصحيح إلى مضامين الدرس المنجز.');
+ if(domain==='history'){
+  h+='<div class="exam-source-document"><b>وثيقة تاريخية مرتبطة بدرس: '+esc(t)+'</b><p style="line-height:1.9;text-align:justify">'+esc(source)+'</p></div>';
+  h+=U.EX(1,'أحدد مصدر الوثيقة وصاحبها وتاريخها وموضوعها.',2,U.DOTS(2,24));
+  h+=U.EX(2,'أستخرج من الوثيقة معطيين تاريخيين، مثل التاريخ أو المكان أو الشخصية.',3,U.DOTS(2,24));
+  h+=U.EX(3,'أرتب المعطيات زمنيا، وأبرز نتيجة الحدث أو أهميته التاريخية.',5,U.DOTS(4,24));
+  key.push('مصدر الوثيقة وصاحبها وتاريخها وموضوعها: يُستخرج من الوثيقة أو من معطيات الدرس. (2 ن)');
+  key.push('تقبل المعطيات التاريخية الصحيحة الواردة في ملخص الدرس: '+source+' (3 ن)');
+  key.push('تقبل كل إجابة تاريخية منسجمة مع الدرس، مع مراعاة صحة التسلسل الزمني والمكاني وبيان أهمية الحدث. (5 ن)');
+ }else if(domain==='geography'){
+  var termsLine=terms.join('، ')||t,geoTerms=terms.length?terms:[t],geoSpecific=/القارات|المحيطات|خطوط العرض|غرينيتش|المناخ|التوقيت|الخريطة|الكرة الأرضية/.test(z);
+  var trs=geoTerms.slice(0,4).map(function(x){return '<tr><td style="width:42%;font-weight:700;border:1px solid #000;padding:5px">'+esc(x)+'</td><td style="height:35px;border:1px solid #000;padding:5px">………………………………</td></tr>'}).join('');
+  h+='<div style="font-weight:800;margin:5px 0">وثيقة أو جدول جغرافي مرتبط بدرس: '+esc(t)+'</div><table class="plain" style="width:100%;border-collapse:collapse;border:1px solid #000"><tr><th style="border:1px solid #000;padding:5px">المفهوم أو المعطى</th><th style="border:1px solid #000;padding:5px">التفسير أو الموقع</th></tr>'+trs+'</table>';
+  if(geoSpecific){
+   h+=U.EX(1,'أحدد عددا أو مفهوما جغرافيا أساسيا يرتبط بالدرس.',1.5,U.DOTS(1,24));
+   h+=U.EX(2,'أذكر المعطيات أو العناصر الجغرافية المطلوبة من الدرس.',2.5,U.DOTS(2,24));
+   h+=U.EX(3,'أجيب بصحيح أو خطأ عن العبارات الجغرافية المرتبطة بالدرس.',1.5,U.DOTS(2,24));
+   h+=U.EX(4,'أكمل الخريطة أو الجدول بتحديد المواقع أو التسميات المناسبة.',2,U.DOTS(2,24));
+   h+=U.EX(5,'أفسر ظاهرة جغرافية مرتبطة بالمناخ أو الموقع أو التوقيت.',2.5,U.DOTS(2,24));
+   key.push('تقبل الإجابة الصحيحة عن العدد أو المفهوم الجغرافي المرتبط بالدرس. (1,5 ن)');
+   key.push('تقبل المعطيات والأسماء والمفاهيم الجغرافية الصحيحة المرتبطة بالدرس: '+termsLine+' (2,5 ن)');
+   key.push('تُصحح عبارات صحيح/خطأ وفق المعارف المقررة، ويُقبل التعليل السليم عند طلبه. (1,5 ن)');
+   key.push('تُمنح نقطة الخريطة أو الجدول بحسب صحة كل تسمية أو موقع. (2 ن)');
+   key.push('تقبل التفسيرات الجغرافية الصحيحة التي تستند إلى معطيات الدرس. (2,5 ن)');
+  }else{
+   h+=U.EX(1,'أشرح مفهومين جغرافيين أساسيين يرتبطان بالدرس.',2,U.DOTS(2,24));
+   h+=U.EX(2,'أحدد موقعين أو أقرأ خريطة مرتبطة بالموضوع.',3,U.DOTS(2,24));
+   h+=U.EX(3,'أكمل الجدول أو أصنف المعطيات الجغرافية الواردة في الوثيقة.',2,U.DOTS(2,24));
+   h+=U.EX(4,'أفسر ظاهرة جغرافية مرتبطة بالدرس، وأستنتج أثرها.',3,U.DOTS(3,24));
+   key.push('المفاهيم المنتظرة: '+termsLine+'. (2 ن)');
+   key.push('تقبل المواقع والقراءات الصحيحة للوثيقة أو الخريطة. (3 ن)');
+   key.push('تقبل الشروح والتصنيفات الصحيحة الواردة في الدرس: '+source+' (2 ن)');
+   key.push('تقبل الاستنتاجات الجغرافية السليمة التي تستند إلى معطيات الدرس. (3 ن)');
+  }
+ }else{
+  h+='<div style="border:1px solid #000;padding:8px;margin:6px 0"><b>وضعية:</b> في محيط المدرسة أو الحي، ظهرت وضعية مرتبطة بموضوع «'+esc(t)+'». طُلب من المتعلمين تحديد الحقوق أو الواجبات أو المسؤوليات المعنية واقتراح سلوك مناسب.<div style="margin-top:5px"><b>مفاهيم مرتبطة بالدرس:</b> '+esc(terms.join('، ')||t)+'</div></div>';
+  h+=U.EX(1,'أصنف المواقف أو السلوكيات المرتبطة بالدرس إلى حق أو واجب أو مسؤولية.',3,U.DOTS(2,24));
+  h+=U.EX(2,'أعرف مفهوما أساسيا من مفاهيم الدرس.',2,U.DOTS(2,24));
+  h+=U.EX(3,'أرتب مراحل إنجاز عمل جماعي أو ميثاق للقسم ترتيبا منطقيا.',3,U.DOTS(2,24));
+  h+=U.EX(4,'أقترح سلوكين عمليين يعكسان قيم المواطنة واحترام حقوق الآخرين.',2,U.DOTS(2,24));
+  key.push('تقبل التصنيفات الصحيحة للحقوق والواجبات والمسؤوليات حسب مضمون الدرس. (3 ن)');
+  key.push('التعريف المنتظر: '+(terms.join('، ')||source)+' (2 ن)');
+  key.push('الترتيب المنطقي للمراحل: التشاور، اقتراح القواعد، الاتفاق عليها، ثم تدوينها وتفعيلها. (3 ن)');
+  key.push('تقبل المقترحات العملية التي تحترم الحقوق والواجبات والمسؤوليات وتنسجم مع مضمون الدرس. (2 ن)');
+ }
+ return {html:h,key:key,total:10};
+}
 function examSocialIslamicPack(lesson,all,seed,si){
  if(si===5)return examIslamicSummaryPack(lesson,seed);
- var s=SUBS[si],T=window.FTPL&&FTPL[s+'|'+EX_LV];if(!T)return null;
- var pio=(typeof mode!=='undefined'&&mode==='p'&&!(typeof SAMEP==='function'&&SAMEP(s,EX_LV)));
- var R=T({s:s,lv:EX_LV,no:'',q:0,L:[lesson],A:all,seed:seed,custom:true,examStrict:true,pio:pio});
- if(!R||!R.html)return null;
- return {html:R.html,key:R.key||[],total:10};
+ if(si===3)return examSocialLessonPack(lesson,seed);
+ return null;
 }
 function examBuildPack(si,lesson,all,seed){
  if(si===0)return examCustomArabic(lesson,seed);
@@ -8036,6 +8124,93 @@ function examBuildPack(si,lesson,all,seed){
  if(si===4)return examSciencePack(lesson,seed);
  return null;
 }
+function examDomainFor(si,lesson){
+ var c=String(lesson.c||''),u=String(lesson.u||''),t=String(lesson.t||''),z=(c+' '+u+' '+t).toLowerCase(),meta=(EX6.sourceBank&&EX6.sourceBank[si])||{},sec=meta.sections||{},key='',base=0,subBase=0,title='';
+ if(si===0){
+  if(/النصوص|القراءة|الاستراتيجيات|الطلاقة|المعجم|التواصل الشفهي|الاستماع والتحدث/.test(c)){key='read';base=20;subBase=20;title='أولا: القراءة والفهم'}
+  else if(/التعبير الكتابي|الإنتاج الكتابي/.test(c)){key='write';base=15;subBase=15;title='ثالثا: الكتابة'}
+  else {key='language';base=15;subBase=/الإملاء|الظواهر الإملائية/.test(c)?3:12;title='ثانيا: الظواهر اللغوية'}
+ }else if(si===1){
+  if(c==='Lecture'){key='read';base=15;subBase=15;title='I. Compréhension de l’écrit'}
+  else if(c==='Production écrite'){key='prod';base=7;subBase=7;title='III. Production de l’écrit'}
+  else {key='language';base=18;var fk=c==='Lexique'?'lex':c==='Grammaire'?'gram':c==='Conjugaison'?'conj':c==='Orthographe'?'orth':'';subBase=fk&&sec[fk]?Number(sec[fk].pts)||18:18;title='II. Activités réflexives sur la langue'}
+ }else if(si===2){
+  if(/الهندسة/.test(c+' '+u))key='geo';else if(/القياس/.test(c+' '+u))key='measure';else if(/تنظيم المعطيات|تنظيم ومعالجة البيانات/.test(c+' '+u))key='data';else key='count';
+ }else if(si===3){
+  if(/التاريخ/.test(z))key='history';else if(/الجغرافيا/.test(z))key='geography';else key='civic';
+ }else if(si===4){
+  if(/الهواء|الاحتراق|التحول|المادة|الغاز|الطاقة|الكهرباء/.test(z))key='air';
+  else if(/الحركة|الحركات|الانعكاسية|الإرادية|القوى|الرافعة/.test(z))key='movement';
+  else if(/الصحة|الأمراض|التغذية|الأنيميا|السمنة|التناسل|البلوغ|الإخصاب|الجنين|الوراثة/.test(z))key='health';
+  else if(/الوسط البيئي|السلسلة الغذائية|التوازن البيئي|العلاقات الغذائية|الغابة|التنوع البيولوجي|البحار|المحيطات/.test(z))key='environment';
+  else key='nervous';
+ }else if(si===5){
+  if(/القرآن|سورة|التجويد|الآيات/.test(z))key='quran';
+  else if(/الحديث/.test(z))key='hadith';
+  else if(/الصيام|الصوم|رمضان/.test(z))key='fasting';
+  else if(/السيرة|الرسول|الدعوة|الهجرة|الغزوة/.test(z))key='seerah';
+  else if(/أركان الإسلام|الشهادتان|الصلاة|الزكاة|الحج/.test(z))key='pillars';
+  else if(u==='الاقتداء')key='seerah';
+  else if(u==='الاستجابة')key='fasting';
+  else if(u==='التزكية')key='quran';
+  else key='values';
+ }
+ if(si>=2){var d=sec[key];base=d?Number(d.pts)||0:0;subBase=base;title=d?d.title:key;}
+ if(!base){
+  var fall={0:{read:20,language:15,write:15},1:{read:15,language:18,prod:7},2:{count:16,geo:4,measure:17,data:3},3:{history:10,geography:10,civic:10},4:{air:3,nervous:1,movement:2,health:1.5,environment:2.5},5:{quran:2,hadith:1.5,fasting:2,seerah:2,values:1.5,pillars:1}};
+  base=(fall[si]||{})[key]||1;if(!subBase)subBase=base;
+ }
+ return {key:key,base:base,subBase:subBase||base,title:title||key};
+}
+function examFmtMark(n){return String(Number((+n).toFixed(2))).replace('.',',')}
+function examParseMark(t){
+ t=String(t||'').replace(/\s+/g,' ').trim();
+ if(/نقطة واحدة/.test(t))return 1;if(/نقطتان/.test(t))return 2;
+ var m=t.match(/(\d+(?:[.,]\d+)?)/);return m?parseFloat(m[1].replace(',','.')):null;
+}
+function examScaleMarkText(t,factor,fr,kind){var n=examParseMark(t);if(n==null)return t;var v=n*factor;if(kind==='q')return examFmtMark(v)+(fr?' pt':'ن');return '('+(fr?examFmtMark(v)+(Math.abs(v-1)<0.0001?' pt':' pts'):examArabicPointLabel(v))+')'}
+function examScaleMarkup(html,factor,fr){
+ if(!Number.isFinite(factor)||Math.abs(factor-1)<0.000001)return String(html||'');
+ try{
+  var d=new DOMParser().parseFromString('<div id="exam-scale-root">'+String(html||'')+'</div>','text/html'),root=d.getElementById('exam-scale-root');
+  if(!root)return String(html||'');
+  root.querySelectorAll('h3.rph3').forEach(function(h){var a=h.querySelectorAll('span');if(a.length){var m=a[a.length-1];m.textContent=examScaleMarkText(m.textContent,factor,fr,'h3')}});
+  root.querySelectorAll('.exam-q-points').forEach(function(m){m.textContent=examScaleMarkText(m.textContent,factor,fr,'q')});
+  return root.innerHTML;
+ }catch(e){return String(html||'')}
+}
+function examScaleKey(k,factor){
+ return String(k||'').replace(/\((\d+(?:[.,]\d+)?)\s*ن\)/g,function(_,n){return '('+examFmtMark(parseFloat(n.replace(',','.'))*factor)+' ن)'})
+  .replace(/(\d+(?:[.,]\d+)?)\s*ن(?=\s*[؛،.)])/g,function(_,n){return examFmtMark(parseFloat(n.replace(',','.'))*factor)+' ن'});
+}
+function examRubric(si,groups){
+ groups=groups||{};var defs={
+  0:{read:'تُمنح النقطة بحسب صحة الفهم واستخراج المعلومات والاستدلال، مع قبول الأجوبة المكافئة دلاليا.',language:'تُراعى صحة القاعدة والتطبيق والتحويل والإعراب، وسلامة الرسم الإملائي.'},
+  1:{read:'Attribuer les points selon la compréhension exacte, le repérage des informations et la justification demandée. Accepter les formulations équivalentes.',language:'Vérifier séparément chaque réponse : lexique, grammaire, conjugaison et orthographe. Appliquer le barème indiqué à chaque item.'},
+  2:{count:'توزيع النقطة على خطوات الإنجاز، وصحة العمليات والنتيجة النهائية؛ يمنح التنقيط الجزئي للخطوات الصحيحة.',geo:'تُراعى صحة الإنشاء، استعمال الأدوات المناسبة، احترام التوازي والتعامد والأبعاد، ودقة الرسم والاستنتاج.',measure:'تُراعى طريقة التحويل، صحة الوحدة المطلوبة، والنتيجة العددية.',data:'تُراعى دقة نقل المعطيات إلى الجدول أو المبيان وصحة المقارنة والاستنتاج.'},
+  3:{history:'تُقبل الأجوبة المرتبطة بالوثيقة، مع التحقق من الحدث والزمن والمكان والسبب والمفاهيم التاريخية.',geography:'تُراعى صحة المعلومات الجغرافية، تحديد المواقع، قراءة الخريطة، واستعمال المصطلحات المناسبة.',civic:'تُراعى دقة التمييز بين الحقوق والواجبات والمسؤوليات، وترتيب المراحل، ووجاهة المقترحات.'},
+  4:{air:'تُراعى صحة تفسير الظواهر الفيزيائية والتحولات والاحتراق واستعمال المصطلحات العلمية.',nervous:'تُراعى صحة تسمية مكونات الجهاز العصبي وفهم وظيفة كل مكون.',movement:'تُراعى صحة التمييز بين الحركات الإرادية واللاإرادية وترتيب مسار الاستجابة.',health:'تُراعى صحة تصنيف الأخطار والعادات الصحية وبيان آثارها.',environment:'تُراعى صحة قراءة الوثائق والسلاسل الغذائية والعلاقات البيئية واستنتاج أثرها.'},
+  5:{quran:'تُراعى سلامة إتمام المقطع أو حفظه، وصحة الحكم التجويدي وشرح المفردات.',hadith:'تُراعى سلامة إتمام الحديث وفهم معناه ومقصده.',fasting:'تُراعى صحة تعريف الصيام وأحكامه وشروطه والتمييز بينها.',seerah:'تُراعى صحة الأحداث والمواقف التاريخية واستخلاص الدروس من السيرة.',values:'تُراعى سلامة استخلاص العبرة أو القيمة وربطها بسلوك عملي.',pillars:'تُراعى صحة تحديد أركان الإسلام ومعرفة شروط العبادات وأحكامها.'}
+ };
+ var names={read:si===1?'Compréhension de l’écrit':'القراءة والفهم',language:si===1?'Activités réflexives sur la langue':'الظواهر اللغوية والإملاء',count:'الأعداد والحساب',geo:'الهندسة',measure:'القياس',data:'تنظيم ومعالجة البيانات',history:'التاريخ',geography:'الجغرافيا',civic:'التربية على المواطنة',air:'العلوم الفيزيائية',nervous:'الجهاز العصبي',movement:'التحركية',health:'الصحة',environment:'الوسط البيئي',quran:'القرآن الكريم والتجويد',hadith:'الحديث الشريف',fasting:'الصيام وأحكامه',seerah:'السيرة النبوية',values:'القيم والسلوك',pillars:'أركان الإسلام'};
+ var a=[],d=defs[si]||{};Object.keys(d).forEach(function(k){if(groups[k])a.push([names[k]||groups[k].title,d[k]])});
+ if(si===0&&groups.write){var w=groups.write.total,parts=[['احترام الموضوع ونوع النص',3],['غنى الأفكار وملاءمتها',4],['تنظيم النص وترابطه',3],['سلامة اللغة والرصيد المعجمي',2],['الإملاء والترقيم',2],['جودة العرض والخط المقروء',1]];a.push(['الكتابة',parts.map(function(x){return x[0]+' ('+examFmtMark(w*x[1]/15)+' ن)' }).join('، ')+'. مجموع المجال: '+examFmtMark(w)+' نقطة.']);}
+ if(si===1&&groups.prod){var w=groups.prod.total,parts=[['Respect de la consigne',1],['Cohérence et organisation',2],['Vocabulaire adapté',1],['Correction grammaticale et orthographique',2],['Ponctuation et présentation lisible',1]];a.push(['Production de l’écrit',parts.map(function(x){return x[0]+' ('+examFmtMark(w*x[1]/7)+' pts)' }).join(' ; ')+'. Total du domaine : '+examFmtMark(w)+' pts.']);}
+ return '<div class="exam-rubric"><h3>'+(si===1?'Grille de correction – critères d’évaluation':'معايير التصحيح')+'</h3><ul>'+a.map(function(x){return '<li><b>'+esc(x[0])+' :</b> '+esc(x[1])+'</li>'}).join('')+'</ul><p style="margin:6px 0 0;font-weight:700">'+(si===1?'Les réponses équivalentes correctes sont acceptées. Le barème de chaque exercice reste prioritaire.':'تُقبل الأجوبة البديلة الصحيحة، ويُراعى التنقيط الجزئي وفق العناصر المبينة في سلم كل تمرين.')+'</p></div>';
+}
+function examScoreSummary(groups,groupKeys,ar,total){
+ var rows=groupKeys.map(function(k){var g=groups[k];return '<tr><td>'+esc(g.title)+'</td><td dir="ltr" style="text-align:center;font-weight:800">'+examFmtMark(g.total)+(ar?' ن':' pts')+'</td></tr>'}).join('');
+ return '<table class="exam-score-summary" style="width:100%;border-collapse:collapse;margin:8px 0 12px"><thead><tr><th>'+(ar?'المجال':'Domaine')+'</th><th style="width:24%;text-align:center">'+(ar?'النقطة':'Barème')+'</th></tr></thead><tbody>'+rows+'<tr><th>'+(ar?'المجموع العام':'Total général')+'</th><th dir="ltr" style="text-align:center">'+examFmtMark(total)+(ar?' ن':' pts')+'</th></tr></tbody></table>';
+}
+function examCorrectionHead(ar,sub,dur,total){
+ var D=DOC(),v=function(x){return x?E(x):'………………………'},title=ar?'عناصر الإجابة وسلم التنقيط':'Grille de correction et barème',level=ar?'السنة السادسة من التعليم الابتدائي':'Sixième année de l’enseignement primaire';
+ var info=ar?['الأكاديمية الجهوية للتربية والتكوين: '+v(D.acad),'المديرية الإقليمية: '+v(D.dir),'المؤسسة: '+v(D.school),'السنة الدراسية: '+schoolYear()]:['Académie régionale : '+v(D.acad),'Direction provinciale : '+v(D.dir),'Établissement : '+v(D.school),'Année scolaire : '+schoolYear()];
+ var mid='<img class="ministry-logo" src="./ministry-logo.jpg" alt="وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل" style="display:block;width:160px;max-width:95%;height:98px;object-fit:contain;margin:0 auto 3px"><div style="font:900 16px Cairo,Tahoma,sans-serif">'+title+'</div><div style="font-weight:700">'+level+'</div><div style="font-weight:800">'+E(sub)+'</div><div style="font-size:12px">'+(ar?'الدورة: ':'Session : ')+sessOf({ar:ar})+' | '+(ar?'المدة: ':'Durée : ')+E(dur)+'</div>';
+ var right='<div style="font-size:11.5px;line-height:1.85">'+info.join('<br>')+'</div>';
+ var left=ar?'<b>المجموع العام:</b> '+examFmtMark(total)+' نقطة':'<b>Total général :</b> '+examFmtMark(total)+' points';
+ return '<div class="exam-correction-header" dir="'+(ar?'rtl':'ltr')+'"><table class="plain" style="width:100%;table-layout:fixed;border-collapse:collapse;border:1.5px solid #000"><tr><td style="width:30%;border:1px solid #000;padding:6px;vertical-align:middle">'+right+'</td><td style="width:45%;border:1px solid #000;padding:5px;text-align:center;vertical-align:middle">'+mid+'</td><td style="width:25%;border:1px solid #000;padding:7px;text-align:center;vertical-align:middle">'+left+'</td></tr></table></div>';
+}
+function examDomainOrder(si){return ({0:['read','language','write'],1:['read','language','prod'],2:['count','geo','measure','data'],3:['history','geography','civic'],4:['air','nervous','movement','health','environment'],5:['quran','hadith','fasting','seerah','values','pillars']})[si]||[]}
 function runExam(){
  var ids=selectedExamLessons(),si=+$('f-xs').value,chosen=selectedExamLessonObjects();
  if(!ids.length||!chosen.length){show$($('f-out'),'<div class="note">حدد درسا واحدا على الأقل من قائمة الدروس الفعلية قبل إنشاء الامتحان.</div>');show(exAgain,false);return}
@@ -8043,28 +8218,43 @@ function runExam(){
  examSeed=(examSeed+7919+(NO.selectedIndex+1)*1013)>>>0;
  window.EX6.cfg={acad:$('f-xa').value.trim(),dir:$('f-xd').value.trim(),school:$('f-xsc').value.trim(),month:$('f-xm').value,year:$('f-xy').value};
  try{var DD={};try{DD=JSON.parse(localStorage.getItem('muh.doc')||'{}')}catch(e){}DD.acad=EX6.cfg.acad;DD.dir=EX6.cfg.dir;DD.school=EX6.cfg.school;localStorage.setItem('muh.doc',JSON.stringify(DD))}catch(e){}
- var all=examLessonCatalog(si),packs=[],keys=[],miss=[],total=0,ar=si!==1,meta=(EX6.sourceBank&&EX6.sourceBank[si])||{},dur=meta.dur||'حسب عدد الدروس المختارة';
+ var all=examLessonCatalog(si),packs=[],keys=[],miss=[],ar=si!==1,meta=(EX6.sourceBank&&EX6.sourceBank[si])||{},dur=meta.dur||'حسب عدد الدروس المختارة',targetTotal=Number(meta.total)||10,groups={};
  chosen.forEach(function(lesson,i){
   try{
    var p=examBuildPack(si,lesson,all,examSeed+(i+1)*977);
    if(!p||!p.html){miss.push(lesson.t);return}
-   var pts=Number(p.total)||10;
-   packs.push({title:lesson.t,html:p.html,total:pts});
-   total+=pts;
-   if(p.key&&p.key.length)keys.push('<div style="font-weight:700;margin:10px 0 4px;text-align:center">'+esc(lesson.t)+'</div>'+p.key.map(function(k){return '<div style="margin:4px 0;line-height:1.8">'+esc(k)+'</div>'}).join(''));
+   var d=examDomainFor(si,lesson),key=d.key;
+   if(!groups[key])groups[key]={key:key,title:d.title,base:d.base,items:[]};
+   groups[key].items.push({title:lesson.t,html:p.html,key:p.key||[],total:Number(p.total)||10,subBase:d.subBase||d.base});
   }catch(e){console.error('Exam lesson pack failed:',lesson.t,e);miss.push(lesson.t)}
  });
- if(!packs.length){
+ var groupKeys=examDomainOrder(si).filter(function(k){return !!groups[k]});
+ Object.keys(groups).forEach(function(k){if(groupKeys.indexOf(k)<0)groupKeys.push(k)});
+ if(!groupKeys.length){
   var msg='لم يتوفر بنك تمارين مطابق للدروس المحددة. لم أدرج تمارين عشوائية أو من دروس أخرى.';
   if(miss.length)msg+='<div style="margin-top:5px">'+miss.map(esc).join('، ')+'</div>';
   show$($('f-out'),'<div class="note">'+msg+'</div>');show(exAgain,false);return;
  }
- var U=EX6._u,head=U.head({ar:ar,sub:si===1?'Français':SUBS[si],dur:dur,tot:total}),body='';
- if(KIND!=='loc')head=head.replace('الامتحان الموحد المحلي على صعيد المؤسسة','الامتحان الموحد الإقليمي على صعيد الأكاديمية الجهوية').replace('Examen normalisé local','Examen normalisé provincial');
- packs.forEach(function(p){body+=U.band(p.title,p.total,ar)+p.html});
- var keyPage=keys.length?U.ktitle(ar)+'<div dir="'+(ar?'rtl':'ltr')+'" style="font-size:13px;line-height:1.9">'+keys.join('')+'</div>':'';
+ var baseSum=groupKeys.reduce(function(n,k){return n+(Number(groups[k].base)||1)},0),allocated=0;
+ groupKeys.forEach(function(k,gi){
+  var g=groups[k],domainTotal=gi===groupKeys.length-1?Number((targetTotal-allocated).toFixed(2)):Number((targetTotal*(Number(g.base)||1)/baseSum).toFixed(2));
+  allocated=Number((allocated+domainTotal).toFixed(2));g.total=domainTotal;
+  var subSum=g.items.reduce(function(n,p){return n+(Number(p.subBase)||1)},0),used=0;
+  g.items.forEach(function(p,i){var w=i===g.items.length-1?Number((domainTotal-used).toFixed(2)):Number((domainTotal*(Number(p.subBase)||1)/subSum).toFixed(2));used=Number((used+w).toFixed(2));p.allocated=w;p.html=examScaleMarkup(p.html,w/p.total,si===1);p.key=p.key.map(function(x){return examScaleKey(x,w/p.total)});packs.push(p);
+   if(p.key.length)keys.push('<div class="exam-key-lesson"><div class="exam-lesson-label"><span>'+esc(p.title)+'</span><b>'+(si===1?examFmtMark(w)+' pts':examArabicPointLabel(w))+'</b></div>'+p.key.map(function(x){return '<div style="margin:4px 0;line-height:1.8">'+esc(x)+'</div>'}).join('')+'</div>');
+  });
+ });
+ var U=EX6._u,head=U.head({ar:ar,sub:si===1?'Français':SUBS[si],dur:dur,tot:targetTotal}),body='';
+ if(KIND!=='loc')head=head.replace('الامتحان الموحد المحلي على صعيد المؤسسة','الامتحان الموحد الإقليمي على صعيد الأكاديمية الجهوية').replace('Examen normalisé local au niveau de l’établissement','Examen normalisé provincial');
+ groupKeys.forEach(function(k){var g=groups[k];body+=U.band(g.title,g.total,ar);g.items.forEach(function(p){body+='<div class="exam-lesson-label"><span>'+(ar?'الدرس: ':'Leçon : ')+esc(p.title)+'</span><b>'+(ar?examArabicPointLabel(p.allocated):examFmtMark(p.allocated)+' pts')+'</b></div>'+p.html})});
+ var correction='';
+ if(keys.length){
+  var correctionHead=examCorrectionHead(ar,si===1?'Français':SUBS[si],dur,targetTotal);
+  correction='<div class="exam-correction-page">'+correctionHead+U.ktitle(ar)+examScoreSummary(groups,groupKeys,ar,targetTotal)+'<div dir="'+(ar?'rtl':'ltr')+'" style="font-size:13px;line-height:1.9">'+keys.join('')+'</div>'+examRubric(si,groups)+'</div>';
+ }
  var missNote=miss.length?'<div class="note no-print" style="margin-top:8px">لم يتوفر تمرين مطابق لبعض الدروس، لذلك لم تُدرج في الامتحان: '+miss.map(esc).join('، ')+'</div>':'';
- show$($('f-out'),head+body+keyPage+missNote);
+ var regionalTitle=KIND!=='loc';
+ show$($('f-out'),'<div class="exam-document" dir="'+(ar?'rtl':'ltr')+'">'+head+body+correction+missNote+'</div>');
  show(exAgain,true);
 }
 function show$(el,h){window.show?window.show(el.id,h):el.innerHTML=h}
@@ -8852,7 +9042,7 @@ OUT.forEach(function(i){
 all();
 })();
 /* ===== v90: بوابة الخطاطات الذهنية مستقلة ومتاحة لجميع مواد المدرسة الرائدة ===== */
-/* ===== v91: إضافة نمطي اختيار الدروس في الامتحانات: الدورة الأولى كاملة أو اختيار يدوي ===== */
+/* ===== v92: تحسين الترويسة الرسمية وسلم تنقيط الامتحانات ===== */
 (function(){
  var CORE_MIND=['اللغة العربية','اللغة الفرنسية','الرياضيات','النشاط العلمي'];
  var OTHER_MIND=['التربية الإسلامية','الاجتماعيات','التربية الفنية'];
