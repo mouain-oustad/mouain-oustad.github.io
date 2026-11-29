@@ -7806,7 +7806,7 @@ function examCustomArabic(lesson,seed){
  }else if(lesson.c==='التعبير الكتابي'||lesson.c==='الإنتاج الكتابي'){
   var wr=(B.WR||[]).filter(function(x){return x.re.test(lesson.t)})[0];
   var prompts=wr?wr.f({idea:lesson.t,th:lesson.t}):['أكتب نصا حول: '+lesson.t,'أوظف مقدمة وعرضا وخاتمة وأحترم علامات الترقيم'];
-  h+=U.EX(1,prompts[0],10,'<div style="font-size:15px;margin:5px 0">'+prompts[1]+'</div>'+U.RULE(7));
+  h+=U.EX(1,prompts[0],10,'<div style="font-size:15px;margin:5px 0">'+prompts[1]+'</div>'+U.RULE(22));
   key.push('ينتظر إنتاج نص يطابق عنوان الدرس «'+lesson.t+'»، مع احترام بنية النص وسلامة اللغة والترقيم.');
  }else if(lesson.c==='النصوص'||lesson.c==='القراءة'){
   var readBank=(B.AT&&B.AT[EX_LV])||[],readItem=null,normTitle=examNorm(lesson.t);
@@ -8207,7 +8207,7 @@ function examRubric(si,groups){
  };
  var names={read:si===1?'Compréhension de l’écrit':'القراءة والفهم',language:si===1?'Activités réflexives sur la langue':'الظواهر اللغوية والإملاء',count:'الأعداد والحساب',geo:'الهندسة',measure:'القياس',data:'تنظيم ومعالجة البيانات',history:'التاريخ',geography:'الجغرافيا',civic:'التربية على المواطنة',air:'العلوم الفيزيائية',nervous:'الجهاز العصبي',movement:'التحركية',health:'الصحة',environment:'الوسط البيئي',quran:'القرآن الكريم والتجويد',hadith:'الحديث الشريف',fasting:'الصيام وأحكامه',seerah:'السيرة النبوية',values:'القيم والسلوك',pillars:'أركان الإسلام'};
  var a=[],d=defs[si]||{};Object.keys(d).forEach(function(k){if(groups[k])a.push([names[k]||groups[k].title,d[k]])});
- if(si===0&&groups.write){var w=groups.write.total,parts=[['احترام الموضوع ونوع النص',3],['غنى الأفكار وملاءمتها',4],['تنظيم النص وترابطه',3],['سلامة اللغة والرصيد المعجمي',2],['الإملاء والترقيم',2],['جودة العرض والخط المقروء',1]];a.push(['الكتابة',parts.map(function(x){return x[0]+' ('+examFmtMark(w*x[1]/15)+' ن)' }).join('، ')+'. مجموع المجال: '+examFmtMark(w)+' نقطة.']);}
+ if(si===0&&groups.write){var parts=[['تشكيل الكلمات الثلاث',3],['تشكيل الجملة واحترام الحركات الإعرابية',2],['احترام موضوع الإنتاج ونوع النص',2],['غنى الأفكار وملاءمتها',2],['تنظيم النص وترابطه',2],['سلامة اللغة والرصيد المعجمي',2],['الإملاء والترقيم',1],['جودة العرض والخط المقروء',1]];a.push(['الكتابة',parts.map(function(x){return x[0]+' ('+examFmtMark(x[1])+' ن)' }).join('، ')+'. مجموع المجال: 15 نقطة (الشكل 5 + التعبير الكتابي 10).']);}
  if(si===1&&groups.prod){var w=groups.prod.total,parts=[['Respect de la consigne',1],['Cohérence et organisation',2],['Vocabulaire adapté',1],['Correction grammaticale et orthographique',2],['Ponctuation et présentation lisible',1]];a.push(['Production de l’écrit',parts.map(function(x){return x[0]+' ('+examFmtMark(w*x[1]/7)+' pts)' }).join(' ; ')+'. Total du domaine : '+examFmtMark(w)+' pts.']);}
  return '<div class="exam-rubric"><h3>'+(si===1?'Grille de correction – critères d’évaluation':'معايير التصحيح')+'</h3><ul>'+a.map(function(x){return '<li><b>'+esc(x[0])+' :</b> '+esc(x[1])+'</li>'}).join('')+'</ul><p style="margin:6px 0 0;font-weight:700">'+(si===1?'Les réponses équivalentes correctes sont acceptées. Le barème de chaque exercice reste prioritaire.':'تُقبل الأجوبة البديلة الصحيحة، ويُراعى التنقيط الجزئي وفق العناصر المبينة في سلم كل تمرين.')+'</p></div>';
 }
@@ -8224,6 +8224,129 @@ function examCorrectionHead(ar,sub,dur,total){
  return '<div class="exam-correction-header" dir="'+(ar?'rtl':'ltr')+'"><table class="plain" style="width:100%;table-layout:fixed;border-collapse:collapse;border:1.5px solid #000"><tr><td style="width:30%;border:1px solid #000;padding:6px;vertical-align:middle">'+right+'</td><td style="width:45%;border:1px solid #000;padding:5px;text-align:center;vertical-align:middle">'+mid+'</td><td style="width:25%;border:1px solid #000;padding:7px;text-align:center;vertical-align:middle">'+left+'</td></tr></table></div>';
 }
 function examDomainOrder(si){return ({0:['read','language','write'],1:['read','language','prod'],2:['count','geo','measure','data'],3:['history','geography','civic'],4:['air','nervous','movement','health','environment'],5:['quran','hadith','fasting','seerah','values','pillars']})[si]||[]}
+/* سياسة الضبط بالشكل في امتحان العربية:
+   - يبقى النص القرائي مضبوطا بالشكل التام كما هو في بنك النصوص.
+   - تزال الحركات من صياغة الأسئلة والتعليمات.
+   - تبقى الحركات في أمثلة التراكيب والصرف والإملاء متى كانت جزءا من مادة التطبيق.
+   - تزال الحركات من موضوع الكتابة وتعليماته، ولا يمس مفتاح التصحيح.
+*/
+function examArabicPlainText(s){return String(s==null?'':s).replace(/[\u064B-\u065F\u0670\u0640]/g,'')}
+function examArabicPlainHeadings(html){
+ var root=document.createElement('div');root.innerHTML=String(html||'');
+ root.querySelectorAll('h3.rph3').forEach(function(h){Array.prototype.forEach.call(h.childNodes,function(n){if(n.nodeType===3)n.nodeValue=examArabicPlainText(n.nodeValue)})});
+ return root.innerHTML;
+}
+function examArabicPlainWriting(html){
+ var root=document.createElement('div');root.innerHTML=String(html||'');
+ function walk(n){if(n.nodeType===3){n.nodeValue=examArabicPlainText(n.nodeValue);return}if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName))return;Array.prototype.forEach.call(n.childNodes,walk)}
+ walk(root);return root.innerHTML;
+}
+function examArabicShapeTask(title){
+ var t=examTitleNorm(title||''),bank=[
+  {re:/تكنولوجيا/,words:[['السلامة','السَّلامَةُ'],['الرقمية','الرَّقْمِيَّةُ'],['الشخصية','الشَّخْصِيَّةُ']],sentence:'تقتضي السلامة الرقمية حماية المعلومات الشخصية.',answer:'تَقْتَضي السَّلامَةُ الرَّقْمِيَّةُ حِمايَةَ الْمَعْلوماتِ الشَّخْصِيَّةِ.'},
+  {re:/الحضارة|التعايش/,words:[['التسامح','التَّسامُحُ'],['التعايش','التَّعايُشُ'],['الاختلاف','الِاخْتِلافُ']],sentence:'يقوم التعايش بين الشعوب على الاحترام المتبادل.',answer:'يَقومُ التَّعايُشُ بَيْنَ الشُّعوبِ عَلَى الِاحْتِرامِ الْمُتَبادَلِ.'},
+  {re:/جامعة القرويين/,words:[['المعرفة','الْمَعْرِفَةُ'],['المخطوطات','الْمَخْطوطاتُ'],['المكتبات','الْمَكْتَباتُ']],sentence:'تسهم الجامعة في نشر المعرفة وخدمة المجتمع.',answer:'تُسْهِمُ الْجامِعَةُ في نَشْرِ الْمَعْرِفَةِ وَخِدْمَةِ الْمُجْتَمَعِ.'},
+  {re:/بقوة العلم|العلم/,words:[['الاكتشاف','الِاكْتِشافُ'],['التجربة','التَّجْرِبَةُ'],['الابتكار','الِابْتِكارُ']],sentence:'يساعد البحث العلمي على تطوير حياة الإنسان.',answer:'يُساعِدُ الْبَحْثُ الْعِلْمِيُّ عَلَى تَطْويرِ حَياةِ الْإِنْسانِ.'},
+  {re:/الطاقة الشمسية|الطاقات المتجددة|الطاقة/,words:[['الاستدامة','الِاسْتِدامَةُ'],['الموارد','الْمَوارِدُ'],['الكهرباء','الْكَهْرَباءُ']],sentence:'تسهم الطاقة الشمسية في إنتاج الكهرباء.',answer:'تُسْهِمُ الطّاقَةُ الشَّمْسِيَّةُ في إِنْتاجِ الْكَهْرَباءِ.'},
+  {re:/غاباتنا|الغابة|الثروة الغابوية/,words:[['التنوع','التَّنَوُّعُ'],['الأشجار','الْأَشْجارُ'],['المحافظة','الْمُحافَظَةُ']],sentence:'تحافظ الغابة على توازن البيئة وتنوع الكائنات.',answer:'تُحافِظُ الْغابَةُ عَلَى تَوازُنِ الْبِيئَةِ وَتَنَوُّعِ الْكائِناتِ.'},
+  {re:/لا شيء مستحيل|المثابرة/,words:[['المثابرة','الْمُثابَرَةُ'],['الإرادة','الْإِرادَةُ'],['النجاح','النَّجاحُ']],sentence:'يحقق المجتهد أهدافه بالصبر والمثابرة.',answer:'يُحَقِّقُ الْمُجْتَهِدُ أَهْدافَهُ بِالصَّبْرِ وَالْمُثابَرَةِ.'},
+  {re:/الفن رسالة|الفن/,words:[['الإبداع','الْإِبْداعُ'],['الرسالة','الرِّسالَةُ'],['التعبير','التَّعْبيرُ']],sentence:'يعبر الفن عن قضايا المجتمع بأساليب متنوعة.',answer:'يُعَبِّرُ الْفَنُّ عَنْ قَضايا الْمُجْتَمَعِ بِأَسالِيبَ مُتَنَوِّعَةٍ.'}
+ ];
+ for(var i=0;i<bank.length;i++)if(bank[i].re.test(t))return bank[i];
+ return {words:[['المعرفة','الْمَعْرِفَةُ'],['المثابرة','الْمُثابَرَةُ'],['المسؤولية','الْمَسْؤولِيَّةُ']],sentence:'يساعد التعلم على بناء شخصية متوازنة.',answer:'يُساعِدُ التَّعَلُّمُ عَلَى بِناءِ شَخْصِيَّةٍ مُتَوازِنَةٍ.'};
+}
+function runArabicStructuredExam(chosen,seed){
+ var U=window.EX6&&EX6._u,T=window.T12U,B=window.T12AR56BANK,readBank=B&&B.AT&&B.AT[EX_LV]||[],rng=U&&U.RG?U.RG((seed>>>0)+31013):null;
+ if(!U||!T||!B||!rng){show$($('f-out'),'<div class="note">تعذر الوصول إلى بنك اللغة العربية. لم يتم إنشاء امتحان ناقص.</div>');show(exAgain,false);return}
+ function choose(a){if(!a||!a.length)return null;return a[rng.i(0,a.length-1)]}
+ function shuffled(a){var x=(a||[]).slice(),out=[];while(x.length){var i=rng.i(0,x.length-1);out.push(x.splice(i,1)[0])}return out}
+ function matchReadLesson(lesson){
+  var t=examTitleNorm(lesson.t),rules=[
+   {re:/ما الحضارة|الانسان والحضارة|الاسلام حضارة/,name:'الحضارة ملك للجميع'},
+   {re:/جامعة القرويين/,name:'جامعة القرويين'},
+   {re:/تكنولوجيا/,name:'التكنولوجيا في خدمة الإنسان'},
+   {re:/بقوة العلم/,name:'بقوة العلم تتقدم الأمم'},
+   {re:/الطاقات المتجددة|الطاقة المتجددة/,name:'الطاقة الشمسية في المغرب'},
+   {re:/حماية الثروة الغابوية|الغابة/,name:'لنحم غاباتنا'},
+   {re:/لا شيء مستحيل/,name:'لا شيء مستحيل'},
+   {re:/رسالة الفن/,name:'الفن رسالة'}
+  ];
+  for(var i=0;i<rules.length;i++)if(rules[i].re.test(t)){
+   var target=examTitleNorm(rules[i].name),hit=readBank.filter(function(x){return examTitleNorm(x.t)===target||examTitleNorm(x.t).indexOf(target)>-1})[0];
+   if(hit&&hit.x)return {lesson:lesson,item:hit};
+  }
+  return null;
+ }
+ var readLessons=chosen.filter(function(x){return /^(القراءة|النصوص)$/.test(String(x.c||''))&&!/قراءة مسترسلة/.test(String(x.t||''))});
+ var readMatches=readLessons.map(matchReadLesson).filter(Boolean),readChoice=choose(readMatches);
+ var writingLessons=chosen.filter(function(x){return /^(التعبير الكتابي|الإنتاج الكتابي)$/.test(String(x.c||''))});
+ var writingChoice=null,writingPack=null;
+ shuffled(writingLessons).some(function(x,i){var z=examCustomArabic(x,seed+41003+i*31);if(z&&z.html){writingChoice=x;writingPack={html:examArabicPlainWriting(z.html),key:(z.key||[]).slice(),total:z.total};return true}return false});
+ var langSpecs=[
+  {c:'التراكيب',label:'التراكيب'},
+  {c:'الصرف والتحويل',label:'الصرف والتحويل'},
+  {c:'الإملاء',label:'الإملاء'}
+ ],langPacks=[];
+ langSpecs.forEach(function(spec,si){
+  var candidates=shuffled(chosen.filter(function(x){return x.c===spec.c}));
+  for(var i=0;i<candidates.length;i++){
+   var z=examCustomArabic(candidates[i],seed+51001+si*997+i*37);
+   if(z&&z.html){langPacks.push({lesson:candidates[i],pack:{html:examArabicPlainHeadings(z.html),key:(z.key||[]).slice(),total:z.total},label:spec.label});break}
+  }
+ });
+ var missing=[];
+ if(!readChoice)missing.push('درس قراءة يتوفر له نص فعلي في بنك النصوص (مثل الحضارة أو التكنولوجيا أو العلم أو البيئة)');
+ if(!langPacks.length)missing.push('درس واحد على الأقل من التراكيب أو الصرف والتحويل أو الإملاء');
+ if(!writingPack)missing.push('درس من التعبير الكتابي يتوفر له موضوع إنتاج مناسب');
+ if(missing.length){
+  show$($('f-out'),'<div class="note" role="alert"><b>لا يمكن إنشاء امتحان موحد كامل من الاختيارات الحالية.</b><p>للحفاظ على بنية الامتحان وتوازنه، أضف إلى الاختيارات:</p><ul>'+missing.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p>لم أدرج نصوصاً أو تمارين غير مرتبطة بالدروس المختارة.</p></div>');show(exAgain,false);return;
+ }
+ var item=readChoice.item,r=U.RG((seed>>>0)+71237),qs=shuffled(item.q||[]).slice(0,2),tfs=shuffled(item.tf||[]).slice(0,3),vocabSource=(item.s6&&item.s6.length)?item.s6:(item.ant||[]),vocab=shuffled(vocabSource).slice(0,3);
+ var itemTitle=examTitleNorm(item.t),readValue='احترام الرسالة الأساسية للنص وتطبيقها في الحياة اليومية.';
+ if(/الحضارة/.test(itemTitle))readValue='احترام ثقافة الغير والاعتزاز بالهوية، كما يدعو النص إلى ذلك.';
+ else if(/جامعة القرويين/.test(itemTitle))readValue='تقدير العلم والتعلم والاعتزاز بالمؤسسات العلمية.';
+ else if(/تكنولوجيا/.test(itemTitle))readValue='استعمال التكنولوجيا باعتدال وتوظيفها فيما ينفع الإنسان.';
+ else if(/بقوة العلم/.test(itemTitle))readValue='تقدير العلم والبحث العلمي وتشجيع الإبداع.';
+ else if(/الطاقة الشمسية/.test(itemTitle))readValue='ترشيد استهلاك الطاقة وتشجيع الطاقات المتجددة.';
+ else if(/غاباتنا/.test(itemTitle))readValue='المحافظة على الغابة والموارد الطبيعية.';
+ else if(/مستحيل/.test(itemTitle))readValue='الإرادة والمثابرة وعدم الاستسلام أمام الصعوبات.';
+ else if(/الفن رسالة/.test(itemTitle))readValue='احترام الفن وتقدير دوره في التعبير عن قضايا المجتمع.';
+ if(qs.length<2||tfs.length<3||vocab.length<3){show$($('f-out'),'<div class="note">النص المختار لا يحتوي على عدد كافٍ من أسئلة الفهم والمفردات. اختر درس قراءة آخر.</div>');show(exAgain,false);return}
+ var readHtml='<div class="exam-source-document"><div style="font-weight:900;text-align:center;margin-bottom:4px">الدرس المرتبط: '+esc(readChoice.lesson.t)+'</div><div style="font-weight:900;text-align:center;margin-bottom:7px">النص: '+esc(item.t)+'</div><p style="margin:0;text-align:justify;line-height:2">'+esc(item.x)+'</p></div>';
+ readHtml+=T.EX(1,'أحدد الفكرة العامة للنص في جملة مناسبة.',3,T.DOTS(2,27));
+ readHtml+=T.EX(2,'أجيب عن الأسئلة الآتية اعتمادا على النص:',6,qs.map(function(x,i){return '<div style="margin:5px 0">'+(i+1)+'. '+esc(examArabicPlainText(x[0]))+'</div>'+T.DOTS(1,25)}).join(''));
+ readHtml+=T.EX(3,'أضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام العبارة الخاطئة:',3,'<table style="width:100%;border-collapse:collapse"><tr><th>العبارة</th><th style="width:24%">صحيح / خطأ</th></tr>'+tfs.map(function(x){return '<tr><td>'+esc(examArabicPlainText(x[0]))+'</td><td style="height:28px;text-align:center">………………</td></tr>'}).join('')+'</table>');
+ readHtml+=T.EX(4,'أشرح معنى الكلمات الآتية حسب سياقها في النص:',3,'<table style="width:100%;border-collapse:collapse"><tr><th>الكلمة</th><th>مرادفها أو معناها</th></tr>'+vocab.map(function(x){return '<tr><td>'+esc(examArabicPlainText(x[0]))+'</td><td style="height:30px">………………………………</td></tr>'}).join('')+'</table>');
+ readHtml+=T.EX(5,'أستخلص قيمة من النص وأبين سلوكا عمليا يعبر عنها.',5,T.DOTS(3,27));
+ var readKey='<div class="exam-key-lesson"><div class="exam-lesson-label"><span>القراءة والفهم – الدرس: '+esc(readChoice.lesson.t)+' – النص: '+esc(item.t)+'</span><b>20 نقطة</b></div>'+
+ '<div>1) الفكرة العامة: '+esc(item.idea||item.shs||'تقبل الفكرة العامة الصحيحة المستندة إلى النص.')+' (3 ن)</div>'+
+ '<div>2) الأجوبة المنتظرة: '+qs.map(function(x){return esc(x[1])}).join('؛ ')+' (6 ن، 3 لكل جواب)</div>'+
+ '<div>3) صحيح/خطأ: '+tfs.map(function(x){return esc(x[0])+' — '+(x[1]?'صحيح':'خطأ')}).join('؛ ')+' (3 ن)</div>'+
+ '<div>4) المفردات: '+vocab.map(function(x){return esc(x[0])+' = '+esc(x[1])}).join('؛ ')+' (3 ن)</div>'+
+ '<div>5) القيمة والسلوك: '+esc(readValue)+' (5 ن؛ تُقبل صياغة أخرى صحيحة ومدعومة بقرينة من النص)</div></div>';
+ var groups={read:{key:'read',title:'أولا: القراءة والفهم',total:20},language:{key:'language',title:'ثانيا: الظواهر اللغوية',total:15},write:{key:'write',title:'ثالثا: الكتابة',total:15}},groupKeys=['read','language','write'];
+ var body=U.band(groups.read.title,20,true)+readHtml;
+ var langTotal=15/langPacks.length,langKeys=[];
+ body+=U.band(groups.language.title,15,true);
+ langPacks.forEach(function(x,i){var mark=i===langPacks.length-1?Number((15-langTotal*(langPacks.length-1)).toFixed(2)):Number(langTotal.toFixed(2)),factor=mark/(Number(x.pack.total)||10);
+  body+='<div class="exam-lesson-label"><span>تمرين '+(i+1)+' – '+esc(x.label)+' – '+esc(x.lesson.t)+'</span><b>'+examArabicPointLabel(mark)+'</b></div>'+examScaleMarkup(x.pack.html,factor,false);
+  langKeys.push('<div class="exam-key-lesson"><div class="exam-lesson-label"><span>'+esc(x.label)+' – '+esc(x.lesson.t)+'</span><b>'+examArabicPointLabel(mark)+'</b></div>'+x.pack.key.map(function(k){return '<div style="margin:4px 0;line-height:1.8">'+esc(examScaleKey(k,factor))+'</div>'}).join('')+'</div>');
+ });
+ var shapeTask=examArabicShapeTask(item.t);
+ body+=U.band(groups.write.title,15,true);
+ body+='<div class="exam-lesson-label"><span>الشكل</span><b>5 نقط</b></div>';
+ body+=T.EX(1,'أشكل الكلمات الآتية:',3,'<table style="width:100%;border-collapse:collapse"><tr><th style="width:34%">الكلمة</th><th>ضبطها بالشكل</th></tr>'+shapeTask.words.map(function(w){return '<tr><td style="font-weight:800;text-align:center;height:34px">'+esc(w[0])+'</td><td style="height:34px">………………………………</td></tr>'}).join('')+'</table>');
+ body+=T.EX(2,'أشكل الجملة الآتية:',2,'<div style="border:1px solid #aaa;border-radius:6px;padding:9px 10px;text-align:justify;line-height:2;font-size:15px">'+esc(shapeTask.sentence)+'</div>'+T.DOTS(1,27));
+ body+='<div class="exam-writing-production" style="break-before:page;page-break-before:always"><div class="exam-lesson-label"><span>التعبير الكتابي: '+esc(writingChoice.t)+'</span><b>10 نقط</b></div>'+examScaleMarkup(writingPack.html,1,false)+'</div>';
+ var wrDef=(B.WR||[]).filter(function(x){try{return x.re.test(writingChoice.t)}catch(e){return false}})[0],wrContent=wrDef&&wrDef.f?wrDef.f({idea:writingChoice.t,th:writingChoice.t}):null,writingPrompt=wrContent&&wrContent[0]||'إنتاج نص مرتبط بموضوع الدرس المختار',writingPlan=wrContent&&wrContent[1]||'احترام بنية النص وتسلسل الأفكار وسلامة اللغة والترقيم';
+ var writingKey='<div class="exam-key-lesson"><div class="exam-lesson-label"><span>الشكل</span><b>5 نقط</b></div><div>1) تشكيل الكلمات (3 نقط): '+shapeTask.words.map(function(w){return esc(w[1])}).join('، ')+'؛ نقطة لكل كلمة مضبوطة ضبطا صحيحا.</div><div>2) تشكيل الجملة (2 نقط): '+esc(shapeTask.answer)+'؛ توزع النقط على سلامة ضبط الكلمات والحركات الإعرابية.</div><div class="exam-lesson-label"><span>التعبير الكتابي – '+esc(writingChoice.t)+'</span><b>10 نقط</b></div><div>الموضوع المطلوب: '+esc(examArabicPlainText(writingPrompt))+'</div><div>العناصر المنتظرة: '+esc(examArabicPlainText(writingPlan))+'</div>'+writingPack.key.map(function(k){return '<div style="margin:2px 0;line-height:1.45">'+esc(examScaleKey(k,1))+'</div>'}).join('')+'</div>';
+ var correctionHead=examCorrectionHead(true,SUBS[0],(window.EX6.sourceBank&&window.EX6.sourceBank[0]&&window.EX6.sourceBank[0].dur)||'ساعة ونصف',50);
+ var correction='<div class=\"exam-correction-page\" style=\"font-size:11px;line-height:1.45\">'+correctionHead+examScoreSummary(groups,groupKeys,true,50)+'<div dir=\"rtl\" style=\"font-size:11px;line-height:1.45\">'+readKey+langKeys.join('')+writingKey+'</div>'+examRubric(0,groups)+'</div>';
+ var head=U.head({ar:true,sub:SUBS[0],dur:'ساعة ونصف',tot:50});
+ if(KIND!=='loc')head=head.replace('الامتحان الموحد المحلي على صعيد المؤسسة','الامتحان الموحد الإقليمي على صعيد الأكاديمية الجهوية');
+ show$($('f-out'),'<div class="exam-document" dir="rtl">'+head+body+correction+'</div>');show(exAgain,true);
+}
+
 function runExam(){
  var ids=selectedExamLessons(),si=+$('f-xs').value,chosen=selectedExamLessonObjects();
  if(!ids.length||!chosen.length){show$($('f-out'),'<div class="note">حدد درسا واحدا على الأقل من قائمة الدروس الفعلية قبل إنشاء الامتحان.</div>');show(exAgain,false);return}
@@ -8231,6 +8354,7 @@ function runExam(){
  examSeed=(examSeed+7919+(NO.selectedIndex+1)*1013)>>>0;
  window.EX6.cfg={acad:$('f-xa').value.trim(),dir:$('f-xd').value.trim(),school:$('f-xsc').value.trim(),month:$('f-xm').value,year:$('f-xy').value};
  try{var DD={};try{DD=JSON.parse(localStorage.getItem('muh.doc')||'{}')}catch(e){}DD.acad=EX6.cfg.acad;DD.dir=EX6.cfg.dir;DD.school=EX6.cfg.school;localStorage.setItem('muh.doc',JSON.stringify(DD))}catch(e){}
+ if(si===0){runArabicStructuredExam(chosen,examSeed);return}
  var all=examLessonCatalog(si),packs=[],keys=[],miss=[],ar=si!==1,meta=(EX6.sourceBank&&EX6.sourceBank[si])||{},dur=meta.dur||'حسب عدد الدروس المختارة',targetTotal=Number(meta.total)||10,groups={};
  chosen.forEach(function(lesson,i){
   try{
@@ -9144,9 +9268,10 @@ all();
      }
      setMindActive(false);
    }else if(core){
-     /* المواد الأساسية الأربع تفتح الخطاطات مباشرة، دون تبويب جذاذة مكرر. */
-     if(mind.getAttribute('aria-selected')!=='true')activateMind();
-     else setMindActive(true);
+     /* الخطاطات هي التبويب الافتراضي عند دخول التحضير للمواد الأساسية،
+        لكن لا يجوز إعادة تفعيلها بعد أن يختار الأستاذ تبويبا آخر مثل الوثائق أو الملخصات أو المذكرة.
+        حالة التبويب النشط هي المرجع الوحيد هنا. */
+     setMindActive(mind.getAttribute('aria-selected')==='true');
    }else{
      /* المواد الأخرى تعرض التبويبين معاً: الجذاذة والخطاطة الذهنية. */
      setMindActive(mind.getAttribute('aria-selected')==='true');

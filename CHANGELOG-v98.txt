@@ -1,0 +1,26 @@
+# Mouin PWA v98
+
+## Arabic exam – writing domain
+- Added a dedicated spelling/diacritization exercise (الشكل) in the third domain, الكتابة.
+- The exercise is worth 5 points: three words (3 points) and one sentence (2 points).
+- Added theme-related, unvocalized prompts with fully vocalized expected answers in the correction key.
+- Kept the reading passage fully vocalized while leaving question instructions unvocalized, as agreed.
+- Rebalanced the writing domain to الشكل 5 points + written production 10 points = 15 points.
+- Updated the correction key and rubric to score the shape exercise and written production separately.
+- Moved the written-production response area to a dedicated page with sufficient writing lines to avoid a short overflow page.
+- Normalized isolated word answers to their citation/nominative form where no syntactic context is supplied.
+
+## Cache
+- Updated the service-worker cache namespace to `mouin-v98`.
+
+## Verification performed
+- Generated exams through the actual app interface in Chromium at a 390x844 viewport.
+- Tested all 8 available reading-theme mappings for the shape exercise.
+- Tested 20 successive full-cycle exam generations.
+- Tested manual selection of reading, grammar, and written-production lessons.
+- Tested the app's own PDF download button; the generated PDF contains 5 A4 pages, including a dedicated writing page and a separate correction page.
+- Checked all 5 PDF page renders for visible content; no empty page was found.
+- Checked all 20 inline JavaScript blocks with `node --check`; no syntax errors.
+- No browser JavaScript runtime errors occurred during the tested flows.
+
+Physical Android-device testing has not been performed.
