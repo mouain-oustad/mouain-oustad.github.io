@@ -1405,7 +1405,33 @@ async function unzipEntries(buf,want){
   }
   return out}
 function xmlDecode(s){return s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,d)=>String.fromCharCode(+d)).replace(/&amp;/g,'&')}
-function slideLines(xml){const L=[];const ps=xml.match(/<a:p>[\s\S]*?<\/a:p>|<a:p [\s\S]*?<\/a:p>/g)||[];
+function slideLines(xml,visualOrder){
+  /* في شرائح «هيكلة حصة اليوم» قد يختلف ترتيب XML عن ترتيب العناصر المرئي.
+     نرتب مربعات النص حسب موضعها العمودي، ثم من اليمين إلى اليسار عند تساوي الصف. */
+  if(visualOrder){try{
+    const doc=new DOMParser().parseFromString(xml,'application/xml');
+    if(!doc.getElementsByTagName('parsererror').length){
+      const P='http://schemas.openxmlformats.org/presentationml/2006/main',A='http://schemas.openxmlformats.org/drawingml/2006/main';
+      const shapes=Array.from(doc.getElementsByTagNameNS(P,'sp')).map((sp,order)=>{
+        const spPr=sp.getElementsByTagNameNS(P,'spPr')[0];
+        const xfrm=spPr&&spPr.getElementsByTagNameNS(A,'xfrm')[0];
+        const off=xfrm&&xfrm.getElementsByTagNameNS(A,'off')[0];
+        const y=off?Number(off.getAttribute('y')):Number.MAX_SAFE_INTEGER;
+        const x=off?Number(off.getAttribute('x')):0;
+        const tx=sp.getElementsByTagNameNS(P,'txBody')[0];
+        const lines=[];
+        if(tx){Array.from(tx.getElementsByTagNameNS(A,'p')).forEach(pa=>{
+          const t=Array.from(pa.getElementsByTagNameNS(A,'t')).map(n=>n.textContent||'').join('');
+          const c=t.replace(/\s+/g,' ').trim();if(c)lines.push(c);
+        })}
+        return {y:y,x:x,order:order,lines:lines};
+      }).filter(x=>x.lines.length);
+      shapes.sort((a,b)=>a.y-b.y||b.x-a.x||a.order-b.order);
+      const out=[];shapes.forEach(x=>x.lines.forEach(t=>out.push(t)));
+      if(out.length)return out;
+    }
+  }catch(e){}}
+  const L=[];const ps=xml.match(/<a:p>[\s\S]*?<\/a:p>|<a:p [\s\S]*?<\/a:p>/g)||[];
   ps.forEach(p=>{const t=(p.match(/<a:t>([\s\S]*?)<\/a:t>|<a:t [^>]*>([\s\S]*?)<\/a:t>/g)||[]).map(x=>xmlDecode(x.replace(/<[^>]+>/g,''))).join('');const c=t.replace(/\s+/g,' ').trim();if(c)L.push(c)});return L}
 async function readPptx(buf){
   const files=await unzipEntries(buf,n=>/^ppt\/(slides\/slide\d+\.xml|presentation\.xml|_rels\/presentation\.xml\.rels)$/.test(n));
@@ -1413,7 +1439,7 @@ async function readPptx(buf){
   (files['ppt/_rels/presentation.xml.rels']||'').replace(/<Relationship [^>]*Target="([^"]+)"[^>]*Id="([^"]+)"/g,(m,t,id)=>{rels[id]=rels[id]||t});
   const order=[];(files['ppt/presentation.xml']||'').replace(/<p:sldId [^>]*r:id="([^"]+)"/g,(m,id)=>{if(rels[id])order.push('ppt/'+rels[id].replace(/^\.?\/?/,''))});
   const names=order.length?order:Object.keys(files).filter(n=>/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)));
-  return names.map(n=>slideLines(files[n]||''))}
+  return names.map(n=>{const xml=files[n]||'',L=slideLines(xml);return L.some(x=>/هيكلة\s*حصة\s*اليوم/.test(x))?slideLines(xml,true):L})}
 /* أدوات نصية */
 const HAR=/[ً-ْٰ]/g;
 function plain(s){return s.replace(HAR,'').replace(/ـ/g,'').replace(/[ٱأإآ]/g,'ا').replace(/[«»"().:؛،\-–ـ!؟?]/g,' ').replace(/\s+/g,' ').trim()}
@@ -1454,8 +1480,9 @@ function parseSession(slides,fname){
   if(fi>-1)names.splice(fi,1);let si=subs.findIndex(x=>/^الطلاقة/.test(x));if(si>-1){first.sub=subs[si];subs.splice(si,1)}else first.sub='الطلاقة';
   /* ربط كل اسم قسم بعنوانه */
   const pairs=[];const used=new Set();
-  /* هيكلة متداخلة (العناوين قبل اسم المكون): كل عنوان يتبع المكون الذي يليه */
-  let inter=null;if(hi>=0){const H=slides[hi].slice(1),isN=x=>/^[\s\-–ـ]*0[123](?!\d)/.test(x)&&x.length<90;const ni=H.map((x,i)=>isN(x)?i:-1).filter(i=>i>-1);if(ni.length>1&&H.slice(ni[0]+1,ni[ni.length-1]).some(x=>!isN(x))){inter={};let buf=[];H.forEach(x=>{if(isN(x)){const nm=x.replace(/[-–ـ]*\s*0[123]\s*[-–ـ]*/g,' ').replace(/[ـ–-]+/g,' ').replace(/\s+/g,' ').trim();inter[nm]=buf.filter(y=>!/^(ترحيب|تدبير السلوك)$/.test(y.trim())&&!/اعتيادي|^ا?لطلاقة\.?$/.test(y));buf=[]}else buf.push(x)})}}
+  /* ربط مرئي: عنوان المكوّن ثم التفاصيل الواقعة تحته حتى عنوان المكوّن التالي.
+     نعالج أيضاً أي وصف يسبق أول عنوان بإلحاقه بالمكوّن الأول. */
+  let inter=null;if(hi>=0){const H=slides[hi].slice(1),isN=x=>/^[\s\-–ـ]*0[123](?!\d)/.test(x)&&x.length<90;const ni=H.map((x,i)=>isN(x)?i:-1).filter(i=>i>-1);if(ni.length>1){inter={};let current=null,buf=[],pre=[];const keep=a=>a.filter(y=>!/^(ترحيب|تدبير السلوك)$/.test(y.trim())&&!/اعتيادي|^ا?لطلاقة\.?$/.test(y.trim()));H.forEach(x=>{if(isN(x)){if(current)inter[current]=keep(buf);else pre=buf.slice();current=x.replace(/[-–ـ]*\s*0[123]\s*[-–ـ]*/g,' ').replace(/[ـ–-]+/g,' ').replace(/\s+/g,' ').trim();buf=[]}else if(current)buf.push(x);else pre.push(x)});if(current)inter[current]=keep(buf);if(pre.length&&current){const firstName=H[ni[0]].replace(/[-–ـ]*\s*0[123]\s*[-–ـ]*/g,' ').replace(/[ـ–-]+/g,' ').replace(/\s+/g,' ').trim();inter[firstName]=keep(pre).concat(inter[firstName]||[])}}}
   if(inter){names.forEach(n=>pairs.push({name:n,sub:(inter[n]||[]).join(' / ')}))}else{
   const sc=names.map(n=>{let b=-1,bs=0;subs.forEach((x,k)=>{const s=kwScore(n,x);if(s>bs){bs=s;b=k}});return {n:n,b:b,bs:bs}});
   const ord=sc.map((x,i)=>i).sort((i,j)=>sc[j].bs-sc[i].bs);const got={};
@@ -2237,10 +2264,29 @@ function hijriAr(d){try{var HM=['محرم','صفر','ربيع الأول','رب�
 
 function lvCellFr(cl){var M={'الأول':'1AP','الثاني':'2AP','الثالث':'3AP','الرابع':'4AP','الخامس':'5AP','السادس':'6AP'},n=function(x){return M[String(x||'').replace(' ابتدائي','')]||''},t=cl.lv2?n(cl.lv)+' / '+n(cl.lv2):n(cl.lv);return esc(t)+((TT.classes.length>1&&cl.n)?' ('+esc(cl.n)+')':'')}
 function lvCell(cl){var M=['الأول','الثاني','الثالث','الرابع','الخامس','السادس'],n=function(x){var i=M.indexOf(String(x||'').replace(' ابتدائي',''));return i<0?'':'م '+(i+1)},t=cl.lv2?n(cl.lv)+' و '+n(cl.lv2):n(cl.lv);return esc(t)}
-function sessObj(R,x){if(!(R.src=='sess'||R.src=='mix')||!R.obj||!R.obj.length||x.oi<0)return '';var O=R.obj.filter(Boolean),n=0,i;
-  var s;if(R.s=='اللغة العربية'&&R.src=='sess'&&(O.length!=x.nR||O.some(function(o){return /^م\s?\d/.test(o)}))){var fl=/باسترسال|بطلاقة|^قراءة فقرة/.test(O[0]||''),rest=fl?O.slice(1):O,ix=x.oi-(fl?1:0),rem=x.nR-(fl?1:0);
-    if(fl&&x.oi==0)s=O[0];else if(rest.length&&rest.every(function(o){return /^م\s?\d/.test(o)})&&x.oi>=(fl?1:0))return rest.join(' / ').replace(/[\s.؛]+$/,'');else if(ix<0||ix>=rest.length||rem<=0)s='';else s=(ix==rem-1)?rest.slice(ix).join('؛ '):rest[ix]}
-  else s=(O.length==x.nR)?O[x.oi]:(x.oi==0?O.join('؛ '):'');
+function sessObj(R,x){if(!(R.src=='sess'||R.src=='mix')||!R.obj||!R.obj.length||x.oi<0)return '';var O=R.obj.filter(Boolean),s='';
+  /* لا نوزع أهداف الحصة العربية حسب ترتيبها العددي؛ نربط كل هدف بالمكوّن
+     الذي تدل عليه ألفاظه، لأن الشريحة قد تعرض أهدافاً عامة أو أهدافاً لمستويين. */
+  if(R.s=='اللغة العربية'){
+    var parts=arParts(R).filter(function(p){return !p.lv}),assigned=parts.map(function(){return []});
+    function objectiveScore(o,p){var a=plain(o),b=plain(p.c+' '+(p.t||[]).join(' ')),v=0;
+      if(/شبك|مفردات|معجم/.test(a)&&/معجم|شبك|مفردات/.test(b))v+=8;
+      if(/حكاي|مسموع|استماع|تحدث|شفه/.test(a)&&/استماع|تحدث|حكاي|مسموع|شفه/.test(b))v+=8;
+      if(/مقروء|قراء|استثمار نص/.test(a)&&/قراء|نص|مقروء/.test(b))v+=8;
+      if(/كتا|كتابي|سير|استقصاء|انتاج كتاب/.test(a)&&/كتا|كتابي|سير|استقصاء/.test(b))v+=8;
+      if(/انتاج جمل/.test(a)&&/نشاط اعتيادي|طلاقة/.test(b))v+=10;
+      if(/تصريف|صرف|تحويل/.test(a)&&/صرف|تحويل/.test(b))v+=8;
+      if(/تركيب|تراكيب|نحو|اعراب/.test(a)&&/تركيب|تراكيب|اساليب|نحو/.test(b))v+=8;
+      if(/املاء|همزه|تاء/.test(a)&&/املاء|همزه/.test(b))v+=8;
+      return v}
+    O.forEach(function(o,oi){var best=-1,score=0;parts.forEach(function(p,i){var z=objectiveScore(o,p);if(z>score){score=z;best=i}});
+      if(best>-1&&score>=6)assigned[best].push(o);
+      else if(O.length===parts.length&&parts[oi])assigned[oi].push(o);
+    });
+    s=(assigned[x.oi]||[]).join('؛ ');
+  }else{
+    s=(O.length==x.nR)?O[x.oi]:(x.oi==0?O.join('؛ '):'');
+  }
   if(!s)return '';s=String(s).replace(/[\s.؛]+$/,'');return /^أن\s/.test(s)?s:'أن يتمكن المتعلم من '+s}
 function frObj(q,e){q=String(q).replace(/\s*\([^)]*\)\s*$/,'');var h=0,i,t=q+e;for(i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%9973;
   return [ 'L’élève sera capable de répondre à la question « '+q+' » et de réinvestir : '+e+'.',
