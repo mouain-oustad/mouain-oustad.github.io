@@ -7680,7 +7680,7 @@ function examLessonCatalog(si){
  collect(false);if(!out.length)collect(true);
  return out;
 }
-function currentExamSelectionMode(si){return examSelectionModes[si]==='cycle1'?'cycle1':'custom'}
+function currentExamSelectionMode(si){return examSelectionModes[si]==='custom'?'custom':'cycle1'}
 function checkedExamLessonIds(){return [].map.call(lessonBox.querySelectorAll('input[type=checkbox]:checked'),function(x){return x.value})}
 function selectedExamLessons(){
  var si=+$('f-xs').value;
@@ -7692,13 +7692,18 @@ function selectedExamLessonObjects(){
  return a.filter(function(x){return ids.indexOf(x.id)>-1})
 }
 function renderExamLessons(){
- var si=+$('f-xs').value,A=examLessonCatalog(si),saved=examSelections[si]||[],selMode=currentExamSelectionMode(si),cycle=examCycle1Result(si,A);
+ var si=+$('f-xs').value,A=examLessonCatalog(si),saved=examSelections[si]||[],cycle=examCycle1Result(si,A);
  saved=saved.filter(function(id){return A.some(function(x){return x.id===id})});examSelections[si]=saved;
+ var fullCycleAvailable=cycle.items.length>0&&(!cycle.planCount||cycle.planCount<=cycle.items.length);
+ /* الاختيار الافتراضي: الدورة الأولى كاملة متى كانت تغطية بنك الامتحانات مكتملة.
+    إذا كانت التغطية ناقصة، نبدأ بالاختيار اليدوي حتى لا ننتج امتحانا شاملا غير مكتمل. */
+ if(!Object.prototype.hasOwnProperty.call(examSelectionModes,si))examSelectionModes[si]=fullCycleAvailable?'cycle1':'custom';
+ var selMode=currentExamSelectionMode(si);
  var groups=[],by={};
  A.forEach(function(x){if(!by[x.c]){by[x.c]=[];groups.push({c:x.c,items:by[x.c]})}by[x.c].push(x)});
  var cycleGroups=[],cb={};
  cycle.items.forEach(function(x){if(!cb[x.c]){cb[x.c]=[];cycleGroups.push({c:x.c,items:cb[x.c]})}cb[x.c].push(x)});
- var total=A.length,selected=selMode==='cycle1'?cycle.items.length:saved.length,fullCycleAvailable=cycle.items.length>0&&(!cycle.planCount||cycle.planCount<=cycle.items.length);
+ var total=A.length,selected=selMode==='cycle1'?cycle.items.length:saved.length;
  var modeHtml='<div class="exl-mode-title">طريقة اختيار الدروس</div><div class="exl-mode-switch">'+
  '<button type="button" data-exmode="cycle1" '+(fullCycleAvailable?'':'disabled')+' aria-pressed="'+(selMode==='cycle1'?'true':'false')+'">الدورة الأولى كاملة</button>'+ 
  '<button type="button" data-exmode="custom" aria-pressed="'+(selMode==='custom'?'true':'false')+'">اختيار دروس محددة</button></div>';
@@ -7715,7 +7720,7 @@ function renderExamLessons(){
   '<div class="exl-actions"><button type="button" data-exl="all">تحديد جميع الدروس</button><button type="button" data-exl="none">إلغاء التحديد</button></div>';
  }
  lessonBox.innerHTML='<div class="exl-title">الدروس الفعلية للمستوى السادس ابتدائي</div>'+ 
- '<div class="exl-help">اختر اعتماد الدورة الأولى كاملة، أو حدد الدروس التي تريدها بنفسك. سيُبنى الامتحان من التمارين المرتبطة بعناوين الدروس المختارة فقط.</div>'+modeHtml+
+ '<div class="exl-help">'+(fullCycleAvailable?'تم تحديد «الدورة الأولى كاملة» تلقائياً. سيعتمد الامتحان جميع دروس الدورة الأولى. إذا أردت تغيير الدروس، اختر «اختيار دروس محددة».':'لا تتوفر تغطية امتحانية كاملة لجميع دروس الدورة الأولى في هذه المادة؛ لذلك فُتح اختيار الدروس المحددة تلقائياً لتجنب إنشاء امتحان شامل ناقص.')+' سيُبنى الامتحان من التمارين المرتبطة بالدروس المختارة فقط.</div>'+modeHtml+
  '<div class="exl-count" style="font-size:12px;color:var(--mute);margin:8px 0">'+(selMode==='cycle1'?'دروس الدورة الأولى المعتمدة: ':'الدروس المحددة: ')+'<b id="f-ex-count">'+selected+'</b>'+(selMode==='custom'?' من '+total:'')+'</div>'+bodyHtml;
 }
 function updateExamLessonCount(){
@@ -8163,6 +8168,14 @@ function examDomainFor(si,lesson){
  return {key:key,base:base,subBase:subBase||base,title:title||key};
 }
 function examFmtMark(n){return String(Number((+n).toFixed(2))).replace('.',',')}
+/* أدوات الترويسة محلية داخل مولّد الامتحان حتى لا يعتمد على دوال محصورة في نطاق IIFE آخر. */
+function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function DOC(){var D={};try{D=JSON.parse(localStorage.getItem('muh.doc')||'{}')}catch(e){}var c=(window.EX6&&window.EX6.cfg)||{};['acad','dir','school'].forEach(function(k){if(c[k]!=null)D[k]=c[k]});return D}
+var EXAM_MFR={'يناير':'janvier','فبراير':'février','مارس':'mars','أبريل':'avril','ماي':'mai','يونيو':'juin','يوليوز':'juillet','غشت':'août','شتنبر':'septembre','أكتوبر':'octobre','نونبر':'novembre','دجنبر':'décembre'};
+function sessOf(o){var c=(window.EX6&&window.EX6.cfg)||{},m=c.month,y=c.year;if(!m)return '………………';return o.ar?m+' '+y:(EXAM_MFR[m]||m)+' '+y}
+function schoolYear(){var c=(window.EX6&&window.EX6.cfg)||{},y=Number(c.year)||2027,m=c.month||'يناير',i=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'].indexOf(m);return i>=8?y+'/'+(y+1):(y-1)+'/'+y}
+/* دالة محلية داخل مولّد الامتحان؛ كانت النسخة السابقة تستدعي دالة محصورة في نطاق برمجي آخر، فتتوقف عملية الإنشاء قبل عرض النتيجة. */
+function examArabicPointLabel(x){var n=Number(x),v=examFmtMark(n);if(Math.abs(n-1)<0.0001)return 'نقطة واحدة';if(Math.abs(n-2)<0.0001)return 'نقطتان';return v+(n<2?' نقطة':' نقط')}
 function examParseMark(t){
  t=String(t||'').replace(/\s+/g,' ').trim();
  if(/نقطة واحدة/.test(t))return 1;if(/نقطتان/.test(t))return 2;
@@ -8258,9 +8271,10 @@ function runExam(){
  show(exAgain,true);
 }
 function show$(el,h){window.show?window.show(el.id,h):el.innerHTML=h}
-exAgain.onclick=function(){runExam()};
+function runExamSafely(){try{runExam()}catch(err){console.error('Exam generation failed:',err);show$($('f-out'),'<div class="note" role="alert">تعذر إنشاء الامتحان بسبب خطأ داخلي. لم يتم عرض وثيقة ناقصة. أعد المحاولة، وإذا تكرر الخلل فراجع المادة والدروس المحددة.</div>');show(exAgain,false)}}
+exAgain.onclick=function(){runExamSafely()};
 $('f-go').onclick=function(){if(!EXM)return orig.apply(this,arguments);
- runExam()};
+ runExamSafely()};
 apply();
 })();
 
@@ -9115,6 +9129,15 @@ all();
    }
    mind.style.display=ok?'':'none';
    fiche.style.display=(ok&&core)?'none':'';
+   /* لا تُفعّل الخطاطات تلقائيا خارج قسم التحضير.
+      مستمع النقر العام على التبويبات يستدعي sync بعد اختيار «الفروض والامتحانات»؛
+      من دون هذا الشرط كانت sync تعيد فتح p-j وتلغي لوحة p-f في المدرسة الرائدة. */
+   if(document.body.dataset.sec!=='prep'){
+     if(mind.getAttribute('aria-selected')==='true')mind.setAttribute('aria-selected','false');
+     setMindActive(false);
+     refreshLabels();
+     return;
+   }
    if(!ok){
      if(mind.getAttribute('aria-selected')==='true'){
        mind.setAttribute('aria-selected','false');fiche.setAttribute('aria-selected','true');
