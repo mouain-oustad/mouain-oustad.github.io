@@ -8,8 +8,6 @@
 <meta name="theme-color" content="#1c2a44">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-/* طلب حماية التخزين المحلي من الإزالة التلقائية حيث يدعم المتصفح ذلك؛ لا يغني عن النسخ الاحتياطي. */
-try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
 /* تسجيل عامل الخدمة مبكراً حتى يبدأ فحص التحديثات دون انتظار تهيئة جميع أدوات التطبيق. */
 (function(){
  if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
@@ -1667,17 +1665,17 @@ document.querySelector('main').insertAdjacentHTML('beforeend',
 '<label>صاحب المستودع (owner)<input type="text" id="gh-owner" placeholder="مثال: mouin-ostad"></label>'+
 '<label>اسم المستودع (repo)<input type="text" id="gh-repo" placeholder="مثال: mouin"></label>'+
 '<label>الفرع (branch)<input type="text" id="gh-branch" value="main"></label>'+
-'<label>رمز الوصول (token)<input type="password" id="gh-token" autocomplete="off" placeholder="أدخله عند كل عملية نشر"></label>'+
-'<div style="font-size:13px;color:var(--mute)">أنشئ الرمز من GitHub: Settings ← Developer settings ← Fine-grained tokens، بصلاحية Contents: Read and write على هذا المستودع وحده. لا تشاركه مع أحد. لأسباب أمنية لا يُحفظ الرمز في التطبيق؛ أدخله عند كل عملية نشر.</div></details>'+
+'<label>رمز الوصول (token)<input type="password" id="gh-token" autocomplete="off" placeholder="يُحفظ على هذا الجهاز فقط"></label>'+
+'<div style="font-size:13px;color:var(--mute)">أنشئ الرمز من GitHub: Settings ← Developer settings ← Fine-grained tokens، بصلاحية Contents: Read and write على هذا المستودع وحده. لا تشاركه مع أحد.</div></details>'+
 '<button class="go" id="ad-pub">3) نشر على الموقع</button>'+
 '<button class="go" id="ad-dl" style="background:var(--blue)">أو: تنزيل ملفات النشر لرفعها يدوياً</button>'+
 '<div class="full" id="ad-msg" style="font-size:14px"></div>'+
 '<button class="go" id="ad-close" style="background:var(--mute)">إغلاق اللوحة</button>'+
 '</div></section>');
 (function(){var n=0,t=0;document.querySelector('h1').addEventListener('click',function(){var now=Date.now();n=now-t<700?n+1:1;t=now;if(n>=5){n=0;openAdmin()}})})();
-try{localStorage.removeItem('muh.gh-token')}catch(e){} function openAdmin(){$('admin-box').style.display='';['gh-owner','gh-repo','gh-branch'].forEach(function(i){try{var v=localStorage.getItem('muh.'+i);if(v)$(i).value=v}catch(e){}});$('gh-token').value='';$('admin-box').scrollIntoView({behavior:'smooth'})}
+function openAdmin(){$('admin-box').style.display='';['gh-owner','gh-repo','gh-branch','gh-token'].forEach(function(i){try{var v=localStorage.getItem('muh.'+i);if(v)$(i).value=v}catch(e){}});$('admin-box').scrollIntoView({behavior:'smooth'})}
 if(/admin/.test(location.hash))setTimeout(openAdmin,300);
-$('ad-close').onclick=function(){$('admin-box').style.display='none';$('gh-token').value='';try{localStorage.removeItem('muh.gh-token')}catch(e){}};
+$('ad-close').onclick=function(){$('admin-box').style.display='none'};
 var AD=[];
 $('ad-files').addEventListener('change',async function(e){var fs=[].slice.call(e.target.files||[]);AD=[];var bad=[];$('ad-list').textContent='جارٍ قراءة '+fs.length+' ملف…';
   for(var i=0;i<fs.length;i++){try{var S=parseSession(await readPptx(await fs[i].arrayBuffer()),fs[i].name);if(S.sub&&S.lv&&S.ph&&S.wk&&S.day)AD.push(S);else bad.push(fs[i].name)}catch(err){bad.push(fs[i].name)}}
@@ -1689,7 +1687,7 @@ function groupWeeks(){var g={};AD.forEach(function(S){var k=weekFile(S);(g[k]=g[
 async function ghGet(o,path){var r=await fetch('https://api.github.com/repos/'+o.owner+'/'+o.repo+'/contents/'+path+'?ref='+o.branch,{headers:{Authorization:'Bearer '+o.token,Accept:'application/vnd.github+json'},cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('GitHub '+r.status);var j=await r.json();return {sha:j.sha,text:unb64(j.content)}}
 async function ghPut(o,path,text,sha,msg){var r=await fetch('https://api.github.com/repos/'+o.owner+'/'+o.repo+'/contents/'+path,{method:'PUT',headers:{Authorization:'Bearer '+o.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64(text),branch:o.branch,sha:sha||undefined})});if(!r.ok)throw new Error('GitHub '+r.status+' '+(await r.text()).slice(0,120))}
 $('ad-pub').onclick=async function(){var LIB=adLib();if(LIB===false){$('ad-msg').textContent='رابط المكتبة غير صالح: يجب أن يبدأ بـ https://';return}if(!AD.length&&!LIB){$('ad-msg').textContent='اختر ملفات الحصص أولاً، أو ضع رابط المكتبة العامة.';return}if(adLink()===false){$('ad-msg').textContent='رابط ملفات PPT غير صالح: يجب أن يبدأ بـ https://';return}
-  var o={};['owner','repo','branch'].forEach(function(k){o[k]=$('gh-'+k).value.trim();try{localStorage.setItem('muh.gh-'+k,o[k])}catch(e){}});o.token=$('gh-token').value.trim();try{localStorage.removeItem('muh.gh-token')}catch(e){}
+  var o={};['owner','repo','branch','token'].forEach(function(k){o[k]=$('gh-'+k).value.trim();try{if(k!=='token'||o[k])localStorage.setItem('muh.gh-'+k,o[k])}catch(e){}});
   if(!o.owner||!o.repo||!o.token){$('ad-gh').open=true;$('ad-msg').textContent='أكمل إعدادات GitHub أولاً.';return}
   $('ad-msg').textContent='جارٍ النشر…';var v=new Date().toISOString();
   try{var g=groupWeeks(),idx=await ghGet(o,DATA_DIR+'index.json'),I=idx?JSON.parse(idx.text):{weeks:{}};
@@ -7667,14 +7665,15 @@ function db(){if(DB)return DB;DB=new Promise(function(res,rej){try{var r=indexed
 function tx(m,f){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('d',m),s=t.objectStore('d'),q=f(s);t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej(t.error)}})})}
 var useLS=false,MEM=[];
 function lsGet(){try{return JSON.parse(localStorage.getItem('muh.files')||'[]')}catch(e){return MEM}}
-function lsSet(a){MEM=a;try{localStorage.setItem('muh.files',JSON.stringify(a));return true}catch(e){toast('تعذر حفظ الوثائق بشكل دائم في هذا الجهاز. نزّل نسخة احتياطية قبل إغلاق التطبيق.');return false}}
+function lsSet(a){MEM=a;try{localStorage.setItem('muh.files',JSON.stringify(a))}catch(e){}}
 function A(f,g){return useLS?g():f().catch(function(){useLS=true;return g()})}
 function all(){return A(function(){return tx('readonly',function(s){return s.getAll()}).then(function(a){return a||[]})},function(){return Promise.resolve(lsGet())})}
-function put(o){return A(function(){return tx('readwrite',function(s){return s.put(o)})},function(){var a=lsGet().filter(function(x){return x.id!=o.id});a.push(o);if(!lsSet(a))return Promise.reject(new Error('تعذر الحفظ في التخزين المحلي'));return Promise.resolve()})}
-function del(id){return A(function(){return tx('readwrite',function(s){return s.delete(id)})},function(){if(!lsSet(lsGet().filter(function(x){return x.id!=id})))return Promise.reject(new Error('تعذر تحديث التخزين المحلي'));return Promise.resolve()})}
-function clr(){return A(function(){return tx('readwrite',function(s){return s.clear()})},function(){if(!lsSet([]))return Promise.reject(new Error('تعذر تحديث التخزين المحلي'));return Promise.resolve()})}
+function put(o){return A(function(){return tx('readwrite',function(s){return s.put(o)})},function(){var a=lsGet().filter(function(x){return x.id!=o.id});a.push(o);lsSet(a);return Promise.resolve()})}
+function del(id){return A(function(){return tx('readwrite',function(s){return s.delete(id)})},function(){lsSet(lsGet().filter(function(x){return x.id!=id}));return Promise.resolve()})}
+function clr(){return A(function(){return tx('readwrite',function(s){return s.clear()})},function(){lsSet([]);return Promise.resolve()})}
 function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#25461a;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:99999;max-width:90%;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
-function safeDocHtml(html){var d=new DOMParser().parseFromString(String(html||''),'text/html');d.querySelectorAll('script,iframe,object,embed,form,base,meta').forEach(function(n){n.remove()});d.querySelectorAll('*').forEach(function(el){[].slice.call(el.attributes||[]).forEach(function(a){if(/^on/i.test(a.name)||(/^(href|src|xlink:href)$/i.test(a.name)&&/^\s*javascript:/i.test(a.value)))el.removeAttribute(a.name)})});return d.body.innerHTML} function lvOf(){var s=document.querySelector('#p-'+cur+' select[id$="-lv"]');return s?s.value:''} function titleOf(el){
+function lvOf(){var s=document.querySelector('#p-'+cur+' select[id$="-lv"]');return s?s.value:''}
+function titleOf(el){
  var lv=lvOf(),sb=(['j','s','f','d','w'].indexOf(cur)>-1&&$('subj'))?$('subj').value:'';
  if(cur=='j'){var c=$('j-comp'),t=$('j-title');return {t:[c&&c.value,t&&t.value.trim(),lv].filter(Boolean).join(' – '),sb:sb,lv:lv}}
  if(cur=='s'){var o=$('s-les'),x=o&&o.selectedIndex>=0?o.options[o.selectedIndex].text:'';return {t:['ملخص',x,lv].filter(Boolean).join(' – '),sb:$('s-sub')?$('s-sub').value:sb,lv:$('s-lv')?$('s-lv').value:lv}}
@@ -7684,11 +7683,11 @@ function save(){
  if(cur=='myf'||!MAP[cur])return;var el=$(cur+'-out');if(!el||(el.innerText||'').trim().length<30)return;
  var m=titleOf(el),f=MAP[cur],day=new Date().toISOString().slice(0,10),id=f+'|'+m.t+'|'+day;
  var o={id:id,f:f,t:m.t,sb:m.sb,lv:m.lv,ts:Date.now(),h:el.innerHTML};
- put(o).then(function(){toast('✔ حُفظت نسخة في ملف الأستاذ السنوي ‹ '+FD.filter(function(x){return x.k==f})[0].t+' ›');return all()}).then(function(a){var dd=due(a),L=localStorage.getItem('muh.bakn')||'',td=new Date().toISOString().slice(0,10);if(dd&&L!=td){try{localStorage.setItem('muh.bakn',td)}catch(e){}setTimeout(function(){toast('تذكير: لديك '+dd+' وثيقة بلا نسخة احتياطية (ملف الأستاذ السنوي ‹ نسخة احتياطية)')},2800)}if(a.length>MAXD){toast('لديك '+a.length+' وثيقة محفوظة. لم تُحذف أي وثيقة تلقائياً؛ يمكنك تنزيل نسخة احتياطية أو حذف وثائق يدوياً عند الحاجة.')}}).catch(function(){})}
+ put(o).then(function(){toast('✔ حُفظت نسخة في ملف الأستاذ السنوي ‹ '+FD.filter(function(x){return x.k==f})[0].t+' ›');return all()}).then(function(a){var dd=due(a),L=localStorage.getItem('muh.bakn')||'',td=new Date().toISOString().slice(0,10);if(dd&&L!=td){try{localStorage.setItem('muh.bakn',td)}catch(e){}setTimeout(function(){toast('تذكير: لديك '+dd+' وثيقة بلا نسخة احتياطية (ملف الأستاذ السنوي ‹ نسخة احتياطية)')},2800)}if(a.length>MAXD){a.sort(function(x,y){return x.ts-y.ts});return del(a[0].id).then(function(){toast('حُذفت أقدم وثيقة لتجاوز '+MAXD+' وثيقة')})}}).catch(function(){})}
 ['copy','print','word'].forEach(function(i){var b=$(i);if(b)b.addEventListener('click',function(){setTimeout(save,50)})});
 /* الواجهة */
 document.querySelector('#bar').insertAdjacentHTML('beforebegin','<section class="panel" id="p-myf"><div id="myf-top"><div class="note" style="margin:10px 0">تُحفظ هنا تلقائيا نسخة من كل وثيقة تنزّلها أو تطبعها أو تنسخها، على جهازك فقط (دون إنترنت). يمكنك حذف أي وثيقة أو ملف.</div><div id="myf-rem" class="note" style="display:none;background:#fff3cd;border-color:#e0b400"></div><div id="myf-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0"></div>'+
-'<details style="margin:12px 0"><summary style="cursor:pointer;color:var(--mute)">⚙ نسخة احتياطية للوثائق المحفوظة</summary><div style="font-size:13px;color:var(--mute);margin-top:6px">هذه النسخة تخص الوثائق المحفوظة في ملف الأستاذ السنوي فقط، وقد تتضمن أسماء التلاميذ ونقطهم. لا تشمل جميع بيانات البوابات أو إعدادات التطبيق. احتفظ بها في مكان آمن ولا تشاركها.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="go" id="myf-bak" type="button">⬇ تنزيل نسخة احتياطية</button><label class="go" style="cursor:pointer">⬆ استعادة<input type="file" id="myf-res" accept=".json" style="display:none"></label></div><div class="note">الوثائق مخزّنة في متصفح هذا الجهاز فقط؛ إذا مسحت بيانات المتصفح أو غيّرت الهاتف فستضيع، لذلك احتفظ بنسخة احتياطية.</div></details>'+
+'<details style="margin:12px 0"><summary style="cursor:pointer;color:var(--mute)">⚙ نسخة احتياطية</summary><div style="font-size:13px;color:var(--mute);margin-top:6px">تنبيه: النسخة الاحتياطية تحمل أسماء التلاميذ ونقطهم، فاحتفظ بها لنفسك ولا تشاركها.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="go" id="myf-bak" type="button">⬇ تنزيل نسخة احتياطية</button><label class="go" style="cursor:pointer">⬆ استعادة<input type="file" id="myf-res" accept=".json" style="display:none"></label></div><div class="note">الوثائق مخزّنة في متصفح هذا الجهاز فقط؛ إذا مسحت بيانات المتصفح أو غيّرت الهاتف فستضيع، لذلك احتفظ بنسخة احتياطية.</div></details>'+
 '</div>'+
 '<div id="myf-list" style="display:none"></div><button class="go" id="myf-b2" type="button" style="display:none;margin:8px 0">→ رجوع إلى القائمة</button><div id="myf-out" class="sheet" style="display:none"></div></section>');
 document.querySelector('#tabs').insertAdjacentHTML('beforeend','<button role="tab" aria-selected="false" data-t="myf" id="tab-myf" style="--tb:#d8e8d0;--tt:#25461a">وثائقي</button>');
@@ -7718,10 +7717,10 @@ function openF(k){curF=k;$('myf-top').style.display='none';$('myf-out').style.di
   var cb=$('myf-clr');if(cb)cb.onclick=function(){if(!confirm('حذف كل وثائق «'+f.t+'» نهائيا؟'))return;Promise.all(a.map(function(x){return del(x.id)})).then(function(){openF(k)})};
  })}
 $('myf-list').addEventListener('click',function(e){var v=e.target.dataset&&e.target.dataset.v,d=e.target.dataset&&e.target.dataset.d;
- if(v)all().then(function(a){var x=a.filter(function(y){return y.id==v})[0];if(!x)return;$('myf-list').style.display='none';var o=$('myf-out');o.style.display='';o.innerHTML=safeDocHtml(x.h);$('myf-b2').style.display='';try{history.pushState({l:2,my:2},'')}catch(x){}$('myf-b2').onclick=function(){var st=history.state;if(st&&st.my==2){history.back();return}o.style.display='none';$('myf-b2').style.display='none';$('bar').classList.remove('on');openF(curF)};$('bar').classList.add('on');if(window.fitOut)fitOut(o);window.scrollTo(0,0)});
+ if(v)all().then(function(a){var x=a.filter(function(y){return y.id==v})[0];if(!x)return;$('myf-list').style.display='none';var o=$('myf-out');o.style.display='';o.innerHTML=x.h;$('myf-b2').style.display='';try{history.pushState({l:2,my:2},'')}catch(x){}$('myf-b2').onclick=function(){var st=history.state;if(st&&st.my==2){history.back();return}o.style.display='none';$('myf-b2').style.display='none';$('bar').classList.remove('on');openF(curF)};$('bar').classList.add('on');if(window.fitOut)fitOut(o);window.scrollTo(0,0)});
  if(d&&confirm('حذف هذه الوثيقة نهائيا؟ هل أنت متأكد؟'))del(d).then(function(){openF(curF)})});
 $('myf-bak').onclick=function(){all().then(function(a){try{localStorage.setItem('muh.bak',JSON.stringify({ts:Date.now()}))}catch(e){}home();var b=new Blob([JSON.stringify({v:1,d:a})],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='وثائقي-نسخة-احتياطية.json';document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove()},1500)})};
-$('myf-res').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>20*1024*1024){toast('حجم ملف النسخة الاحتياطية يتجاوز 20 ميغابايت.');this.value='';return}var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);if(!j||j.v!==1||!Array.isArray(j.d)||j.d.length>5000||j.d.some(function(x){return !x||typeof x.id!=='string'||typeof x.f!=='string'||typeof x.h!=='string'}))throw new Error('invalid');Promise.all(j.d.map(function(x){return put({id:x.id,f:x.f,t:String(x.t||''),sb:String(x.sb||''),lv:String(x.lv||''),ts:Number(x.ts)||Date.now(),h:safeDocHtml(x.h)})})).then(function(){toast('تمت استعادة '+j.d.length+' وثيقة');home()}).catch(function(){toast('تعذرت استعادة بعض الوثائق. تحقق من مساحة التخزين ثم أعد المحاولة.')})}catch(e){toast('ملف النسخة الاحتياطية غير صالح أو غير مدعوم.')}};r.onerror=function(){toast('تعذرت قراءة ملف النسخة الاحتياطية')};r.readAsText(f);this.value=''};
+$('myf-res').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);Promise.all((j.d||[]).map(put)).then(function(){toast('تمت الاستعادة ('+(j.d||[]).length+' وثيقة)');home()})}catch(e){toast('ملف غير صالح')}};r.readAsText(f);this.value=''};
 if(window.regSection)regSection({id:'file',t:'ملف الأستاذ السنوي',d:'جذاذاتي وملخصاتي ومذكرتي اليومية وتقاريري ووثائقي',tabs:['myf']});var _s=document.createElement('style');_s.textContent='body[data-sec=file] #tabs{display:none!important}';document.head.appendChild(_s);
 window.MYFILES={all:all,save:save};
 })();
@@ -8509,7 +8508,7 @@ if(v==='y')load();
 if(v===null){
  var st=document.createElement('style');st.textContent='.cnsb{position:fixed;left:10px;right:10px;bottom:10px;z-index:99998;background:#fffdf7;color:#1d2a5c;border:1.5px solid #cfc7ae;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28);font:600 14px/1.8 Cairo,Tahoma,sans-serif;direction:rtl;max-width:520px;margin:0 auto}.cnsb b{font-weight:800}.cnsb .r{display:flex;gap:8px;margin-top:8px}.cnsb button{flex:1;font:800 15px Cairo,Tahoma,sans-serif;border-radius:999px;padding:9px 12px;cursor:pointer;border:1.5px solid #1d3a8a}.cnsb .y{background:#1d3a8a;color:#fff}.cnsb .n{background:transparent;color:#1d3a8a}@media print{.cnsb{display:none!important}}';document.head.appendChild(st);
  function mk(){var d=document.createElement('div');d.className='cnsb';d.setAttribute('role','dialog');
-  d.innerHTML='<b>ملفات تعريف الارتباط (Cookies)</b><br>نستعمل ملفات تعريف الارتباط، بعد موافقتك، لإحصاء الزيارات وقياس استخدام أقسام ووظائف التطبيق. لا نطّلع على أسماء التلاميذ ولا محتوى وثائقك؛ فهي تبقى على جهازك. <a href="privacy.html" style="color:#1d3a8a">التفاصيل</a><div class="r"><button class="y" type="button">قبول</button><button class="n" type="button">رفض</button></div>';
+  d.innerHTML='<b>ملفات تعريف الارتباط (Cookies)</b><br>نستعمل ملفات تعريف الارتباط لإحصاء الزوار والأقسام الأكثر استعمالاً فقط. لا نطّلع على أسماء التلاميذ ولا وثائقك، فهي تبقى على هاتفك. <a href="privacy.html" style="color:#1d3a8a">التفاصيل</a><div class="r"><button class="y" type="button">قبول</button><button class="n" type="button">رفض</button></div>';
   d.querySelector('.y').onclick=function(){try{localStorage.setItem(K,'y')}catch(e){}d.remove();load()};
   d.querySelector('.n').onclick=function(){try{localStorage.setItem(K,'n')}catch(e){}d.remove()};
   document.body.appendChild(d)}
