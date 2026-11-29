@@ -1461,7 +1461,18 @@ function parseSession(slides,fname){
   if(!slides.some(L=>/هيكلة حصة اليوم/.test(L.join(' '))))return parsePhases(slides,S);
   let hi=-1,oi=-1,wi=-1;
   slides.forEach((L,i)=>{const j=L.join(' ');if(hi<0&&/هيكلة حصة اليوم/.test(j))hi=i;if(oi<0&&/عند نهاية الحصة/.test(j))oi=i;if(wi<0&&/تنظيم حصص الأسبوع/.test(j))wi=i});
-  const start=Math.max(hi,oi,wi)+1;
+  /* بعض عروض العربية للمستويين 5 و6 لا تضع المكونات مرقمة في شريحة الهيكلة؛
+     بل تفصل قراءة ح1 وقراءة ح2 في شرائح مستقلة، وتضع نشاط ح2 المشترك قبل محتوى ح1. */
+  let legacy=null;
+  if(hi>=0&&S.lv2){
+    const has=(L,re)=>L.some(x=>re.test(String(x).trim()));
+    const activity=slides.findIndex(L=>has(L,/^نشاط اعتيادي$/)&&has(L,/^طلاقة$/)&&!has(L,/^قراءة\s*ح[12]$/));
+    const h1=slides.findIndex(L=>has(L,/^قراءة\s*ح1$/)&&has(L,/أستعد\s*للفهم/));
+    const shared=slides.findIndex(L=>has(L,/قراءة\s*\(ح2\)\s*:\s*نشاط مشترك/)&&has(L,/ملاحظة/));
+    const h2=slides.findIndex(L=>has(L,/^قراءة\s*ح2$/)&&has(L,/أستخرج\s+معلومات\s+صريحة/));
+    if(activity>=0&&h1>activity&&shared>h1&&h2>shared)legacy={activity:activity,h1:h1,shared:shared,h2:h2};
+  }
+  let start=legacy?legacy.activity:Math.max(hi,oi,wi)+1;
   /* سطور التنقل المتكررة في أغلب الشرائح */
   const freq={};slides.slice(start).forEach(L=>new Set(L).forEach(x=>{freq[x]=(freq[x]||0)+1}));
   const lim=Math.max(4,(slides.length-start)*0.25),NAV=new Set(Object.keys(freq).filter(x=>freq[x]>=lim&&x.length<40));
@@ -1475,6 +1486,7 @@ function parseSession(slides,fname){
   if(wi>=0)S.week=slides[wi].slice(1).filter(x=>/افتتاح الحصة/.test(x)).map(a=>a.replace(/افتتاح الحصة\s*\.?\s*/,'').replace(/\s*\.\s*/g,' • ').replace(/\s+/g,' ').replace(/^ ?• ?| ?• ?$/g,'').trim());
   /* القسم الأول: النشاط الاعتيادي والطلاقة */
   if(!names.length&&hi>=0){const nv=slides.slice(hi+1,hi+4).find(L=>/مرحبا بكم/.test(L.join(' ')));if(nv)nv.forEach(x=>{if(x.length<30&&!/مرحبا|افتتاح|اختتام|اختــتام|اعتيادي/.test(x))names.push(x.replace(/ـ+/g,'').replace(/\s+/g,' ').trim())})}
+  if(legacy)names=['النشاط الاعتيادي','قراءة ح1','قراءة ح2'];
   let fi=names.findIndex(n=>/اعتيادي/.test(n));if(fi<0)fi=names.findIndex(n=>/^افتتاح الحصة$/.test(n.trim()));
   {const k=subs.findIndex(x=>/اعتيادي\s*[-–:]\s*طلاقة|^طلاقة$|^الطلاقة$/.test(x));if(k>-1)subs[k]='الطلاقة';subs=subs.filter(x=>!/^(ترحيب|تدبير السلوك)$/.test(x.trim()))}const first={n:1,name:'النشاط الاعتيادي',sub:'',from:start};
   if(fi>-1)names.splice(fi,1);let si=subs.findIndex(x=>/^الطلاقة/.test(x));if(si>-1){first.sub=subs[si];subs.splice(si,1)}else first.sub='الطلاقة';
@@ -1482,37 +1494,54 @@ function parseSession(slides,fname){
   const pairs=[];const used=new Set();
   /* ربط مرئي: عنوان المكوّن ثم التفاصيل الواقعة تحته حتى عنوان المكوّن التالي.
      نعالج أيضاً أي وصف يسبق أول عنوان بإلحاقه بالمكوّن الأول. */
-  let inter=null;if(hi>=0){const H=slides[hi].slice(1),isN=x=>/^[\s\-–ـ]*0[123](?!\d)/.test(x)&&x.length<90;const ni=H.map((x,i)=>isN(x)?i:-1).filter(i=>i>-1);if(ni.length>1){inter={};let current=null,buf=[],pre=[];const keep=a=>a.filter(y=>!/^(ترحيب|تدبير السلوك)$/.test(y.trim())&&!/اعتيادي|^ا?لطلاقة\.?$/.test(y.trim()));H.forEach(x=>{if(isN(x)){if(current)inter[current]=keep(buf);else pre=buf.slice();current=x.replace(/[-–ـ]*\s*0[123]\s*[-–ـ]*/g,' ').replace(/[ـ–-]+/g,' ').replace(/\s+/g,' ').trim();buf=[]}else if(current)buf.push(x);else pre.push(x)});if(current)inter[current]=keep(buf);if(pre.length&&current){const firstName=H[ni[0]].replace(/[-–ـ]*\s*0[123]\s*[-–ـ]*/g,' ').replace(/[ـ–-]+/g,' ').replace(/\s+/g,' ').trim();inter[firstName]=keep(pre).concat(inter[firstName]||[])}}}
-  if(inter){names.forEach(n=>pairs.push({name:n,sub:(inter[n]||[]).join(' / ')}))}else{
-  const sc=names.map(n=>{let b=-1,bs=0;subs.forEach((x,k)=>{const s=kwScore(n,x);if(s>bs){bs=s;b=k}});return {n:n,b:b,bs:bs}});
-  const ord=sc.map((x,i)=>i).sort((i,j)=>sc[j].bs-sc[i].bs);const got={};
-  ord.forEach(i=>{let b=-1,bs=-1;subs.forEach((x,k)=>{if(used.has(k))return;const s=kwScore(names[i],x);if(s>bs){bs=s;b=k}});if(b>-1)used.add(b);got[i]=b});
-  names.forEach((n,i)=>pairs.push({name:n,sub:got[i]>-1?subs[got[i]]:''}))}
+  let inter=null;
+  if(legacy){
+    const g1=slides[legacy.h1].filter(x=>/أستعد\s*للفهم|أقرأ النص/.test(x)).join(' • ');
+    const g2=slides[legacy.h2].filter(x=>/أستخرج\s+معلومات\s+صريحة/.test(x)).join(' • ');
+    pairs.push({name:'قراءة ح1',sub:g1,at:legacy.h1},{name:'قراءة ح2',sub:g2,at:legacy.h2});
+  }else{
+    if(hi>=0){const H=slides[hi].slice(1),isN=x=>/^[\s\-–ـ]*0[123](?!\d)/.test(x)&&x.length<90;const ni=H.map((x,i)=>isN(x)?i:-1).filter(i=>i>-1);if(ni.length>1){inter={};let current=null,buf=[],pre=[];const keep=a=>a.filter(y=>!/^(ترحيب|تدبير السلوك)$/.test(y.trim())&&!/اعتيادي|^ا?لطلاقة\.?$/.test(y.trim()));H.forEach(x=>{if(isN(x)){if(current)inter[current]=keep(buf);else pre=buf.slice();current=x.replace(/[-–ـ]*\s*0[123]\s*[-–ـ]*/g,' ').replace(/[ـ–-]+/g,' ').replace(/\s+/g,' ').trim();buf=[]}else if(current)buf.push(x);else pre.push(x)});if(current)inter[current]=keep(buf);if(pre.length&&current){const firstName=H[ni[0]].replace(/[-–ـ]*\s*0[123]\s*[-–ـ]*/g,' ').replace(/[ـ–-]+/g,' ').replace(/\s+/g,' ').trim();inter[firstName]=keep(pre).concat(inter[firstName]||[])}}}
+    if(inter){names.forEach(n=>pairs.push({name:n,sub:(inter[n]||[]).join(' / ')}))}else{
+    const sc=names.map(n=>{let b=-1,bs=0;subs.forEach((x,k)=>{const s=kwScore(n,x);if(s>bs){bs=s;b=k}});return {n:n,b:b,bs:bs}});
+    const ord=sc.map((x,i)=>i).sort((i,j)=>sc[j].bs-sc[i].bs);const got={};
+    ord.forEach(i=>{let b=-1,bs=-1;subs.forEach((x,k)=>{if(used.has(k))return;const s=kwScore(names[i],x);if(s>bs){bs=s;b=k}});if(b>-1)used.add(b);got[i]=b});
+    names.forEach((n,i)=>pairs.push({name:n,sub:got[i]>-1?subs[got[i]]:''}))}
+  }
   /* نهاية الطلاقة */
   let fe=-1;for(let i=start;i<close;i++){if(/يتقدم لقراءة|مثلي/.test(slides[i].join(' '))){fe=i;break}}
   if(fe<0)fe=start;
   /* مواضع بداية الأقسام الأخرى */
-  pairs.forEach(p=>{p.at=-1;
-    for(let i=fe+1;i<close;i++){const L=[...new Set(clean(slides[i]))];if(L.length>(S.lv2?4:3))continue;const j=L.join(' ');
-      if(pairs.some(q=>q!==p&&q.at===i))continue;
-      if((p.sub&&sim(p.sub,j)>=0.5&&!/(من يذكرنا|الآن|خذوا|انتبهوا|أجيبوا|ستواصلون)/.test(j))||(plain(j).indexOf(plain(p.name).split(' ')[0])===0&&j.length<160)||(S.lv2&&L[0]&&L[0].length<40&&plain(L[0]).indexOf(plain(p.name).replace(/^ال/,''))>-1&&!/(من يذكرنا|الآن|خذوا|انتبهوا)/.test(L[0]))||slides[i].some(x=>!NAV.has(x)&&x.length<20&&plain(x).replace(/\s/g,'')===plain(p.name).replace(/\s/g,''))){p.at=i;const L2=slides[i].filter(x=>!NAV.has(x));
-        const T=L2.filter(x=>!/^\d$/.test(x.trim()));const nl=T.find(x=>plain(x).indexOf(plain(p.name).split(' ')[0])===0&&x.length<40);
-        if(nl&&!inter)p.name=nl.replace(/[ـ–-]+/g,' ').replace(/\s+/g,' ').trim();const rest=T.filter(x=>x!==nl).join(' ');if(rest.length>3&&!inter)p.sub=rest.replace(/^نص\s*:\s*/,'');if(!inter){const fw=plain(p.name).split(' ').slice(0,2).join(' ');if(plain(p.sub).indexOf(fw)===0)p.sub=p.sub.split(' ').slice(fw.split(' ').length).join(' ')}break}}});
-  pairs.forEach(p=>{if(p.at>-1)return;let b=-1,bs=0;for(let i=fe+1;i<close;i++){if(pairs.some(q=>q.at===i))continue;const j=clean(slides[i]).join(' ');const s=sim(p.sub||p.name,j)+(kwScore(p.name,j)>1.5?0.3:0);if(s>bs+0.05){bs=s;b=i}}p.at=bs>=0.2?b:-1});
-  if(inter){const ats=pairs.map(p=>p.at<0?1e9:p.at).sort((x,y)=>x-y);pairs.forEach((p,i)=>{p.at=ats[i]>=1e9?-1:ats[i]})}else pairs.sort((a,b)=>(a.at<0?1e9:a.at)-(b.at<0?1e9:b.at));
-  let prev=fe+1;pairs.forEach(p=>{if(p.at<0)p.at=prev;prev=p.at+1});
+  if(!legacy){
+    pairs.forEach(p=>{p.at=-1;
+      for(let i=fe+1;i<close;i++){const L=[...new Set(clean(slides[i]))];if(L.length>(S.lv2?4:3))continue;const j=L.join(' ');
+        if(pairs.some(q=>q!==p&&q.at===i))continue;
+        if((p.sub&&sim(p.sub,j)>=0.5&&!/(من يذكرنا|الآن|خذوا|انتبهوا|أجيبوا|ستواصلون)/.test(j))||(plain(j).indexOf(plain(p.name).split(' ')[0])===0&&j.length<160)||(S.lv2&&L[0]&&L[0].length<40&&plain(L[0]).indexOf(plain(p.name).replace(/^ال/,''))>-1&&!/(من يذكرنا|الآن|خذوا|انتبهوا)/.test(L[0]))||slides[i].some(x=>!NAV.has(x)&&x.length<20&&plain(x).replace(/\s/g,'')===plain(p.name).replace(/\s/g,''))){p.at=i;const L2=slides[i].filter(x=>!NAV.has(x));
+          const T=L2.filter(x=>!/^\d$/.test(x.trim()));const nl=T.find(x=>plain(x).indexOf(plain(p.name).split(' ')[0])===0&&x.length<40);
+          if(nl&&!inter)p.name=nl.replace(/[ـ–-]+/g,' ').replace(/\s+/g,' ').trim();const rest=T.filter(x=>x!==nl).join(' ');if(rest.length>3&&!inter)p.sub=rest.replace(/^نص\s*:\s*/,'');if(!inter){const fw=plain(p.name).split(' ').slice(0,2).join(' ');if(plain(p.sub).indexOf(fw)===0)p.sub=p.sub.split(' ').slice(fw.split(' ').length).join(' ')}break}}});
+    pairs.forEach(p=>{if(p.at>-1)return;let b=-1,bs=0;for(let i=fe+1;i<close;i++){if(pairs.some(q=>q.at===i))continue;const j=clean(slides[i]).join(' ');const s=sim(p.sub||p.name,j)+(kwScore(p.name,j)>1.5?0.3:0);if(s>bs+0.05){bs=s;b=i}}p.at=bs>=0.2?b:-1});
+    if(inter){const ats=pairs.map(p=>p.at<0?1e9:p.at).sort((x,y)=>x-y);pairs.forEach((p,i)=>{p.at=ats[i]>=1e9?-1:ats[i]})}else pairs.sort((a,b)=>(a.at<0?1e9:a.at)-(b.at<0?1e9:b.at));
+  }else pairs.sort((a,b)=>a.at-b.at);
+  let prev=legacy?start:fe+1;pairs.forEach(p=>{if(p.at<0)p.at=prev;prev=p.at+1});
   if(inter){const ik=Object.keys(inter).find(n=>/اعتيادي|اعتيادية/.test(n));if(ik&&inter[ik].length)first.sub=inter[ik].join(' / ').replace(/^طلاقة$/,'الطلاقة')}
   const secs=[first].concat(pairs.map((p,k)=>({n:k+2,name:p.name,sub:p.sub,from:p.at})));
   secs.forEach((s,k)=>{s.to=k+1<secs.length?secs[k+1].from:close;Object.assign(s,{teach:[],ask:[],ask3:[],ex:[],q:[],read:[],pages:[]})});
+  if(legacy&&secs.length===3){
+    secs[0].ranges=[[start,legacy.h1]];
+    secs[1].ranges=[[legacy.h1,legacy.shared],[legacy.shared+1,legacy.h2]];
+    secs[2].ranges=[[legacy.shared,legacy.shared+1],[legacy.h2,close]];
+  }
   function push(a,x){if(a.indexOf(x)<0)a.push(x)}
-  secs.forEach(sec=>{for(let i=sec.from;i<sec.to;i++){const raw=slides[i];if(raw.join(' ').match(/نجمة|القمطر/))continue;
-    let tag='';if(S.lv2&&raw.indexOf('10')<0){const a=raw.indexOf(String(S.lv))>-1,b=raw.indexOf(String(S.lv2))>-1;if(a!==b)tag='(م'+(a?S.lv:S.lv2)+') '}
-    clean(raw).map(x=>(tag&&!/^\s*(ال)?مستوى|^م\d/.test(x)&&!vocal(x)&&x.length>12)?tag+x:x).forEach(x=>{const v=vocal(x);
-      if(!v&&x.length>12&&x.length<260&&!/مرحبا بكم|الترحيب/.test(x)){const c=x.replace(/\s*\((?:\d|الفئة)[^)]*\)\s*/g,' ').replace(/\s+/g,' ').trim();
-        if(T3.test(c))push(sec.ask3,c);else if(T2.test(c))push(sec.ask,c);else if(T1.test(c))push(sec.teach,c)}
-      const pg=x.match(/(?:الصفحة رقم|ص)\s*(\d{2,3})/);if(pg)push(sec.pages,pg[1]);
-      if(v){if(/[؟?]\s*$/.test(x)&&x.length<160)push(sec.q,x.replace(/^[ـ\s]+/,''));else if(/^[أا]/.test(x.replace(HAR,''))&&/^(أُ|أَ)/.test(x)&&x.length<200)push(sec.ex,x);else if(x.length>20&&x.length<600)push(sec.read,x)}})}});
-  secs.forEach(x=>{delete x.from;delete x.to;['teach','ask','ask3','q','ex'].forEach(k=>x[k]=x[k].slice(0,6).map(t=>t.length>220?t.slice(0,218)+'…':t));x.read=x.read.slice(0,4).map(t=>t.length>320?t.slice(0,318)+'…':t)});
+  secs.forEach(sec=>{
+    const ranges=sec.ranges||[[sec.from,sec.to]];
+    ranges.forEach(range=>{for(let i=range[0];i<range[1];i++){const raw=slides[i];if(raw.join(' ').match(/نجمة|القمطر/))continue;
+      let tag='';if(S.lv2&&raw.indexOf('10')<0){const a=raw.indexOf(String(S.lv))>-1,b=raw.indexOf(String(S.lv2))>-1;if(a!==b)tag='(م'+(a?S.lv:S.lv2)+') '}
+      clean(raw).map(x=>(tag&&!/^\s*(ال)?مستوى|^م\d/.test(x)&&!vocal(x)&&x.length>12)?tag+x:x).forEach(x=>{const v=vocal(x);
+        if(!v&&x.length>12&&x.length<260&&!/مرحبا بكم|الترحيب/.test(x)){const c=x.replace(/\s*\((?:\d|الفئة)[^)]*\)\s*/g,' ').replace(/\s+/g,' ').trim();
+          if(T3.test(c))push(sec.ask3,c);else if(T2.test(c))push(sec.ask,c);else if(T1.test(c))push(sec.teach,c)}
+        const pg=x.match(/(?:الصفحة رقم|ص)\s*(\d{2,3})/);if(pg)push(sec.pages,pg[1]);
+        if(v){if(/[؟?]\s*$/.test(x)&&x.length<160)push(sec.q,x.replace(/^[ـ\s]+/,''));else if(/^[أا]/.test(x.replace(HAR,''))&&/^(أُ|أَ)/.test(x)&&x.length<200)push(sec.ex,x);else if(x.length>20&&x.length<600)push(sec.read,x)}})}})});
+  if(legacy){const note=slides[legacy.shared].find(x=>/^ملاحظة\s*:/.test(x.trim()));if(note)push(secs[2].teach,'ملاحظة تنظيمية: '+note.replace(/^ملاحظة\s*:\s*/,'').trim())}
+  secs.forEach(x=>{delete x.from;delete x.to;delete x.ranges;['teach','ask','ask3','q','ex'].forEach(k=>x[k]=x[k].slice(0,6).map(t=>t.length>220?t.slice(0,218)+'…':t));x.read=x.read.slice(0,4).map(t=>t.length>320?t.slice(0,318)+'…':t)});
   if(S.lv2)secs.forEach(x=>{if(!x.sub)return;if(/نشاط مشترك/.test(x.sub)){x.sub=x.sub.replace(/^.{0,40}?نشاط مشترك\s*/,'').replace(/\s*ملاحظة\s*:.*$/,'')+' (نشاط مشترك '+S.lv+'+'+S.lv2+')'}else x.sub=x.sub.replace(/\s*ملاحظة\s*:.*$/,'')});
   S.secs=secs;
   for(let i=close;i<slides.length;i++)slides[i].forEach(x=>{const p=plain(x);if(/^(تدربت|تعلمت|تعرفت|اكتسبت)/.test(p))push(S.learned,x.replace(/[«»]/g,''));if(/في المنزل|الواجب المنزلي|سجلوا الواجب/.test(x)&&/\d/.test(x)&&!S.hw)S.hw=x});
