@@ -8934,7 +8934,7 @@ function codesFor(k,subj,c,st){var n=lvN(c),all=(window.LIVRETS&&LIVRETS.all())|
  if(ref&&ref.g&&ref.g.length){var seen={},a=[];ref.g.forEach(function(q){var cd=String(q.code||'').trim();if(cd&&!seen[cd]){seen[cd]=1;a.push({code:cd,group:q.g||'',desc:q.desc||''})}});if(a.length)return {codes:a,e:ref,src:'imported'}}
  var b=GC_OFFICIAL[k]&&GC_OFFICIAL[k][n]&&GC_OFFICIAL[k][n][+st];if(b&&b.length)return {codes:b.map(function(q){return typeof q==='string'?{code:q,group:'',desc:''}:q}),e:null,src:'official'};
  return null}
-function page(k,subj,c,st,mode,warn){var n=lvN(c),r=codesFor(k,subj,c,st),D=doc(),fr=k=='FR';
+function page(k,subj,c,st,mode,warn,startOnNewPage){var n=lvN(c),r=codesFor(k,subj,c,st),D=doc(),fr=k=='FR';
  if(!r){warn.push('«'+subj+'» – المستوى '+n+' – المرحلة '+st+': لا يوجد نموذج مرجعي مرفق لهذه التركيبة. استورد ملف الكفايات الرسمي الخاص بها قبل إنشاء الشبكة.');return ''}
  var codes=r.codes,S=(c.st||[]).filter(function(x){return x&&String(x.n||'').replace(/\s+/g,' ').trim()!==''}),V=function(x){return x?E(x):''},yr=String(D.year||c.yr||'2026-2027').replace('-','/'),cl=ROSTER_LABEL(ROSTER.get().cur),
   L=fr?{ac:'Académie régionale',di:'Direction provinciale',et:'Établissement',en:'Enseignant(e)',an:'Année scolaire',nv:'Niveau / Classe',no:'N°',nm:'Nom de l’élève',mo:'Moy.',t:'Grille d’évaluation des compétences – Langue française',sg:'Étape '+st,ba:'Barème : chaque compétence est notée de 0 à 10.',s1:'Signature de l’enseignant(e) :',s2:'Signature du directeur / de la directrice :',nvv:['1re','2e','3e','4e','5e','6e'][n-1]+' année primaire'}:
@@ -8942,7 +8942,7 @@ function page(k,subj,c,st,mode,warn){var n=lvN(c),r=codesFor(k,subj,c,st),D=doc(
  var G='#0a8a0a',LG='#e3f2e1',BR='1px solid #2f7d2f',tx=fr?'left':'right',ck=gcKey(c,subj,st);
  var info=function(a,b){return '<tr><td style="border:'+BR+';background:'+LG+';font-weight:700;padding:3px 8px;width:42%">'+a+'</td><td style="border:'+BR+';padding:3px 8px">'+b+'</td></tr>'};
  var infoL=[[L.ac,V(D.acad)],[L.di,V(D.dir)],[L.et,V(D.school)]],infoR=[[L.en,V(D.name)],[L.an,E(yr)],[L.nv,E(fr?L.nvv+' – '+cl:L.nvv)]];
- function PG(a,b,first){var h='<div class="grpage" dir="'+(fr?'ltr':'rtl')+'" data-gc-mode="'+mode+'" style="font:12px/1.4 Cairo,Tahoma,sans-serif;color:#000;'+(first?'':'break-before:page;page-break-before:always;')+'">'+
+ function PG(a,b,first){var needsPageBreak=!first||!!startOnNewPage;var h='<div class="grpage" dir="'+(fr?'ltr':'rtl')+'" data-gc-mode="'+mode+'" style="font:12px/1.4 Cairo,Tahoma,sans-serif;color:#000;'+(needsPageBreak?'break-before:page;page-break-before:always;':'')+'">'+
   (first?'<table style="width:100%;border-collapse:separate;border-spacing:8px 0"><tr><td style="width:40%;padding:0;border:0"><table style="width:100%;border-collapse:collapse">'+infoL.map(function(x){return info(x[0],x[1])}).join('')+'</table></td><td style="border:0"></td><td style="width:40%;padding:0;border:0"><table style="width:100%;border-collapse:collapse">'+infoR.map(function(x){return info(x[0],x[1])}).join('')+'</table></td></tr></table>'+
   '<div style="text-align:center;margin:10px 0"><span style="display:inline-block;background:'+G+';color:#fff;border-radius:14px;padding:6px 22px;font:800 18px Cairo,Tahoma,sans-serif">'+E(L.t)+'</span> <span style="display:inline-block;background:#e8821e;color:#fff;border-radius:14px;padding:5px 14px;font:800 13px Cairo,Tahoma,sans-serif;margin:0 8px">'+E(L.sg)+'</span></div>':'')+
   '<table class="gc-table" style="width:100%;border-collapse:collapse;table-layout:fixed;text-align:center"><thead style="display:table-header-group"><tr><th rowspan="2" style="border:'+BR+';background:'+G+';color:#fff;width:4.5%">'+L.no+'</th><th rowspan="2" style="border:'+BR+';background:'+G+';color:#fff;width:'+(codes.length>12?'22':'26')+'%">'+L.nm+'</th><th colspan="'+(codes.length+1)+'" style="border:'+BR+';background:'+G+';color:#fff;padding:2px">'+E(subj)+'</th></tr><tr>'+
@@ -8955,14 +8955,14 @@ function page(k,subj,c,st,mode,warn){var n=lvN(c),r=codesFor(k,subj,c,st),D=doc(
   h+='<tr'+(i%2?' style="background:#f6fbf5"':'')+' data-gc-row="1"><td style="border:'+BR+';font:700 11px/1 Cairo,Tahoma,sans-serif;padding:0;height:23px">'+(i+1)+'</td><td style="border:'+BR+';text-align:'+tx+';padding:0 6px;font:11px/1 Cairo,Tahoma,sans-serif">'+(x?E(String(x.n).replace(/\s+/g,' ').trim()):'')+'</td>'+cells+'<td data-gc-average="1" style="border:'+BR+';padding:0;font:700 11px/1 Cairo,Tahoma,sans-serif;background:'+LG+'">'+(avg==null?'':(Math.round(avg*100)/100).toString().replace('.',fr?',':'٫'))+'</td></tr>'}
  h+='</tbody></table><div style="margin:8px 0;font-size:12px">'+L.ba+'</div><table style="width:100%;border:0;margin-top:10px"><tr><td style="border:0;width:50%">'+L.s1+' ……………………………</td><td style="border:0">'+L.s2+' ……………………………</td></tr></table></div>';return h}
  var out='',F=19,M=24,a0=0,q=0;
- /* v108: لا تُنشأ صفوف احتياطية فارغة؛ كل صفحة تضم أسماء موجودة فقط.
+ /* v109: لا تُنشأ صفوف احتياطية فارغة؛ كل صفحة تضم أسماء موجودة فقط، وتبدأ كل مادة في صفحة مستقلة.
     ويُعاد رأس جدول الكفايات داخل PG في كل صفحة متابعة. */
  if(!S.length){out=PG(0,0,true);return out}
  while(a0<S.length){var cap=q===0?F:M,b0=Math.min(a0+cap,S.length);out+=PG(a0,b0,q===0);a0=b0;q++}
  return out}
 $('gc-go').onclick=function(){var c=ROSTER.cur(),st=$('gc-st').value,k=$('gc-sb').value,mode=(document.querySelector('input[name="gc-mode"]:checked')||{}).value||'manual',warn=[],h='';
  if(!lvN(c)){alert('حدّد مستوى القسم أولاً من «قسمي».');return}
- SB.forEach(function(s){if(!k||k==s[1])h+=page(s[1],s[0],c,st,mode,warn)});
+ var hasRenderedSubject=false;SB.forEach(function(s){if(!k||k==s[1]){var part=page(s[1],s[0],c,st,mode,warn,hasRenderedSubject);if(part){h+=part;hasRenderedSubject=true}}});
  if(!h){$('gc-msg').innerHTML='<b style="color:#a33">'+(warn.length?warn.map(E).join('<br>'):'تعذّر إنشاء الشبكة.')+'</b>';alert(warn.join('\n')||'تعذّر إنشاء الشبكة.');return}
  if(warn.length){$('gc-msg').innerHTML='<b style="color:#a33">'+warn.map(E).join('<br>')+'</b>';if(!confirm(warn.join('\n')+'\nهل تريد إنشاء شبكات المواد المتاحة فقط؟'))return;h='<div class="note" style="border:1px solid #c77;background:#fff8f4;color:#842"><b>تنبيه:</b> لم تُنشأ بعض الشبكات لعدم توفر نموذجها المرجعي الرسمي. '+warn.map(E).join(' | ')+'</div>'+h}else info();
  show('gc-out','<style>@page{size:A4 landscape;margin:7mm}.gc-point{appearance:textfield;-moz-appearance:textfield}.gc-point::-webkit-inner-spin-button,.gc-point::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}@media print{#gc-out .gc-point{border:0!important;background:transparent!important;color:#000!important;box-shadow:none!important;padding:0!important}}</style>'+h);
