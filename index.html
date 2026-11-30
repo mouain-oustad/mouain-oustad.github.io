@@ -170,8 +170,12 @@ nav button[aria-selected="true"]{background:var(--tt);color:#fff;font-weight:800
 .sheet::after{content:"معين الأستاذ";position:absolute;bottom:8px;left:0;right:0;text-align:center;font:600 11px Cairo,Tahoma,sans-serif;color:#9a9a9a;letter-spacing:.5px;pointer-events:none}
 .sheet h2{line-height:1.6}.sheet h3{line-height:1.6}
 }
+/* المذكرة اليومية مستثناة من بصمة التطبيق أسفل الوثيقة */
+#m-out.sheet::after{content:none!important;display:none!important}
 @media print{
 @page{size:A4;margin:10mm 9mm 12mm;@bottom-center{content:"معين الأستاذ";font:600 8pt Cairo,Tahoma,sans-serif;color:#9a9a9a}}
+@page memoNoBrand{size:A4;margin:10mm 9mm 12mm;@bottom-center{content:none}}
+#p-m #m-out{page:memoNoBrand}
 .sheet{border:3px double #1d3a8a!important;border-radius:10px;padding:6mm 7mm!important;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet::after{content:none}
 }
@@ -1292,7 +1296,7 @@ try{var stl=[].map.call(el.querySelectorAll('style'),function(s){return s.textCo
 var css='body{font-family:"Traditional Arabic","Simplified Arabic",Arial;font-size:14pt;direction:rtl}h2{color:#2d5fa8;font-size:18pt}h3{color:#c8372d;font-size:15pt;margin:10pt 0 2pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:4pt 6pt;vertical-align:top;text-align:right}th{background:#e3ecf7;color:#1d3a8a}h2{text-align:center;background:#eaf1fb;color:#1d3a8a}h3{background:#eaf1fb;border-right:5pt solid #2d5fa8;color:#1d3a8a;padding:2pt 8pt}.scard{border:1px solid #c9d3e6;border-top:4pt solid #2d5fa8;padding:6pt 8pt;margin:0 0 10pt}.su{color:#2d5fa8;font-size:10pt}.ss{font-weight:bold;color:#2d5fa8}.sk{background:#fff1e3;border-right:4pt solid #b5651d;padding:4pt 8pt}.flow{background:#e9f6ee;padding:4pt 8pt}a{color:inherit;text-decoration:none}.core{background:#1d3a8a;color:#fff;text-align:center;padding:8pt;font-size:16pt;font-weight:bold}.arm{border:1px solid #999;border-top:3pt solid #2d5fa8;padding:4pt 6pt;margin:6pt 0}.arm h4{color:#2d5fa8;margin:0}';
 var wm=(el.querySelector('[data-wd]')||{getAttribute:function(){return ''}}).getAttribute('data-wd')||'',lan=/land/.test(wm),pl=/plain|land/.test(wm);
 css+=(lan?'@page WordSection1{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:22pt 24pt 22pt 24pt}':pl?'@page WordSection1{size:595.3pt 841.9pt;margin:20pt 22pt 20pt 22pt}':'@page WordSection1{size:595.3pt 841.9pt;margin:42pt 40pt 42pt 40pt;border:double #1d3a8a 4.5pt;padding:14pt 14pt 14pt 14pt;mso-page-border-surround-header:no;mso-page-border-surround-footer:no}')+'div.WordSection1{page:WordSection1}.sig{text-align:center;color:#9a9a9a;font-size:8pt;font-family:Arial;margin-top:12pt}';
-var doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(nm)+'</title><style>'+css+'</style></head><body dir="rtl"><div class="WordSection1">'+el.innerHTML.replace(/zoom:\s*[\d.]+;?/g,'')+'<p class="sig">معين الأستاذ</p></div></body></html>';
+var sig=el.id==='m-out'?'':'<p class="sig">معين الأستاذ</p>';var doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(nm)+'</title><style>'+css+'</style></head><body dir="rtl"><div class="WordSection1">'+el.innerHTML.replace(/zoom:\s*[\d.]+;?/g,'')+sig+'</div></body></html>';
 try{var bl=new Blob(['﻿'+doc],{type:'application/msword'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=nm+'.doc';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500);flash($('word'),'تم التنزيل')}catch(e){flash($('word'),'تعذّر التنزيل')}};
 /* ===== المادة فوق المستوى + خانة المرحلة (TaRL ثم التدريس الصريح) ===== */
 (function(){
@@ -2410,7 +2414,7 @@ function memo(){var day=+$('m-day').value,slots=TT.days[day-1]||[];
         '<td class="du">'+(x.d?(/\(/.test(x.d)?String(x.d).replace(' (الحصة)','د<br><span class="t">للحصة</span>'):x.d+'د'):'')+'</td><td class="su">'+(x.first&&x.c!==R.s&&R.s!='اللغة العربية'?'<span class="t">'+esc(R.s)+'</span><br>':'')+'<b>'+esc(x.c)+'</b></td>'+
         '<td class="to"'+(R.fr?' dir="ltr" style="text-align:left"':'')+'>'+x.h+'</td>'+
         (i===0?'<td rowspan="'+mg.length+'" class="gr">'+lvCell(cl)+'</td>':'')+(x.first?'<td class="dots" rowspan="'+mg.filter(function(y){return y.R===R}).length+'" style="vertical-align:middle">'+(R.num?'<b>'+R.num+'</b>':'-')+'</td>':'')+'</tr>'})});
-    show('m-out','<div class="paper"><div class="memo-ar">'+head+'<div class="scroll"><table class="memo m2"><tr><th>التوقيت</th><th>المدة</th><th>المكون</th><th>الموضوع / الهدف التعلمي</th><th>المستوى</th><th style="white-space:nowrap">رقم جذ<br>أو خط</th></tr>'+rows+
+    show('m-out','<div class="paper"><div class="memo-ar">'+head+'<div class="scroll"><table class="memo m2" style="table-layout:fixed"><colgroup><col style="width:9%"><col style="width:8%"><col style="width:13%"><col style="width:44%"><col style="width:16%"><col style="width:10%"></colgroup><tr><th>التوقيت</th><th>المدة</th><th>المكون</th><th>الموضوع / الهدف التعلمي</th><th>المستوى</th><th style="white-space:nowrap">رقم جذ<br>أو خط</th></tr>'+rows+
       '<tr><td colspan="6" class="obs"><b>ملاحظات:</b><br>……………………………………………………………………</td></tr></table></div></div></div>'+note);fitPaper();onePage()}
   else{
     var dt2=dIn?dIn.toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'}):'……………………';
