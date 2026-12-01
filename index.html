@@ -3439,9 +3439,25 @@ function dist(force){var sb=SB.value,lv=$('f-lv').value,pio=(typeof mode!='undef
  compsFor(sb,lv).forEach(function(c){var a=LES[sb+'|'+lv+'|'+c];if(!a)return;if(!Array.isArray(a)){var ks=Object.keys(a).filter(function(k){return pio?k===NR:k!==NR});a=ks.length?a[ks[0]]:null}if(!a)return;
   a.forEach(function(x){var w=parseInt(String(x[1]),10);if(w)R.push({t:x[0],c:c,w:w})})});
  R.sort(function(a,b){return a.w-b.w});if(!R.length&&!force)return dist(true);return R}
-function list(){return isSum()?((window.SUM||{})[key()]||[]):dist()}
+function list(){
+ if(!isSum())return dist();
+ var a=((window.SUM||{})[key()]||[]).slice();
+ /* المستوى السادس: إدراج سور الوحدة الأولى في قائمة بوابة الفروض.
+    مصدر العناوين هو التوزيع السنوي نفسه (LES)، مع الإبقاء على ملخصات SUM كما هي. */
+ if(SB.value==='التربية الإسلامية'&&$('f-lv').value==='السادس ابتدائي'){
+  var wanted=['سورة الحاقة','سورة نوح','سورة المدثر'],rows=dist(),extra=[];
+  wanted.forEach(function(t){
+   if(a.some(function(x){return String(x.t||'').trim()===t}))return;
+   if(rows.some(function(x){return String(x.t||'').trim()===t}))extra.push({u:'التزكية: القرآن الكريم',t:t});
+  });
+  a=extra.concat(a);
+ }
+ return a;
+}
 function qi(){return $('f-no').selectedIndex}
-function inQ(x,i,a,q){if(!x.w&&x.u&&/الاجتماعيات|التربية الإسلامية/.test(SB.value)){var g=a.filter(function(y){return y.u==x.u}),j=g.indexOf(x),m=g.length;return j>=Math.floor(m*q/4)&&j<Math.floor(m*(q+1)/4)}if(x.w){var lo=a[0].w,hi=a[a.length-1].w,sp=(hi-lo+1)/4;return x.w>=lo+sp*q&&x.w<lo+sp*(q+1)}var n=a.length;return i>=Math.floor(n*q/4)&&i<Math.floor(n*(q+1)/4)}
+function inQ(x,i,a,q){
+ if(SB.value==='التربية الإسلامية'&&$('f-lv').value==='السادس ابتدائي'&&['سورة الحاقة','سورة نوح','سورة المدثر'].indexOf(String(x.t||'').trim())>-1)return q===0;
+ if(!x.w&&x.u&&/الاجتماعيات|التربية الإسلامية/.test(SB.value)){var g=a.filter(function(y){return y.u==x.u}),j=g.indexOf(x),m=g.length;return j>=Math.floor(m*q/4)&&j<Math.floor(m*(q+1)/4)}if(x.w){var lo=a[0].w,hi=a[a.length-1].w,sp=(hi-lo+1)/4;return x.w>=lo+sp*q&&x.w<lo+sp*(q+1)}var n=a.length;return i>=Math.floor(n*q/4)&&i<Math.floor(n*(q+1)/4)}
 var NOT={oral:1,tale:1,poem:1,poes:1,proj:1,hand:1};
 function skip(x){return !isSum()&&window.ttCatOf&&NOT[ttCatOf(SB.value,x.c||'')]}
 function fill(){var a=list(),q=qi();
@@ -7746,6 +7762,20 @@ function examSummary(s,t){
  return null
 }
 
+function examIsUnitOneSura(lesson){
+ var t=examTitleNorm(lesson&&lesson.t||'');
+ return ['سورة الحاقة','سورة نوح','سورة المدثر'].some(function(x){return examTitleNorm(x)===t});
+}
+function examIslamicSurahSummary(title){
+ var target=examTitleNorm(title),banks=[
+  (window.SUM&&window.SUM['التربية الإسلامية|السادس ابتدائي'])||[],
+  (window.SUM&&window.SUM['التربية الإسلامية|الخامس ابتدائي'])||[]
+ ];
+ for(var i=0;i<banks.length;i++){
+  for(var j=0;j<banks[i].length;j++)if(examTitleNorm(banks[i][j].t)===target)return banks[i][j];
+ }
+ return null;
+}
 function examLessonCatalog(si){
  var s=SUBS[si],lv=EX_LV,out=[],seen={};
  if(s==='الاجتماعيات'||s==='التربية الإسلامية'||s==='النشاط العلمي'){
@@ -7762,8 +7792,11 @@ function examLessonCatalog(si){
    qRows.forEach(function(r,i){
     var t=String(r.t||'').trim(),id=si+'::القرآن الكريم::'+t+'::'+String(r.w),key=examNorm(id);
     if(!t||seen[key])return;seen[key]=1;
-    out.push({id:id,t:t,c:'القرآن الكريم',u:'القرآن الكريم',w:r.w,b:[],k:[],summary:null,index:summaries.length+i});
+    var sm=examSummary(s,t)||examIslamicSurahSummary(t);
+    out.push({id:id,t:t,c:'القرآن الكريم',u:'القرآن الكريم',w:r.w,b:sm&&sm.b||[],k:sm&&sm.k||[],summary:sm||null,index:summaries.length+i});
    });
+   var requiredSuras=out.filter(examIsUnitOneSura),otherLessons=out.filter(function(x){return !examIsUnitOneSura(x)});
+   out=requiredSuras.concat(otherLessons);
   }
   return out;
  }
@@ -7805,7 +7838,11 @@ function selectedExamLessonObjects(){
 }
 function renderExamLessons(){
  var si=+$('f-xs').value,A=examLessonCatalog(si),saved=examSelections[si]||[],cycle=examCycle1Result(si,A);
- saved=saved.filter(function(id){return A.some(function(x){return x.id===id})});examSelections[si]=saved;
+ saved=saved.filter(function(id){return A.some(function(x){return x.id===id})});
+ if(si===5&&!saved.some(function(id){var x=A.filter(function(y){return y.id===id})[0];return x&&examIsUnitOneSura(x)})){
+  var mandatorySura=A.filter(examIsUnitOneSura)[0];if(mandatorySura)saved.push(mandatorySura.id);
+ }
+ examSelections[si]=saved;
  var fullCycleAvailable=cycle.items.length>0&&(!cycle.planCount||cycle.planCount<=cycle.items.length);
  /* الاختيار الافتراضي: الدورة الأولى كاملة متى كانت تغطية بنك الامتحانات مكتملة.
     إذا كانت التغطية ناقصة، نبدأ بالاختيار اليدوي حتى لا ننتج امتحانا شاملا غير مكتمل. */
@@ -7832,13 +7869,21 @@ function renderExamLessons(){
   '<div class="exl-actions"><button type="button" data-exl="all">تحديد جميع الدروس</button><button type="button" data-exl="none">إلغاء التحديد</button></div>';
  }
  lessonBox.innerHTML='<div class="exl-title">الدروس الفعلية للمستوى السادس ابتدائي</div>'+ 
- '<div class="exl-help">'+(fullCycleAvailable?'تم تحديد «الدورة الأولى كاملة» تلقائياً. سيعتمد الامتحان جميع دروس الدورة الأولى. إذا أردت تغيير الدروس، اختر «اختيار دروس محددة».':'لا تتوفر تغطية امتحانية كاملة لجميع دروس الدورة الأولى في هذه المادة؛ لذلك فُتح اختيار الدروس المحددة تلقائياً لتجنب إنشاء امتحان شامل ناقص.')+' سيُبنى الامتحان من التمارين المرتبطة بالدروس المختارة فقط.</div>'+modeHtml+
+ '<div class="exl-help">'+(fullCycleAvailable?'تم تحديد «الدورة الأولى كاملة» تلقائياً. سيعتمد الامتحان جميع دروس الدورة الأولى. إذا أردت تغيير الدروس، اختر «اختيار دروس محددة».':'لا تتوفر تغطية امتحانية كاملة لجميع دروس الدورة الأولى في هذه المادة؛ لذلك فُتح اختيار الدروس المحددة تلقائياً لتجنب إنشاء امتحان شامل ناقص.')+' سيُبنى الامتحان من التمارين المرتبطة بالدروس المختارة فقط.'+(si===5?'<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(31,90,46,.09);font-weight:700">في التربية الإسلامية: يتضمن الفرض سؤالين في القرآن الكريم، وسؤالاً في كل من العقيدة والاستجابة والقسط والحكمة. تُدرج إحدى سور الوحدة الأولى (الحاقة أو نوح أو المدثر) تلقائياً.</div>':'')+'</div>'+modeHtml+
  '<div class="exl-count" style="font-size:12px;color:var(--mute);margin:8px 0">'+(selMode==='cycle1'?'دروس الدورة الأولى المعتمدة: ':'الدروس المحددة: ')+'<b id="f-ex-count">'+selected+'</b>'+(selMode==='custom'?' من '+total:'')+'</div>'+bodyHtml;
 }
 function updateExamLessonCount(){
  var c=lessonBox.querySelector('#f-ex-count');if(c)c.textContent=selectedExamLessons().length;
 }
-lessonBox.addEventListener('change',function(){if(currentExamSelectionMode(+$('f-xs').value)!=='custom')return;examSelections[+$('f-xs').value]=selectedExamLessons();updateExamLessonCount();show(exAgain,false)});
+lessonBox.addEventListener('change',function(){
+ var si=+$('f-xs').value;if(currentExamSelectionMode(si)!=='custom')return;
+ var ids=checkedExamLessonIds();
+ if(si===5&&!ids.some(function(id){var x=examLessonCatalog(si).filter(function(y){return y.id===id})[0];return x&&examIsUnitOneSura(x)})){
+  var required=examLessonCatalog(si).filter(examIsUnitOneSura)[0];
+  if(required){[].some.call(lessonBox.querySelectorAll('input[type=checkbox]'),function(cb){if(cb.value===required.id){cb.checked=true;return true}return false});ids=checkedExamLessonIds()}
+ }
+ examSelections[si]=ids;updateExamLessonCount();show(exAgain,false)
+});
 lessonBox.addEventListener('input',function(e){
  if(!e.target||e.target.id!=='f-ex-search')return;
  var q=examNorm(e.target.value);
@@ -7853,9 +7898,10 @@ lessonBox.addEventListener('click',function(e){
   examSelectionModes[si]=nextMode;renderExamLessons();$('f-out').innerHTML='';show(exAgain,false);return;
  }
  var b=e.target.closest('button[data-exl]');if(!b||currentExamSelectionMode(+$('f-xs').value)!=='custom')return;
- var all=b.dataset.exl==='all';
+ var all=b.dataset.exl==='all',si=+$('f-xs').value;
  lessonBox.querySelectorAll('input[type=checkbox]').forEach(function(x){x.checked=all});
- examSelections[+$('f-xs').value]=selectedExamLessons();updateExamLessonCount();show(exAgain,false);
+ if(si===5&&!all){var required=examLessonCatalog(si).filter(examIsUnitOneSura)[0];if(required)[].some.call(lessonBox.querySelectorAll('input[type=checkbox]'),function(cb){if(cb.value===required.id){cb.checked=true;return true}return false})}
+ examSelections[si]=selectedExamLessons();updateExamLessonCount();show(exAgain,false);
 });
 $('f-xs').addEventListener('change',function(){
  if(currentExamSelectionMode(lastExamSubject)==='custom')examSelections[lastExamSubject]=checkedExamLessonIds();
@@ -8315,9 +8361,9 @@ function examRubric(si,groups){
   2:{count:'توزيع النقطة على خطوات الإنجاز، وصحة العمليات والنتيجة النهائية؛ يمنح التنقيط الجزئي للخطوات الصحيحة.',geo:'تُراعى صحة الإنشاء، استعمال الأدوات المناسبة، احترام التوازي والتعامد والأبعاد، ودقة الرسم والاستنتاج.',measure:'تُراعى طريقة التحويل، صحة الوحدة المطلوبة، والنتيجة العددية.',data:'تُراعى دقة نقل المعطيات إلى الجدول أو المبيان وصحة المقارنة والاستنتاج.'},
   3:{history:'تُقبل الأجوبة المرتبطة بالوثيقة، مع التحقق من الحدث والزمن والمكان والسبب والمفاهيم التاريخية.',geography:'تُراعى صحة المعلومات الجغرافية، تحديد المواقع، قراءة الخريطة، واستعمال المصطلحات المناسبة.',civic:'تُراعى دقة التمييز بين الحقوق والواجبات والمسؤوليات، وترتيب المراحل، ووجاهة المقترحات.'},
   4:{air:'تُراعى صحة تفسير الظواهر الفيزيائية والتحولات والاحتراق واستعمال المصطلحات العلمية.',nervous:'تُراعى صحة تسمية مكونات الجهاز العصبي وفهم وظيفة كل مكون.',movement:'تُراعى صحة التمييز بين الحركات الإرادية واللاإرادية وترتيب مسار الاستجابة.',health:'تُراعى صحة تصنيف الأخطار والعادات الصحية وبيان آثارها.',environment:'تُراعى صحة قراءة الوثائق والسلاسل الغذائية والعلاقات البيئية واستنتاج أثرها.'},
-  5:{quran:'تُراعى سلامة إتمام المقطع أو حفظه، وصحة الحكم التجويدي وشرح المفردات.',hadith:'تُراعى سلامة إتمام الحديث وفهم معناه ومقصده.',fasting:'تُراعى صحة تعريف الصيام وأحكامه وشروطه والتمييز بينها.',seerah:'تُراعى صحة الأحداث والمواقف التاريخية واستخلاص الدروس من السيرة.',values:'تُراعى سلامة استخلاص العبرة أو القيمة وربطها بسلوك عملي.',pillars:'تُراعى صحة تحديد أركان الإسلام ومعرفة شروط العبادات وأحكامها.'}
+  5:{quran:'تُراعى سلامة فهم السورة المختارة، وصحة استخراج المعاني والأحداث والقيم الواردة فيها.',aqida:'تُراعى صحة المفاهيم الإيمانية والاستدلالات وبيان أثر العقيدة في السلوك.',response:'تُراعى صحة الأحكام والشروط والسنن والآداب التعبدية الواردة في الدرس.',qist:'تُراعى صحة تحديد الحقوق والواجبات والقيم المرتبطة بالدرس وتطبيقها في المواقف.',hikma:'تُراعى سلامة استخلاص الحكمة والقيمة التربوية واقتراح سلوك عملي مناسب.',hadith:'تُراعى سلامة إتمام الحديث وفهم معناه ومقصده.',fasting:'تُراعى صحة تعريف الصيام وأحكامه وشروطه والتمييز بينها.',seerah:'تُراعى صحة الأحداث والمواقف التاريخية واستخلاص الدروس من السيرة.',values:'تُراعى سلامة استخلاص العبرة أو القيمة وربطها بسلوك عملي.',pillars:'تُراعى صحة تحديد أركان الإسلام ومعرفة شروط العبادات وأحكامها.'}
  };
- var names={read:si===1?'Compréhension de l’écrit':'القراءة والفهم',language:si===1?'Activités réflexives sur la langue':'الظواهر اللغوية والإملاء',count:'الأعداد والحساب',geo:'الهندسة',measure:'القياس',data:'تنظيم ومعالجة البيانات',history:'التاريخ',geography:'الجغرافيا',civic:'التربية على المواطنة',air:'العلوم الفيزيائية',nervous:'الجهاز العصبي',movement:'التحركية',health:'الصحة',environment:'الوسط البيئي',quran:'القرآن الكريم والتجويد',hadith:'الحديث الشريف',fasting:'الصيام وأحكامه',seerah:'السيرة النبوية',values:'القيم والسلوك',pillars:'أركان الإسلام'};
+ var names={read:si===1?'Compréhension de l’écrit':'القراءة والفهم',language:si===1?'Activités réflexives sur la langue':'الظواهر اللغوية والإملاء',count:'الأعداد والحساب',geo:'الهندسة',measure:'القياس',data:'تنظيم ومعالجة البيانات',history:'التاريخ',geography:'الجغرافيا',civic:'التربية على المواطنة',air:'العلوم الفيزيائية',nervous:'الجهاز العصبي',movement:'التحركية',health:'الصحة',environment:'الوسط البيئي',quran:'القرآن الكريم والتجويد',aqida:'العقيدة',response:'الاستجابة',qist:'القسط',hikma:'الحكمة',hadith:'الحديث الشريف',fasting:'الصيام وأحكامه',seerah:'السيرة النبوية',values:'القيم والسلوك',pillars:'أركان الإسلام'};
  var a=[],d=defs[si]||{};Object.keys(d).forEach(function(k){if(groups[k])a.push([names[k]||groups[k].title,d[k]])});
  if(si===0&&groups.write){var parts=[['تشكيل الكلمات الثلاث',3],['تشكيل الجملة واحترام الحركات الإعرابية',2],['احترام موضوع الإنتاج ونوع النص',2],['غنى الأفكار وملاءمتها',2],['تنظيم النص وترابطه',2],['سلامة اللغة والرصيد المعجمي',2],['الإملاء والترقيم',1],['جودة العرض والخط المقروء',1]];a.push(['الكتابة',parts.map(function(x){return x[0]+' ('+examFmtMark(x[1])+' ن)' }).join('، ')+'. مجموع المجال: 15 نقطة (الشكل 5 + التعبير الكتابي 10).']);}
  if(si===1&&groups.prod){var w=groups.prod.total,parts=[['Respect de la consigne',1],['Cohérence et organisation',2],['Vocabulaire adapté',1],['Correction grammaticale et orthographique',2],['Ponctuation et présentation lisible',1]];a.push(['Production de l’écrit',parts.map(function(x){return x[0]+' ('+examFmtMark(w*x[1]/7)+' pts)' }).join(' ; ')+'. Total du domaine : '+examFmtMark(w)+' pts.']);}
@@ -8459,6 +8505,121 @@ function runArabicStructuredExam(chosen,seed){
  show$($('f-out'),'<div class="exam-document" dir="rtl">'+head+body+correction+'</div>');show(exAgain,true);
 }
 
+function examIslamicCategory(lesson){
+ var t=String(lesson&&lesson.t||''),u=String(lesson&&lesson.u||''),c=String(lesson&&lesson.c||'');
+ if(/^سورة(?:\s|$)/.test(t)||/القرآن الكريم/.test(c+' '+u))return 'quran';
+ if(u==='التزكية'||/العقيدة/.test(c))return 'aqida';
+ if(u==='الاستجابة'||/الاستجابة/.test(c))return 'response';
+ if(u==='القسط'||/القسط/.test(c))return 'qist';
+ if(u==='الحكمة'||/الحكمة/.test(c))return 'hikma';
+ return '';
+}
+function examIslamicPick(items,seed){
+ if(!items||!items.length)return null;
+ var r=window.T12U.RNG(seed>>>0);return items[Math.floor(r()*items.length)];
+}
+function examIslamicQuranExercise(lesson,n,variant,mark){
+ var U=window.T12U,t=String(lesson.t||'السورة المقررة'),facts=(lesson.b||[]).filter(Boolean),prompt1='',prompt2='',key1='',key2='';
+ if(/الحاقة/.test(t)){
+  prompt1='أذكر الموضوع الرئيس الذي تعالجه سورة الحاقة، وأبين مظهرا من أهوال القيامة الوارد فيها.';
+  prompt2='أوضح الفرق بين حال من أوتي كتابه بيمينه ومن أوتي كتابه بشماله، وأذكر ما تؤكده السورة بشأن القرآن الكريم.';
+  key1='تتناول السورة أهوال القيامة وعاقبة المكذبين وإثبات صدق القرآن؛ ومن مظاهر القيامة النفخ في الصور ودك الجبال والأرض.';
+  key2='صاحب اليمين يفرح بكتابه ويعرضه، وصاحب الشمال يتمنى أنه لم يؤت كتابه؛ وتؤكد السورة أن القرآن حق اليقين وتذكرة للمتقين.';
+ }else if(/نوح/.test(t)){
+  prompt1='أذكر أسلوبين اتبعهما نوح عليه السلام في دعوة قومه.';
+  prompt2='بماذا دعا نوح عليه السلام قومه؟ وما العاقبة التي حلت بالمكذبين؟';
+  key1='دعاهم ليلا ونهارا، سرا وجهرا، وصبر وواصل دعوته.';
+  key2='دعاهم إلى الاستغفار والإيمان بالله؛ وأهلك المكذبون بالطوفان.';
+ }else if(/المدثر/.test(t)){
+  prompt1='ما الأمر الذي وجهه الله تعالى إلى الرسول ﷺ في بداية سورة المدثر؟';
+  prompt2='ما موقف الوليد بن المغيرة من القرآن الكريم؟ وما الجزاء الذي توعدته به السورة؟';
+  key1='أمره الله بالقيام للدعوة وإنذار الناس والصبر: «يا أيها المدثر قم فأنذر». ';
+  key2='سمع القرآن ثم أنكره ووصفه بالسحر؛ وتوعدته السورة بسقر.';
+ }else{
+  var f1=facts[0]||'تتناول السورة معاني إيمانية وتوجيهاً للمؤمنين.',f2=facts[1]||facts[0]||'تتضمن السورة قيما وأحكاما يستفيد منها المسلم.';
+  prompt1='أذكر الفكرة الرئيسة التي يعالجها درس «'+t+'»، وأوضح دليلا أو معنى ورد فيه.';
+  prompt2='أستخرج قيمة أو توجيها من درس «'+t+'»، وأبين أثره في سلوكي.';
+  key1=f1;key2=f2;
+ }
+ var prompt=variant===1?prompt2:prompt1,answer=variant===1?key2:key1;
+ var html=U.EX(n,'انطلاقا من درس «'+esc(t)+'»: '+prompt,mark,U.DOTS(3,25));
+ return {title:t,html:html,key:answer};
+}
+function examIslamicComponentExercise(lessons,kind,n,mark){
+ var U=window.T12U,items=Array.isArray(lessons)?lessons:[lessons],parts=[];
+ function one(lesson){
+  var t=String(lesson.t||'الدرس المحدد'),facts=(lesson.b||[]).filter(Boolean),terms=(lesson.k||[]).filter(Boolean),prompt='',answer='';
+  if(kind==='aqida'){
+   if(/أومن بالغيب/.test(t)){prompt='أذكر ثلاثا من مهام الملائكة الواردة في الدرس، وأبين كيف أستعد لليوم الآخر.';answer='من مهام الملائكة: جبريل للوحي، ميكائيل لإنزال المطر، إسرافيل للنفخ في الصور، وملك الموت لقبض الروح. والاستعداد لليوم الآخر يكون بالخلق الحسن والعمل الصالح.'}
+   else if(/أعرف الله/.test(t)){prompt='أذكر دليلين من مظاهر خلق الله تعالى على عظمته، وأوضح ما تدعونا إليه الآيات الواردة في الدرس.';answer='التفكر في المخلوقات، ومنها الإبل والسماء والجبال والأرض، دليل على عظمة الخالق، وتدعونا الآيات إلى النظر والتفكر.'}
+   else if(/القضاء والقدر/.test(t)){prompt='أشرح معنى القضاء والقدر، وأبين لماذا لا يعني الإيمان بهما ترك العمل.';answer='القضاء هو الحكم، والقدر ما قضى به الله وحكم. والإيمان بهما لا يعني ترك العمل، بل يجب الأخذ بالأسباب.'}
+   else if(/مراتب الدين/.test(t)){prompt='أذكر مراتب الدين الثلاث، وأوضح مضمون المرتبة التي يعالجها الدرس.';answer='مراتب الدين هي الإسلام والإيمان والإحسان، ويُشرح مضمون المرتبة موضوع الدرس وفق ما ورد في ملخصه.'}
+   else{prompt='أشرح مفهومين أساسيين من الدرس، وأبين أثر الإيمان بهما في سلوك المسلم.';answer='تقبل المفاهيم والتوضيحات الصحيحة الواردة في الدرس: '+terms.join('، ')+'. '+facts.slice(0,2).join(' ')}
+  }else if(kind==='response'){
+   if(/التراويح/.test(t)){prompt='أعرف صلاة التراويح، وأذكر فائدتين من فوائد أدائها.';answer='صلاة التراويح صلاة قيام في رمضان؛ ومن فوائدها التقرب إلى الله وطمأنينة النفس وراحة الضمير وصفاء الذهن وتزكية النفس.'}
+   else if(/مفسدات الصيام/.test(t)){prompt='أذكر مفسدين من مفسدات الصيام، وعذرين من الأعذار المبيحة للإفطار.';answer='من المفسدات: تعمد الأكل أو الشرب أو الجماع أو إخراج القيء. ومن الأعذار: المرض والكبر والحيض والنفاس والسفر والحمل والرضاع.'}
+   else if(/فرائض الصيام/.test(t)){prompt='أذكر ثلاثا من فرائض الصيام، وأبين أثر ترك فرض منها.';answer='من فرائض الصيام: النية، والكف عن الأكل والشرب، والكف عن الجماع من طلوع الفجر إلى غروب الشمس، وعدم إيصال شيء إلى المعدة، وعدم إخراج القيء عمدا. ترك فرض يفسد الصيام.'}
+   else if(/سنن الصيام/.test(t)){prompt='أذكر ثلاثا من سنن الصيام الواردة في الدرس.';answer='تعجيل الفطور، وتأخير السحور، والدعاء عند الإفطار، وذكر الله وقراءة القرآن والجود والإكثار من الخير.'}
+   else if(/الصيام/.test(t)){prompt='أعرف الصيام تعريفا شرعيا، وأذكر شرطين من شروطه وفائدتين من فوائده.';answer='الصيام هو الإمساك عن شهوتي البطن والفرج من طلوع الفجر إلى غروب الشمس بنية التقرب إلى الله. من شروطه الإسلام والعقل والبلوغ والاستطاعة والإقامة وطهارة المرأة من الحيض والنفاس. ومن فوائده تهذيب النفس والتربية على الصبر والتقوى.'}
+   else if(/أذكر الله/.test(t)){prompt='أذكر ثلاثة من حقوق القرآن الكريم علينا كما وردت في الدرس.';answer='من حقوق القرآن: الإيمان به، وتعظيمه، وتعلمه وتعليمه، وتلاوته وتدبره، والاستشفاء به.'}
+   else{prompt='أذكر الحكم أو العمل التعبدي الذي يعالجه الدرس، وأبين كيفية تطبيقه في الحياة اليومية.';answer=facts.slice(0,3).join(' ')}
+  }else if(kind==='qist'){
+   if(/آسية/.test(t)){prompt='كيف أسهمت آسية في إنقاذ موسى عليه السلام؟ وكيف أظهرت ثباتها على الإيمان؟';answer='طلبت من فرعون ألا يقتل موسى وأن يكون قرة عين لها وله، ثم آمنت بموسى وثبتت على إيمانها رغم تعذيب فرعون.'}
+   else if(/إبراهيم/.test(t)){prompt='كيف بحث إبراهيم عليه السلام عن الحقيقة؟ وما النتيجة التي توصل إليها؟';answer='تأمل النجوم والقمر والشمس، ورفض عبادة الأصنام التي لا تنفع ولا تضر، وتوصل إلى أن لهذا الكون خالقا واحدا.'}
+   else if(/مريم/.test(t)){prompt='كيف حفظ الله كرامة مريم عليها السلام؟ وما السلوك الذي نتعلمه لحفظ كرامة الآخرين؟';answer='حماها الله من اتهام قومها بأن أنطق عيسى في المهد دفاعا عن براءتها؛ ونتعلم حفظ كرامة الآخرين وعدم التجريح فيهم.'}
+   else if(/المسكين|أصحاب الجنة/.test(t)){prompt='ما حق المسكين كما ورد في الدرس؟ اذكر أثرا من آثار رعايته.';answer='حق المسكين ما فرضه الله على الغني في ماله من زكاة؛ ومن آثاره رضا الله وتحصين النعمة ونشر المحبة.'}
+   else if(/حقوق غيري/.test(t)){prompt='أذكر حقين من الحقوق التي يعالجها الدرس، وأبين واجبا تجاه أحدهما.';answer=facts.slice(1,5).join(' ')}
+   else{prompt='أحدد الحق أو الواجب الذي يعالجه الدرس، وأبين سلوكين عمليين لاحترامه.';answer=facts.slice(0,3).join(' ')}
+  }else if(kind==='hikma'){
+   if(/امرأة عمران/.test(t)){prompt='كيف واجهت امرأة عمران الابتلاء؟ وما القيمة التي نتعلمها من قصتها؟';answer='قابلت النعمة بالشكر والابتلاء بالصبر، ورضيت بقضاء الله؛ ونتعلم الرضا والتفاؤل والصبر.'}
+   else if(/أحاور|حوار/.test(t)){prompt='أذكر مظهرين من آداب حوار إبراهيم عليه السلام مع أبيه.';answer='خاطبه برفق ولطف وأدب، وحرص على نجاته، واستعمل الحجة، واستغفر له.'}
+   else if(/مريم/.test(t)){prompt='أذكر سلوكين يساعدان على تجنب اتهام الآخرين وسوء الظن.';answer='التثبت من الأخبار، وتجنب سوء الظن والطعن في أعراض الناس، واحترام كرامة الآخرين.'}
+   else if(/الصحبة/.test(t)){prompt='أبين أثر الصحبة الصالحة، وأذكر صفتين للصاحب الصالح.';answer='الصحبة الصالحة تعين على الخير والاستقامة؛ ومن صفات الصاحب الصالح حسن الخلق والدعوة إلى الخير.'}
+   else if(/أعتبر|أصحاب الجنة/.test(t)){prompt='أستخلص عبرة من قصة أصحاب الجنة، وأقترح سلوكا يترجمها.';answer='الاعتبار يكون بالندم ورد الحق لأهله والإقلاع عن الخطأ والعزم على عدم العودة، ورعاية حق الفقراء والمساكين.'}
+   else{prompt='أستخلص القيمة التربوية من الدرس، وأقترح سلوكا عمليا لتطبيقها.';answer=facts.slice(0,3).join(' ')}
+  }
+  if(!answer)answer='تقبل الإجابات الصحيحة التي تستند إلى مضمون الدرس: '+terms.join('، ')+' '+facts.slice(0,2).join(' ');
+  return {title:t,prompt:prompt,key:answer};
+ }
+ items.filter(Boolean).forEach(function(lesson){parts.push(one(lesson))});
+ var title=items.filter(Boolean).map(function(x){return x.t}).join('، '),letters=['أ','ب','ج','د','هـ','و','ز','ح'],body=parts.map(function(x,i){return '<div style="margin:5px 0"><b>'+(letters[i]||String(i+1))+'- '+esc(x.title)+'</b><div>'+x.prompt+'</div></div>'+U.DOTS(2,24)}).join('');
+ var html=U.EX(n,'أجيب عن الأسئلة المرتبطة بمكون «'+({aqida:'العقيدة',response:'الاستجابة',qist:'القسط',hikma:'الحكمة'}[kind]||kind)+'» انطلاقا من الدروس المختارة:',mark,body);
+ return {title:title,html:html,key:parts.map(function(x){return x.title+': '+x.key}).join(' | ')};
+}
+function runIslamicSixthExam(chosen,all,seed){
+ var U=window.EX6&&EX6._u,T=window.T12U;if(!U||!T){show$($('f-out'),'<div class="note">تعذر تحميل أدوات إنشاء الفرض. أعد المحاولة.</div>');show(exAgain,false);return}
+ var qChosen=chosen.filter(function(x){return examIslamicCategory(x)==='quran'}),targets=qChosen.filter(examIsUnitOneSura);
+ if(!targets.length)targets=(all||[]).filter(examIsUnitOneSura);
+ if(!targets.length){show$($('f-out'),'<div class="note">لم يُعثر على أي من سور الوحدة الأولى (الحاقة أو نوح أو المدثر) في قائمة الدروس. لم يتم إنشاء فرض ناقص.</div>');show(exAgain,false);return}
+ var q1=examIslamicPick(targets,seed+101),q2Pool=qChosen.filter(function(x){return x.id!==q1.id});
+ if(!q2Pool.length)q2Pool=targets.filter(function(x){return x.id!==q1.id});
+ var q2=q2Pool.length?examIslamicPick(q2Pool,seed+202):q1;
+ var specs=[
+  {key:'aqida',title:'العقيدة',test:function(x){return examIslamicCategory(x)==='aqida'},mark:1.5},
+  {key:'response',title:'الاستجابة',test:function(x){return examIslamicCategory(x)==='response'},mark:1.5},
+  {key:'qist',title:'القسط',test:function(x){return examIslamicCategory(x)==='qist'},mark:1.5},
+  {key:'hikma',title:'الحكمة',test:function(x){return examIslamicCategory(x)==='hikma'},mark:1.5}
+ ];
+ var selected=[],missing=[];
+ specs.forEach(function(sp){var a=chosen.filter(sp.test);if(!a.length)missing.push(sp.title);else selected.push({spec:sp,lessons:a})});
+ if(missing.length){show$($('f-out'),'<div class="note">لا يمكن إنشاء فرض التربية الإسلامية وفق التوزيع المطلوب؛ حدد درسا واحدا على الأقل من كل مكون من المكونات الآتية: '+missing.map(esc).join('، ')+'. لم يتم إدراج أسئلة من دروس غير مختارة.</div>');show(exAgain,false);return}
+ var groups={
+  quran:{key:'quran',title:'القرآن الكريم',total:4,items:[]},
+  aqida:{key:'aqida',title:'العقيدة',total:1.5,items:[]},
+  response:{key:'response',title:'الاستجابة',total:1.5,items:[]},
+  qist:{key:'qist',title:'القسط',total:1.5,items:[]},
+  hikma:{key:'hikma',title:'الحكمة',total:1.5,items:[]}
+ },groupKeys=['quran','aqida','response','qist','hikma'],body='',keys=[],n=1;
+ var q1p=examIslamicQuranExercise(q1,n++,0,2),q2p=examIslamicQuranExercise(q2,n++,1,2);
+ groups.quran.items.push(q1p,q2p);body+=U.band(groups.quran.title,groups.quran.total,true);
+ [q1p,q2p].forEach(function(p,i){body+='<div class="exam-lesson-label"><span>التمرين '+(i+1)+' – '+esc(p.title)+'</span><b>'+examArabicPointLabel(2)+'</b></div>'+p.html;keys.push('<div class="exam-key-lesson"><div class="exam-lesson-label"><span>'+esc(p.title)+'</span><b>'+examArabicPointLabel(2)+'</b></div><div>'+esc(p.key)+'</div></div>')});
+ selected.forEach(function(x){var p=examIslamicComponentExercise(x.lessons,x.spec.key,n++,x.spec.mark),g=groups[x.spec.key];g.items.push(p);body+=U.band(g.title,g.total,true)+'<div class="exam-lesson-label"><span>الدروس: '+esc(p.title)+'</span><b>'+examArabicPointLabel(x.spec.mark)+'</b></div>'+p.html;keys.push('<div class="exam-key-lesson"><div class="exam-lesson-label"><span>'+esc(g.title)+' – '+esc(p.title)+'</span><b>'+examArabicPointLabel(x.spec.mark)+'</b></div><div>'+esc(p.key)+'</div></div>')});
+ var meta=(EX6.sourceBank&&EX6.sourceBank[5])||{},dur=meta.dur||'45 دقيقة',total=10,head=U.head({ar:true,sub:SUBS[5],dur:dur,tot:total});
+ if(KIND!=='loc')head=head.replace('الامتحان الموحد المحلي على صعيد المؤسسة','الامتحان الموحد الإقليمي على صعيد الأكاديمية الجهوية');
+ var correctionHead=examCorrectionHead(true,SUBS[5],dur,total),correction='<div class="exam-correction-page">'+correctionHead+U.ktitle(true)+examScoreSummary(groups,groupKeys,true,total)+'<div dir="rtl" style="font-size:13px;line-height:1.9">'+keys.join('')+'</div>'+examRubric(5,groups)+'</div>';
+ show$($('f-out'),'<div class="exam-document" dir="rtl">'+head+body+correction+'</div>');show(exAgain,true);
+}
+
 function runExam(){
  var ids=selectedExamLessons(),si=+$('f-xs').value,chosen=selectedExamLessonObjects();
  if(!ids.length||!chosen.length){show$($('f-out'),'<div class="note">حدد درسا واحدا على الأقل من قائمة الدروس الفعلية قبل إنشاء الامتحان.</div>');show(exAgain,false);return}
@@ -8467,7 +8628,9 @@ function runExam(){
  window.EX6.cfg={acad:$('f-xa').value.trim(),dir:$('f-xd').value.trim(),school:$('f-xsc').value.trim(),month:$('f-xm').value,year:$('f-xy').value};
  try{var DD={};try{DD=JSON.parse(localStorage.getItem('muh.doc')||'{}')}catch(e){}DD.acad=EX6.cfg.acad;DD.dir=EX6.cfg.dir;DD.school=EX6.cfg.school;localStorage.setItem('muh.doc',JSON.stringify(DD))}catch(e){}
  if(si===0){runArabicStructuredExam(chosen,examSeed);return}
- var all=examLessonCatalog(si),packs=[],keys=[],miss=[],ar=si!==1,meta=(EX6.sourceBank&&EX6.sourceBank[si])||{},dur=meta.dur||'حسب عدد الدروس المختارة',targetTotal=Number(meta.total)||10,groups={};
+ var all=examLessonCatalog(si);
+ if(si===5){runIslamicSixthExam(chosen,all,examSeed);return}
+ var packs=[],keys=[],miss=[],ar=si!==1,meta=(EX6.sourceBank&&EX6.sourceBank[si])||{},dur=meta.dur||'حسب عدد الدروس المختارة',targetTotal=Number(meta.total)||10,groups={};
  chosen.forEach(function(lesson,i){
   try{
    var p=examBuildPack(si,lesson,all,examSeed+(i+1)*977);
