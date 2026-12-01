@@ -9650,5 +9650,40 @@ if(v===null){
 })();
 /* عامل الخدمة مسجّل مبكراً داخل head لتقليل زمن بدء التشغيل. */
 </script>
+<script>
+/* ===== نسخة احتياطية شاملة: الأقسام والتلاميذ والنقط والوثائق والملف السنوي ===== */
+(function(){
+var box=document.getElementById('bk-box');if(!box)return;
+var SKIP={'muh.cns':1,'muh.rem':1,'muh.rem.v':1,'muh.ver':1,'muh.bak':1,'muh.bakn':1};
+function msg(t,ok){var m=document.getElementById('bk-msg');if(m)m.innerHTML='<span style="color:'+(ok?'#2e7d4f':'var(--red)')+'">'+t+'</span>'}
+function idbAll(){return new Promise(function(res){try{var r=indexedDB.open('muh-files',1);r.onupgradeneeded=function(){r.result.createObjectStore('d',{keyPath:'id'})};r.onsuccess=function(){try{var q=r.result.transaction('d','readonly').objectStore('d').getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}}catch(e){res([])}};r.onerror=function(){res([])}}catch(e){res([])}})}
+function idbPut(a){return new Promise(function(res){try{var r=indexedDB.open('muh-files',1);r.onupgradeneeded=function(){r.result.createObjectStore('d',{keyPath:'id'})};r.onsuccess=function(){try{var t=r.result.transaction('d','readwrite'),s=t.objectStore('d');a.forEach(function(o){s.put(o)});t.oncomplete=function(){res(1)};t.onerror=function(){res(0)}}catch(e){res(0)}};r.onerror=function(){res(0)}}catch(e){res(0)}})}
+var sv=document.getElementById('bk-save');
+sv.onclick=function(){idbAll().then(function(files){var d={app:'mouin',v:2,date:new Date().toISOString().slice(0,10),data:{},files:files};
+ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('muh.')===0&&!SKIP[k])d.data[k]=localStorage.getItem(k)}
+ var b=new Blob([JSON.stringify(d)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='معين_الأستاذ_نسخة_'+d.date+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+ msg('تم حفظ نسخة كاملة في التنزيلات ('+Object.keys(d.data).length+' عنصر'+(files.length?'، و'+files.length+' وثيقة من الملف السنوي':'')+').',1)})};
+var old=document.getElementById('bk-load'),nw=old.cloneNode(true);old.parentNode.replaceChild(nw,old);
+nw.addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;e.target.value='';var r=new FileReader();
+ r.onload=function(){var d;try{d=JSON.parse(r.result);if(d.app!='mouin'||!d.data||!(d.data['muh.tt']||d.data['muh.ros']))throw 0}catch(x){msg('هذا الملف ليس نسخة من «معين الأستاذ».');return}
+  if(!confirm('سيحلّ محتوى هذه النسخة ('+(d.date||'')+') محلّ بياناتك الحالية. هل تريد المتابعة؟'))return;
+  try{Object.keys(d.data).forEach(function(k){if(k.indexOf('muh.')===0&&!SKIP[k])localStorage.setItem(k,d.data[k])})}catch(x){msg('تعذر الاسترجاع: مساحة التخزين ممتلئة.');return}
+  (d.files&&d.files.length?idbPut(d.files):Promise.resolve()).then(function(){msg('تم استرجاع بياناتك، وسيُعاد تشغيل التطبيق…',1);setTimeout(function(){location.reload()},1200)})};
+ r.readAsText(f)});
+var hint=box.querySelector('div');if(hint)hint.textContent='احفظ أقسامك وتلاميذك ونقطهم ووثائقك وملفك السنوي في ملف واحد لتنقله إلى هاتف آخر أو تحتفظ به.';
+})();
+</script>
+<script>
+/* ===== المادة داخل نموذج الدعم والمعالجة ===== */
+(function(){
+var top=document.getElementById('subj'),dl=document.getElementById('d-lvl');if(!top||!dl)return;
+var lab=document.createElement('label');lab.className='full';lab.id='subj3-l';lab.innerHTML='<span>المادة</span><select id="subj3" aria-label="المادة"></select>';
+dl.parentNode.insertBefore(lab,dl);
+var b=document.getElementById('subj3');
+function sync(){var o=[].map.call(top.options,function(x){return x.value+'|'+x.textContent}).join('~');if(b.dataset.o!==o){b.dataset.o=o;b.innerHTML=top.innerHTML}if(b.value!==top.value)b.value=top.value}
+b.addEventListener('change',function(){top.value=b.value;['input','change'].forEach(function(n){top.dispatchEvent(new Event(n,{bubbles:true}))})});
+sync();top.addEventListener('change',sync);new MutationObserver(sync).observe(top,{childList:true,subtree:true,characterData:true});document.addEventListener('click',function(){setTimeout(sync,0)});
+})();
+</script>
 </body>
 </html>
