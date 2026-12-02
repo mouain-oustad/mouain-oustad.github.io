@@ -3657,7 +3657,7 @@ function FRAME(h,t){return '<div style="border:2px solid #555;border-radius:12px
 /* جدول ربط: صف علوي وصف سفلي مع نقط للربط */
 function LINK(top,bot,fs){var n=Math.max(top.length,bot.length),w=Math.floor(100/n);
  return '<table class="plain" style="width:100%;border:0;margin:6px 0;table-layout:fixed"><tr>'+top.map(function(x){return '<td style="border:0;text-align:center;width:'+w+'%;font-size:'+(fs||22)+'px">'+x+'<div style="font-size:18px;color:#c0392b">•</div></td>'}).join('')+'</tr><tr><td colspan="'+n+'" style="border:0;height:30px"></td></tr><tr>'+bot.map(function(x){return '<td style="border:0;text-align:center"><div style="font-size:18px;color:#c0392b">•</div>'+x+'</td>'}).join('')+'</tr></table>'}
-function TF(items,fr){return '<table style="font-size:15px">'+items.map(function(x,i){return '<tr><td style="width:28px;text-align:center">'+(i+1)+'</td><td>'+E(x)+'</td><td style="width:48px"></td></tr>'}).join('')+'</table>'}
+function TF(items,fr){return '<div style="font-size:15px">'+items.map(function(x,i){return '<div style="margin:6px 0;line-height:1.9">'+(i+1)+'. '+E(x)+' &nbsp;<span style="white-space:nowrap">'+(items.join('').length%2?'⬜ صحيح &nbsp; ⬜ خطأ':'(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)')+'</span></div>'}).join('')+'</div>'}
 function STRIP(s){return String(s).replace(/[ً-ْٰـ]/g,'')}
 function lessonsUpTo(A,L){var mx=0;L.forEach(function(x){var w=parseInt(x.w,10)||0;if(w>mx)mx=w});return A.filter(function(x){return (parseInt(x.w,10)||0)<=mx})}
 function has(L,re){return L.some(function(x){return re.test((x.t||'')+' '+(x.c||'')+' '+(x.u||''))})}
@@ -3913,7 +3913,7 @@ function mathT(c,lvn){var r=RNG(c.seed),key=[],h='',n=0,N=nums(c);
   h+=EX(n,'أَحْسُبُ',2,'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:22px;text-align:center" dir="ltr">'+mm.map(function(p){return '<div>'+p[0]+' × '+p[1]+' = ……</div>'}).join('')+'</div>');
   key.push('التمرين '+n+': '+mm.map(function(p){return p[0]+'×'+p[1]+'='+p[0]*p[1]}).join(' | ')+'.')}
  else{var ops=[];for(var i=0;i<3;i++){var a=100+Math.floor(r()*(N-200)),b=10+Math.floor(r()*Math.min(a-10,N-a-1));ops.push(sub&&i==2?[a,'-',b]:[a,'+',Math.max(1,Math.min(b,N-a))])}
-  h+=EX(n,'أَضَعُ وَأُنْجِزُ',2,'<table style="table-layout:fixed;text-align:center" dir="ltr"><tr>'+ops.map(function(o){return '<td style="font-size:22px;font-family:monospace;text-align:center;line-height:1.5"><div>'+String(o[0]).padStart(4,' ')+'</div><div>'+o[1]+String(o[2]).padStart(3,' ')+'</div><div style="border-top:2px solid #333">……</div></td>'}).join('')+'</tr></table>');
+  h+=EX(n,'أَضَعُ وَأُنْجِزُ',2,'<table style="table-layout:fixed;text-align:center" dir="ltr"><tr>'+ops.map(function(o){return '<td style="font-family:monospace;font-size:20px;text-align:center;vertical-align:top;height:120px"><div style="direction:ltr;unicode-bidi:isolate">'+o[0]+' '+o[1]+' '+o[2]+'</div><div style="border:1px dashed #999;border-radius:6px;margin:6px 8%;height:80px"></div></td>'}).join('')+'</tr></table>');
   key.push('التمرين '+n+': '+ops.map(function(o){return o[0]+o[1]+o[2]+'='+(o[1]=='+'?o[0]+o[2]:o[0]-o[2])}).join(' | ')+'.')}
  n++;
  if(geo){h+=EX(n,'أَرْسُمُ عَلى التَّرْبيعاتِ: مُرَبَّعًا وَمُسْتَطيلًا وَمُثَلَّثًا قائِمَ الزّاوِيَةِ',2,'<svg viewBox="0 0 330 120" style="width:100%;max-width:520px;display:block;margin:auto">'+(function(){var s='';for(var x=0;x<=330;x+=12)s+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="120" stroke="#b9c6e4" stroke-width="1"/>';for(var y=0;y<=120;y+=12)s+='<line x1="0" y1="'+y+'" x2="330" y2="'+y+'" stroke="#b9c6e4" stroke-width="1"/>';return s})()+'</svg>');key.push('التمرين '+n+': احترام الأضلاع والزوايا القائمة على التربيعات.')}
@@ -4089,8 +4089,8 @@ function pickPGn(c,part,r,k){var L=c.L,up=upTo(c.A,c.L),C=PG.filter(function(g){
  add(C.filter(function(g){return PDEF[part].test(g.re.source)}));add(C);return out}
 
 function PGX(g,r,n,pts){var it=SH(r,g.it).slice(0,g.h?3:4),body;
- if(g.h)body='<table style="font-size:16px;text-align:center"><tr>'+g.h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+it.map(function(x){return '<tr><td>'+x[0]+'</td>'+g.h.slice(1).map(function(){return '<td></td>'}).join('')+'</tr>'}).join('')+'</table>';
- else{var rows='';for(var j=0;j<it.length;j+=2)rows+='<tr>'+it.slice(j,j+2).map(function(x){return '<td style="width:30%;text-align:center">'+x[0]+'</td><td style="color:#aaa;text-align:center;width:20%">……………</td>'}).join('')+'</tr>';body='<table style="font-size:16px">'+rows+'</table>'}
+ if(g.h)body=it.map(function(x,i){return '<div style="margin:6px 0;font-size:16px;line-height:1.9">'+(i+1)+'. <b>'+x[0]+'</b> : '+g.h.slice(1).map(function(h){return h+' ……………'}).join(' &nbsp;–&nbsp; ')+'</div>'}).join('');
+ else{var mq=(r()<0.5&&!g.note)?window.T12MCQ(it,r):null;body=mq?'<div style="font-size:13px;color:#555">(أُحيطُ بِدائِرَةٍ الْجَوابَ الصَّحيحَ)</div>'+mq:'<div style="display:flex;flex-wrap:wrap;gap:6px 26px;font-size:17px;margin:4px 0">'+it.map(function(x,i){return '<span>'+(i+1)+'. '+x[0]+' ← <span style="color:#888">……………</span></span>'}).join('')+'</div>'}
  return {h:EX(n,g.t,pts,body),k:'التمرين '+n+': '+it.map(function(x){return STRIP(x[0])+' ← '+x.slice(1).map(STRIP).join(' / ')}).join(' | ')+'.'}}
 function sentsOf(x){return STRIP(x).split(/(?<=[.!؟»])\s+/).filter(function(s){return s.length>12&&s.length<140})}
 var AR3NEW=[
@@ -4104,7 +4104,7 @@ function arT(c){var lv=c.lv,r=RNG(c.seed),key=[],h='',n=0,TT=(ar3x(),AT[lv]),T=w
  var mm=T.mean,ms=SH(r,mm);n++;h+=EX(n,'أَصِلُ بِخَطٍّ بَيْنَ كُلِّ كَلِمَةٍ وَشَرْحِها',1.5,'<table class="plain" style="border:0;font-size:16px">'+mm.map(function(p,i){return '<tr><td style="border:0;width:35%">'+p[0]+' <span style="color:#c0392b">•</span></td><td style="border:0"></td><td style="border:0"><span style="color:#c0392b">•</span> '+ms[i][1]+'</td></tr>'}).join('')+'</table>');key.push('التمرين '+n+': '+mm.map(function(p){return STRIP(p[0])+' = '+STRIP(p[1])}).join(' | ')+' (0,5 لكل ربط).');
  n++;h+=EX(n,'أُجيبُ عَنِ الْأَسْئِلَةِ',3,T.q.concat([T.val]).map(function(x,i){return '<div style="margin:3px 0;font-size:16px">'+(i+1)+'. '+x[0]+'</div>'+DOTS(1,24)}).join(''));key.push('التمرين '+n+': '+T.q.concat([T.val]).map(function(x){return STRIP(x[0])+' ← '+x[1]}).join(' | ')+' (نقطة لكل جواب).');
  n++;h+=EX(n,'أَضَعُ عَلامَةَ (✓) أَمامَ الْجُمْلَةِ الصَّحيحَةِ وَعَلامَةَ (✗) أَمامَ الْخاطِئَةِ',1,TF(T.tf.map(function(x){return x[0]})));key.push('التمرين '+n+': '+T.tf.map(function(x){return STRIP(x[0])+' ← '+(x[1]?'✓':'✗')}).join(' | ')+'.');
- n++;h+=EX(n,'أَبْحَثُ في النَّصِّ',2,'<table style="font-size:16px"><tr><td>جَمْعُ «'+T.sp[0][0]+'»: ……………</td><td>مُفْرَدُ «'+T.sp[1][0]+'»: ……………</td></tr><tr><td colspan="2">أَسْتَخْرِجُ مِنَ النَّصِّ: فِعْلًا ماضِيًا: …………… – اسْمًا: …………… – حَرْفَ جَرٍّ: ……………</td></tr></table>');key.push('التمرين '+n+': جمع '+STRIP(T.sp[0][0])+': '+STRIP(T.sp[0][1])+' – مفرد '+STRIP(T.sp[1][0])+': '+STRIP(T.sp[1][1])+' – الاستخراج حسب النص (0,4 لكل عنصر).');
+ n++;h+=EX(n,'أَبْحَثُ في النَّصِّ',2,'<div style="font-size:16px;line-height:2.1"><div>1. جَمْعُ «'+T.sp[0][0]+'»: ……………</div><div>2. مُفْرَدُ «'+T.sp[1][0]+'»: ……………</div><div>3. أَسْتَخْرِجُ مِنَ النَّصِّ: فِعْلًا ماضِيًا: …………… – اسْمًا: …………… – حَرْفَ جَرٍّ: ……………</div></div>');key.push('التمرين '+n+': جمع '+STRIP(T.sp[0][0])+': '+STRIP(T.sp[0][1])+' – مفرد '+STRIP(T.sp[1][0])+': '+STRIP(T.sp[1][1])+' – الاستخراج حسب النص (0,4 لكل عنصر).');
  var OT=SH(r,[].concat.apply([],Object.keys(AT).map(function(k){return Array.isArray(AT[k])?AT[k]:[]})).map(function(x){return x&&x.t}).filter(function(t){return t&&t!=T.t})).slice(0,2),TO=SH(r,[T.t].concat(OT));n++;h+=EX(n,'أَخْتارُ الْعُنْوانَ الْمُناسِبَ لِلنَّصِّ وَأُحيطُهُ بِدائِرَةٍ',1.5,'<div style="font-size:16px">'+TO.map(function(t){return '<span style="display:inline-block;border:1.5px solid #9fb3dd;border-radius:14px;padding:1px 12px;margin:2px 6px">'+t+'</span>'}).join('')+'</div>');key.push('التمرين '+n+': «'+STRIP(T.t)+'».');
  h+=PB()+PART('الظَّواهِرُ اللُّغَوِيَّةُ');
  [['t',2],['s',2],['i',1]].forEach(function(z){pickPGn(c,z[0],r,z[1]).forEach(function(g){n++;var o=PGX(g,r,n,2);h+=o.h;key.push(o.k)})});
@@ -4214,7 +4214,7 @@ function mathT34(c){var r=RNG(c.seed),key=[],h='',n=0,lv=c.lv,mx=0;
  if(mul)ops.push([100+Math.floor(r()*900),'×',lv==L4&&r()<0.5?12+Math.floor(r()*30):2+Math.floor(r()*8)]);else ops.push([100+Math.floor(r()*(A/2)),'+',100+Math.floor(r()*(A/2))]);
  var res=function(o){return o[1]=='+'?o[0]+o[2]:o[1]=='-'?o[0]-o[2]:o[0]*o[2]};
  var dv=2+Math.floor(r()*7),dq=10+Math.floor(r()*90),drm=Math.floor(r()*dv),DD=dv*dq+drm;
- n++;h+=EX(n,'أَضَعُ وَأُنْجِزُ',2,'<table style="table-layout:fixed" dir="ltr"><tr>'+ops.map(function(o){return '<td style="font-family:monospace;font-size:20px;text-align:center;line-height:1.5;height:120px;vertical-align:top"><div>'+o[0]+'</div><div>'+o[1]+' '+o[2]+'</div><div style="border-top:2px solid #333;margin:0 20%">&nbsp;</div></td>'}).join('')+(div?'<td style="font-family:monospace;font-size:20px;text-align:center;vertical-align:top">'+DD+' | '+dv+'<div style="border-top:2px solid #333;margin:0 30% 0 50%">&nbsp;</div></td>':'')+'</tr></table>');
+ n++;h+=EX(n,'أَضَعُ وَأُنْجِزُ',2,'<table style="table-layout:fixed" dir="ltr"><tr>'+ops.map(function(o){return '<td style="font-family:monospace;font-size:20px;text-align:center;vertical-align:top;height:120px"><div style="direction:ltr;unicode-bidi:isolate">'+o[0]+' '+o[1]+' '+o[2]+'</div><div style="border:1px dashed #999;border-radius:6px;margin:6px 8%;height:80px"></div></td>'}).join('')+(div?'<td style="font-family:monospace;font-size:20px;text-align:center;vertical-align:top;height:120px"><div style="direction:ltr;unicode-bidi:isolate">'+DD+' ÷ '+dv+'</div><div style="border:1px dashed #999;border-radius:6px;margin:6px 8%;height:80px"></div></td>':'')+'</tr></table>');
  key.push('التمرين '+n+': '+ops.map(function(o){return o[0]+' '+o[1]+' '+o[2]+' = '+res(o)}).join(' | ')+(div?' | '+DD+' ÷ '+dv+' = '+dq+' والباقي '+drm:'')+'.');
  var w1=1000+Math.floor(r()*(Math.min(N,99999)-1000)),w2=1000+Math.floor(r()*(Math.min(N,99999)-1000)),d1=1000+Math.floor(r()*(Math.min(N,99999)-1000));
  n++;h+=EX(n,'أَكْتُبُ بِالْحُروفِ أَوْ بِالْأَرْقامِ ثُمَّ أُفَكِّكُ',1.5,'<div style="font-size:17px">• <span dir="ltr">'+fmt(w1)+'</span>: ……………………………………………………</div><div style="font-size:17px">• '+bigWords(w2)+' = ……………</div><div style="font-size:17px">• <span dir="ltr">'+fmt(d1)+' = …… + …… + …… + ……</span></div>');
@@ -4555,7 +4555,7 @@ function mathT56(c){var r=RNG(c.seed),key=[],h='',n=0,lv=c.lv,six=lv==L6;
  if(six){ops.push([mulA,'×',mulB]);ops.push([dd*100,'÷',dv])}
  function res(o){return o[1]=='+'?o[0]+o[2]:o[1]=='−'?o[0]-o[2]:o[1]=='×'?o[0]*o[2]:Math.round(o[0]/o[2])}
  /* القيم بالمئات: الجمع والطرح والقسمة؛ الضرب: عدد عشري × عدد صحيح */
- var rows=ops.map(function(o){var x=o[1]=='×'?D(o[0]):D(o[0]),y=o[1]=='×'?String(o[2]):(o[1]=='÷'?String(o[2]):D(o[2]));return '<td style="font-family:monospace;font-size:20px;text-align:center;line-height:1.5;height:120px;vertical-align:top"><div>'+x+'</div><div>'+o[1]+' '+y+'</div><div style="border-top:2px solid #333;margin:0 14%">&nbsp;</div></td>'}).join('');
+ var rows=ops.map(function(o){var x=o[1]=='×'?D(o[0]):D(o[0]),y=o[1]=='×'?String(o[2]):(o[1]=='÷'?String(o[2]):D(o[2]));return '<td style="font-family:monospace;font-size:20px;text-align:center;vertical-align:top;height:120px"><div style="direction:ltr;unicode-bidi:isolate">'+x+' '+o[1]+' '+y+'</div><div style="border:1px dashed #999;border-radius:6px;margin:6px 8%;height:80px"></div></td>'}).join('');
  n++;h+=EX(n,'أَضَعُ وَأُنْجِزُ'+(six?' الْعَمَلِيّاتِ الْأَرْبَعَ':' الْجَمْعَ وَالطَّرْحَ'),2.5,'<table style="table-layout:fixed" dir="ltr"><tr>'+rows+'</tr></table>');
  key.push('التمرين '+n+': '+ops.map(function(o){return D(o[0])+' '+o[1]+' '+(o[1]=='×'||o[1]=='÷'?o[2]:D(o[2]))+' = '+D(res(o))}).join(' | ')+' (0,625 لكل عملية).');
  /* 2 كتابة أعداد */
@@ -4694,16 +4694,22 @@ function choose(B,c,r,k){var L=c.L,up=upTo(c.A,c.L),nv=lvN(c.lv),C=B.filter(func
  add(mL,1);add(mU,1);add(C.filter(function(g){return g.d}),1);add(mL);add(mU);add(C);return out}
 window.T12C56={choose:choose,PART:PART,PB:PB,CHIPS:CHIPS,WBOX:WBOX};
 /* عرض تمرين من البنك */
+function MCQ(it,r){if(it.length<3)return null;var ans=it.map(function(x){return String(x[1])});if(ans.some(function(a){return a.length>20||/…/.test(a)})||ans.some(function(a,i){return ans.indexOf(a)!=i}))return null;
+ return it.map(function(x,i){var opts=[ans[i]].concat(SH(r,ans.filter(function(a,j){return j!=i})).slice(0,2));opts=SH(r,opts);
+  return '<div style="margin:7px 0;font-size:16px;line-height:2">'+(i+1)+'. <b>'+x[0]+'</b> ← '+opts.map(function(o){return '<span style="display:inline-block;border:1px solid #888;border-radius:14px;padding:0 12px;margin:0 4px">'+o+'</span>'}).join(' ')+'</div>'}).join('')}
+window.T12MCQ=MCQ;
 function GX(g,r,n,p){var it,body,key;
  if(g.c){var w=[];g.c.forEach(function(cc,i){w=w.concat(SH(r,g.w.filter(function(x){return x[1]==i})).slice(0,g.c.length>2?2:3))});w=SH(r,w);
-  body=WBOX(w.map(function(x){return x[0]}))+'<table style="text-align:center;font-size:16px;margin-top:4px"><tr>'+g.c.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr><tr>'+g.c.map(function(){return '<td style="height:58px"></td>'}).join('')+'</tr></table>';
+  body=WBOX(w.map(function(x){return x[0]}))+g.c.map(function(x){return '<div style="margin:6px 0;font-size:16px"><b>'+x+'</b> : ………………………………………………</div>'}).join('');
   key=g.c.map(function(cc,i){return STRIP(cc)+': '+w.filter(function(x){return x[1]==i}).map(function(x){return STRIP(x[0])}).join('، ')}).join(' | ')}
  else if(g.h){it=SH(r,g.it).slice(0,g.k||4);
-  body='<table style="font-size:16px;text-align:center"><tr>'+g.h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+it.map(function(x){return '<tr><td>'+x[0]+'</td>'+g.h.slice(1).map(function(){return '<td style="min-width:70px"></td>'}).join('')+'</tr>'}).join('')+'</table>';
+  body=it.map(function(x,i){return '<div style="margin:6px 0;font-size:16px;line-height:1.9">'+(i+1)+'. <b>'+x[0]+'</b> : '+g.h.slice(1).map(function(h){return h+' ……………'}).join(' &nbsp;–&nbsp; ')+'</div>'}).join('');
   key=it.map(function(x){return STRIP(x[0])+' ← '+x.slice(1).join(' / ')}).join(' | ')}
  else{it=SH(r,g.it).slice(0,g.k||4);var long=it.some(function(x){return STRIP(x[0]).length>16});
-  if(long)body='<table style="font-size:16px">'+it.map(function(x,i){return '<tr><td style="width:62%">'+(i+1)+'. '+x[0]+'</td><td style="color:#aaa">………………………</td></tr>'}).join('')+'</table>';
-  else{var rows='';for(var j=0;j<it.length;j+=2)rows+='<tr>'+it.slice(j,j+2).map(function(x){return '<td style="width:30%;text-align:center">'+x[0]+'</td><td style="color:#aaa;text-align:center;width:20%">……………</td>'}).join('')+'</tr>';body='<table style="font-size:16px">'+rows+'</table>'}
+  var mq=(!long&&!g.note&&r()<0.5&&!/أَكْتُبُ|أَسْتَخْرِجُ|آتي/.test(g.t||''))?MCQ(it,r):null;
+  if(mq){body='<div style="font-size:13px;color:#555">(أُحيطُ بِدائِرَةٍ الْجَوابَ الصَّحيحَ)</div>'+mq}
+  else if(long)body=it.map(function(x,i){return '<div style="margin:6px 0;font-size:16px;line-height:1.9">'+(i+1)+'. '+x[0]+' &nbsp;<span style="color:#888">………………………</span></div>'}).join('');
+  else body='<div style="display:flex;flex-wrap:wrap;gap:6px 26px;font-size:17px;margin:4px 0">'+it.map(function(x,i){return '<span>'+(i+1)+'. '+x[0]+' ← <span style="color:#888">……………</span></span>'}).join('')+'</div>';
   key=it.map(function(x){return STRIP(x[0])+' ← '+x[1]}).join(' | ')}
  return {h:EX(n,g.t,p,body),k:'التمرين '+n+': '+key+(g.note?' ('+g.note+')':'')+'.'}}
 
@@ -8606,11 +8612,11 @@ function runArabicStructuredExam(chosen,seed){
  else if(/الفن رسالة/.test(itemTitle))readValue='احترام الفن وتقدير دوره في التعبير عن قضايا المجتمع.';
  if(item.val)readValue=item.val;
  if(qs.length<2||tfs.length<3||vocab.length<3){show$($('f-out'),'<div class="note">النص المختار لا يحتوي على عدد كافٍ من أسئلة الفهم والمفردات. اختر درس قراءة آخر.</div>');show(exAgain,false);return}
- var readHtml='<div class="exam-source-document"><div style="font-weight:900;text-align:center;margin-bottom:4px">الدرس المرتبط: '+esc(readChoice.lesson.t)+'</div><div style="font-weight:900;text-align:center;margin-bottom:7px">النص: '+esc(item.t)+'</div><p style="margin:0;text-align:justify;line-height:2">'+esc(item.x)+'</p></div>';
+ var readHtml='<div class="exam-source-document"><div style="font-weight:900;text-align:center;margin-bottom:7px">النص: '+esc(item.t)+'</div><p style="margin:0;text-align:justify;line-height:2">'+esc(item.x)+'</p></div>';
  readHtml+=T.EX(1,'أحدد الفكرة العامة للنص في جملة مناسبة.',3,T.DOTS(2,27));
  readHtml+=T.EX(2,'أجيب عن الأسئلة الآتية اعتمادا على النص:',6,qs.map(function(x,i){return '<div style="margin:5px 0">'+(i+1)+'. '+esc(examArabicPlainText(x[0]))+'</div>'+T.DOTS(1,25)}).join(''));
- readHtml+=T.EX(3,'أضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام العبارة الخاطئة:',3,'<table style="width:100%;border-collapse:collapse"><tr><th>العبارة</th><th style="width:24%">صحيح / خطأ</th></tr>'+tfs.map(function(x){return '<tr><td>'+esc(examArabicPlainText(x[0]))+'</td><td style="height:28px;text-align:center">………………</td></tr>'}).join('')+'</table>');
- readHtml+=T.EX(4,'أشرح معنى الكلمات الآتية حسب سياقها في النص:',3,'<table style="width:100%;border-collapse:collapse"><tr><th>الكلمة</th><th>مرادفها أو معناها</th></tr>'+vocab.map(function(x){return '<tr><td>'+esc(examArabicPlainText(x[0]))+'</td><td style="height:30px">………………………………</td></tr>'}).join('')+'</table>');
+ readHtml+=T.EX(3,'أضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام العبارة الخاطئة:',3,tfs.map(function(x,i){return '<div style="margin:6px 0;line-height:1.9">'+(i+1)+'. '+esc(examArabicPlainText(x[0]))+' &nbsp;<span style="white-space:nowrap">(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span></div>'}).join(''));
+ readHtml+=T.EX(4,'أشرح معنى الكلمات الآتية حسب سياقها في النص:',3,((vocab.length>=3&&(seed&1)&&window.T12MCQ&&(function(m){return m&&'<div style="font-size:13px;color:#555">(أحيط بدائرة المعنى الصحيح)</div>'+m})(window.T12MCQ(vocab.map(function(x){return [esc(examArabicPlainText(x[0])),esc(examArabicPlainText(x[1]))]}),examRng(seed+5))))||vocab.map(function(x,i){return '<div style="margin:6px 0;line-height:1.9">'+(i+1)+'. <b>'+esc(examArabicPlainText(x[0]))+'</b> : ………………………………………</div>'}).join('')));
  readHtml+=T.EX(5,'أستخلص قيمة من النص وأبين سلوكا عمليا يعبر عنها.',5,T.DOTS(3,27));
  var readKey='<div class="exam-key-lesson"><div class="exam-lesson-label"><span>القراءة والفهم – الدرس: '+esc(readChoice.lesson.t)+' – النص: '+esc(item.t)+'</span><b>20 نقطة</b></div>'+
  '<div>1) الفكرة العامة: '+esc(item.idea||item.shs||'تقبل الفكرة العامة الصحيحة المستندة إلى النص.')+' (3 ن)</div>'+
@@ -8629,7 +8635,7 @@ function runArabicStructuredExam(chosen,seed){
  var shapeTask=examArabicShapeTask(item.t);
  body+=U.band(groups.write.title,15,true);
  body+='<div class="exam-lesson-label"><span>الشكل</span><b>5 نقط</b></div>';
- body+=T.EX(1,'أشكل الكلمات الآتية:',3,'<table style="width:100%;border-collapse:collapse"><tr><th style="width:34%">الكلمة</th><th>ضبطها بالشكل</th></tr>'+shapeTask.words.map(function(w){return '<tr><td style="font-weight:800;text-align:center;height:34px">'+esc(w[0])+'</td><td style="height:34px">………………………………</td></tr>'}).join('')+'</table>');
+ body+=T.EX(1,'أشكل الكلمات الآتية:',3,shapeTask.words.map(function(w,i){return '<div style="margin:7px 0;line-height:2">'+(i+1)+'. <b>'+esc(w[0])+'</b> ← ………………………………</div>'}).join(''));
  body+=T.EX(2,'أشكل الجملة الآتية:',2,'<div style="border:1px solid #aaa;border-radius:6px;padding:9px 10px;text-align:justify;line-height:2;font-size:15px">'+esc(shapeTask.sentence)+'</div>'+T.DOTS(1,27));
  body+='<div class="exam-writing-production" style="break-before:page;page-break-before:always"><div class="exam-lesson-label"><span>التعبير الكتابي: '+esc(writingChoice.t)+'</span><b>10 نقط</b></div>'+examScaleMarkup(writingPack.html,1,false)+'</div>';
  var wrDef=(B.WR||[]).filter(function(x){try{return x.re.test(writingChoice.t)}catch(e){return false}})[0],wrContent=wrDef&&wrDef.f?wrDef.f({idea:writingChoice.t,th:writingChoice.t}):null,writingPrompt=wrContent&&wrContent[0]||'إنتاج نص مرتبط بموضوع الدرس المختار',writingPlan=wrContent&&wrContent[1]||'احترام بنية النص وتسلسل الأفكار وسلامة اللغة والترقيم';
@@ -9858,7 +9864,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='124',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='127',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
