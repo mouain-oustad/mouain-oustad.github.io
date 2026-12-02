@@ -1443,7 +1443,7 @@ async function readPptx(buf){
   (files['ppt/_rels/presentation.xml.rels']||'').replace(/<Relationship [^>]*Target="([^"]+)"[^>]*Id="([^"]+)"/g,(m,t,id)=>{rels[id]=rels[id]||t});
   const order=[];(files['ppt/presentation.xml']||'').replace(/<p:sldId [^>]*r:id="([^"]+)"/g,(m,id)=>{if(rels[id])order.push('ppt/'+rels[id].replace(/^\.?\/?/,''))});
   const names=order.length?order:Object.keys(files).filter(n=>/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)));
-  return names.map(n=>{const xml=files[n]||'',L=slideLines(xml);return L.some(x=>/هيكلة\s*حصة\s*اليوم/.test(x))?slideLines(xml,true):L})}
+  return names.map(n=>{const xml=files[n]||'',L=slideLines(xml);return L.some(x=>/هيكلة\s*(?:حصة\s*اليوم|الحصة)/.test(x))?slideLines(xml,true):L})}
 /* أدوات نصية */
 const HAR=/[ً-ْٰ]/g;
 function plain(s){return s.replace(HAR,'').replace(/ـ/g,'').replace(/[ٱأإآ]/g,'ا').replace(/[«»"().:؛،\-–ـ!؟?]/g,' ').replace(/\s+/g,' ').trim()}
@@ -1462,9 +1462,9 @@ function parseSession(slides,fname){
   const S={file:fname||'',day:0,secs:[],obj:[],week:[],learned:[],hw:''};
   const m=(fname||'').match(/_(AR|FR|MA|MATH|SC|ES|EI|HG)_N(\d)(?:\s*[&+_\-و]\s*(\d))?_P(\d)_SEM(\d+)_S(\d)/i);if(m){S.sub=m[1].toUpperCase();S.lv=+m[2];if(m[3])S.lv2=+m[3];S.ph=+m[4];S.wk=+m[5];S.day=+m[6]}
   if(slides.some(L=>/Plan de la séance/i.test(L.join(' '))))return parseFrench(slides,S);
-  if(!slides.some(L=>/هيكلة حصة اليوم/.test(L.join(' '))))return parsePhases(slides,S);
+  if(!slides.some(L=>/هيكلة\s*(?:حصة\s*اليوم|الحصة)/.test(L.join(' '))))return parsePhases(slides,S);
   let hi=-1,oi=-1,wi=-1;
-  slides.forEach((L,i)=>{const j=L.join(' ');if(hi<0&&/هيكلة حصة اليوم/.test(j))hi=i;if(oi<0&&/عند نهاية الحصة/.test(j))oi=i;if(wi<0&&/تنظيم حصص الأسبوع/.test(j))wi=i});
+  slides.forEach((L,i)=>{const j=L.join(' ');if(hi<0&&/هيكلة\s*(?:حصة\s*اليوم|الحصة)/.test(j))hi=i;if(oi<0&&/عند نهاية الحصة/.test(j))oi=i;if(wi<0&&/تنظيم حصص الأسبوع/.test(j))wi=i});
   /* بعض عروض العربية للمستويين 5 و6 لا تضع المكونات مرقمة في شريحة الهيكلة؛
      بل تفصل قراءة ح1 وقراءة ح2 في شرائح مستقلة، وتضع نشاط ح2 المشترك قبل محتوى ح1. */
   let legacy=null;
@@ -1548,6 +1548,11 @@ function parseSession(slides,fname){
     if(inter){const ats=pairs.map(p=>p.at<0?1e9:p.at).sort((x,y)=>x-y);pairs.forEach((p,i)=>{p.at=ats[i]>=1e9?-1:ats[i]})}else pairs.sort((a,b)=>(a.at<0?1e9:a.at)-(b.at<0?1e9:b.at));
   }else pairs.sort((a,b)=>a.at-b.at);
   let prev=(legacy||writingStructure)?start:fe+1;pairs.forEach(p=>{if(p.at<0)p.at=prev;prev=p.at+1});
+  /* احتياط: إن لم يُعثر على عنوان للمكوّن فخذ أول سطر عنوان صالح من شريحة بدايته (حتى لا يظهر الهدف وحده) */
+  pairs.forEach(p=>{if(p.sub&&p.sub.trim())return;
+    for(let i=p.at;i<Math.min(p.at+3,close);i++){const L=[...new Set(clean(slides[i]||[]))];
+      const c=L.find(x=>{const t=x.trim();return t.length>=4&&t.length<=120&&!/^\d+$/.test(t)&&plain(t)!==plain(p.name)&&!/^(م\s?\d|المستوى)/.test(t)&&!/مرحبا بكم|الترحيب|ضعوا|خذوا|انتبهوا|استمعوا|أنصتوا|من يقرأ|من يجيب|أجيبوا|اكتبوا|لنصحح|صححوا|نصحح/.test(t)&&!T1.test(t)&&!T2.test(t)&&!T3.test(t)&&!/[؟?]\s*$/.test(t)&&!/\.\.\.\.|…/.test(t)});
+      if(c){p.sub=c.replace(/\s+/g,' ').trim();break}}});
   if(inter){const ik=Object.keys(inter).find(n=>/اعتيادي|اعتيادية/.test(n));if(ik&&inter[ik].length)first.sub=inter[ik].join(' / ').replace(/^طلاقة$/,'الطلاقة')}
   const secs=[first].concat(pairs.map((p,k)=>({n:k+2,name:p.name,sub:p.sub,from:p.at})));
   secs.forEach((s,k)=>{s.to=k+1<secs.length?secs[k+1].from:close;Object.assign(s,{teach:[],ask:[],ask3:[],ex:[],q:[],read:[],pages:[]})});
@@ -9729,7 +9734,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='116',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='118',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
