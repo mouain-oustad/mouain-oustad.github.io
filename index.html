@@ -2259,7 +2259,7 @@ function slotContent(s0,lv,P,w,k,nWeek,sessionDay){var mp=subjMap(s0),s=mp.s;
     if(TARL[s])return {les:['الدعم المكثف وفق المستوى المناسب (TaRL): العمل في مجموعات حسب المستوى'],obj:['تقدم المتعلمين نحو المستوى الموالي في مجموعتهم'],src:'tarl'};
     /* مواد خارج المواد الأربع للرائدة تستمر وفق توزيعها المرحلي العادي خلال المرحلة الأولى. */
     var nonPioneer=['التربية الإسلامية','التاريخ','الجغرافيا','التربية المدنية','التربية الفنية'];
-    if(mode=='p'&&nonPioneer.indexOf(s0)>-1){var p1Items=[],p1ci=0;compsFor(s,lv).forEach(function(c){p1ci++;if(mp.c&&c!==mp.c)return;var a=LES[s+'|'+lv+'|'+c];if(!a||Array.isArray(a)||!a[NR])return;a[NR].forEach(function(x){if(inWk(x[1],w))p1Items.push({t:(mp.c||s!=='اللغة العربية'?'':c+': ')+x[0],o:x[2]||p1ci*1000})})});p1Items.sort(function(a,b){return a.o-b.o});if(p1Items.length)return {les:p1Items.map(function(x){return x.t}),obj:[],src:'dist'};}
+    if(mode=='p'&&nonPioneer.indexOf(s0)>-1){var p1Items=[],p1ci=0;compsFor(s,lv).forEach(function(c){p1ci++;if((mp.c||s=='التربية الفنية')&&c!==(mp.c||'التشكيل'))return;var a=LES[s+'|'+lv+'|'+c];if(!a||Array.isArray(a)||!a[NR])return;a[NR].forEach(function(x){if(inWk(x[1],w))p1Items.push({t:(mp.c||s!=='اللغة العربية'?'':c+': ')+x[0],o:x[2]||p1ci*1000})})});p1Items.sort(function(a,b){return a.o-b.o});if(p1Items.length)return {les:p1Items.map(function(x){return x.t}),obj:[],src:'dist'};}
     return {les:['……'],obj:[]};
   }
   var core=['اللغة العربية','اللغة الفرنسية'].indexOf(s)>-1;
@@ -2268,7 +2268,7 @@ function slotContent(s0,lv,P,w,k,nWeek,sessionDay){var mp=subjMap(s0),s=mp.s;
   if(s=='اللغة الفرنسية'){var FA=function(c){var a=LES[F+'|'+lv+'|'+c];if(!a||Array.isArray(a)||!a[NR])return '';var x=a[NR].filter(function(y){return inWk(y[1],(P-2)*6+w)})[0];return x?x[0]:''};var q=FA('Oral'),e=FA('Écriture');
     if(q&&e)return {les:['Oral – Acte de parole '+k+' : '+q,'Écrit – Point de langue '+k+' : '+e,'Lecture – Texte (Compréhension '+k+')'],obj:[frObj(q,e)],sub:q,src:'dist'};
     if(q)return {les:[q],obj:[],sub:'',src:'dist'}}
-  var abs=(P-2)*6+w,items=[],ci=0;compsFor(s,lv).forEach(function(c){ci++;if(mp.c&&c!==mp.c)return;var a=LES[s+'|'+lv+'|'+c];if(!a||Array.isArray(a)||!a[NR])return;a[NR].forEach(function(x){if(inWk(x[1],abs))items.push({t:(mp.c||s!=='اللغة العربية'?'':c+': ')+x[0],o:x[2]||ci*1000})})});items.sort(function(x,y){return x.o-y.o});items=items.map(function(x){return x.t}).filter(function(x,i,a){return a.indexOf(x)==i||/\(\d\)$/.test(x)});
+  var abs=(P-2)*6+w,items=[],ci=0;compsFor(s,lv).forEach(function(c){ci++;if((mp.c||s=='التربية الفنية')&&c!==(mp.c||'التشكيل'))return;var a=LES[s+'|'+lv+'|'+c];if(!a||Array.isArray(a)||!a[NR])return;a[NR].forEach(function(x){if(inWk(x[1],abs))items.push({t:(mp.c||s!=='اللغة العربية'?'':c+': ')+x[0],o:x[2]||ci*1000})})});items.sort(function(x,y){return x.o-y.o});items=items.map(function(x){return x.t}).filter(function(x,i,a){return a.indexOf(x)==i||/\(\d\)$/.test(x)});
   if(!items.length)return {les:['……'],obj:[],src:'none'};
   var per=Math.max(1,Math.ceil(items.length/nWeek)),pick=items.slice((k-1)*per,k*per);
   pick=pick.length?pick:items.slice(-per);var gob=s=='الرياضيات'?pick.filter(function(t){return !/^(حل|مراجعة)/.test(t)}).slice(0,2).map(function(t){return objFor('الرياضيات','',t)||'التمكن من: '+t}):s=='النشاط العلمي'?pick.filter(function(t){return /[؟?]$/.test(t)}).map(function(t){return objFor('النشاط العلمي','',t)||'البحث والتقصي للإجابة عن: '+t}):[];
@@ -3571,7 +3571,7 @@ function regContent(s0,lv,wn,k,nWeek){var mp=subjMap(s0),s=mp.s;
  if(wn==1)return {les:['التقويم التشخيصي'],obj:[],src:'dist'};
  if(!UN[wn])return {les:['تقويم ودعم ومعالجة التعلمات'],obj:[],src:'dist'};
  var cs=compsFor(s,lv);Object.keys(LES).forEach(function(key){var p=key.split('|');if(p[0]==s&&p[1]==lv&&cs.indexOf(p[2])<0)cs.push(p[2])});
- var items=[],ci=0,useNR=false;function collect(){items=[];ci=0;cs.forEach(function(c){ci++;if(mp.c&&c!==mp.c)return;var a=useNR?((LES[s+'|'+lv+'|'+c]||{})[NR]||null):refList(LES[s+'|'+lv+'|'+c]);if(!a)return;a.forEach(function(x){if(inWk(x[1],wn))items.push({t:(mp.c||(s!='اللغة العربية'&&s!='اللغة الفرنسية')?'':c+': ')+x[0],o:ci})})})}collect();if(!items.length){useNR=true;collect()}
+ var items=[],ci=0,useNR=false;function collect(){items=[];ci=0;cs.forEach(function(c){ci++;if((mp.c||s=='التربية الفنية')&&c!==(mp.c||'التشكيل'))return;var a=useNR?((LES[s+'|'+lv+'|'+c]||{})[NR]||null):refList(LES[s+'|'+lv+'|'+c]);if(!a)return;a.forEach(function(x){if(inWk(x[1],wn))items.push({t:(mp.c||(s!='اللغة العربية'&&s!='اللغة الفرنسية')?'':c+': ')+x[0],o:ci})})})}collect();if(!items.length){useNR=true;collect()}
  items.sort(function(x,y){return x.o-y.o});items=items.map(function(x){return x.t}).filter(function(x,i,a){return a.indexOf(x)==i});
  if(!items.length)return {les:['……'],obj:[],src:'none'};
  var per=Math.max(1,Math.ceil(items.length/nWeek)),pick=items.slice((k-1)*per,k*per);if(!pick.length)pick=items.slice(-per);
@@ -9734,7 +9734,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='118',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='119',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
