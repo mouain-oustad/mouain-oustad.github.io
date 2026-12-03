@@ -356,7 +356,7 @@ html:not([data-dth]) #f-out h3{font-size:1.12em!important;border-bottom-width:2p
 <section class="panel" id="p-f">
 <div class="form">
 <label>المستوى<select id="f-lv"><option>الأول ابتدائي</option><option>الثاني ابتدائي</option><option selected>الثالث ابتدائي</option><option>الرابع ابتدائي</option><option>الخامس ابتدائي</option><option>السادس ابتدائي</option></select></label>
-<label>الدورة والفرض<select id="f-no"><optgroup label="الدورة الأولى"><option>الدورة الأولى – الفرض 1</option><option>الدورة الأولى – الفرض 2</option></optgroup><optgroup label="الدورة الثانية"><option>الدورة الثانية – الفرض 1</option><option>الدورة الثانية – الفرض 2</option></optgroup></select></label>
+<label>الدورة والفرض<select id="f-no"><optgroup label="الدورة الأولى"><option>الدورة الأولى – الفرض 1</option><option>الدورة الأولى – الفرض 2</option></optgroup><optgroup label="الدورة الثانية"><option>الدورة الثانية – الفرض 1</option><option>الدورة الثانية – الفرض 2</option></optgroup></select></label><label id="f-diffw" style="display:none">الصعوبة<select id="f-diff"><option value="1">عادية</option><option value="0">مبسّطة (للمتعثرين)</option><option value="2">معمّقة (للمتفوقين)</option></select></label>
 <label class="full"><span id="f-l1">عنوان النص القرائي (اختياري)</span><input type="text" id="f-text"></label>
 <label class="full"><span id="f-l2">الظاهرة اللغوية المقوَّمة</span><input type="text" id="f-gram" placeholder="مثال: الفعل الماضي والفاعل"></label>
 <button class="go" id="f-go">أنشئ الفرض</button>
@@ -3477,6 +3477,7 @@ function has(s,lv){if(FS.indexOf(s)>-1)return !!((window.SUM||{})[s+'|'+lv]||[])
 function subAvail(){var lv=$('f-lv').value,first=null;[].forEach.call(SB.options,function(o){var ok=has(o.value,lv);o.hidden=!ok;o.disabled=!ok;if(ok&&!first)first=o.value});if(SB.selectedOptions[0]&&SB.selectedOptions[0].disabled&&first){SB.value=first;SB.dispatchEvent(new Event('change'))}}
 $('f-lv').addEventListener('change',subAvail);setTimeout(subAvail,0);
 function vis(){$('f-again').style.display='none';var ar=SB.value=='اللغة العربية';TX.style.display=ar?'':'none';GR.style.display='none';$('f-lesw').style.display='';fill();hideTop()}
+function dfv(){try{$('f-diffw').style.display=(SB.value=='الرياضيات'&&!(typeof mode!='undefined'&&mode=='p'))?'':'none'}catch(e){}}SB.addEventListener('change',dfv);dfv();setInterval(dfv,1500);
 SB.addEventListener('change',function(){if($('subj').value!==SB.value&&[].some.call($('subj').options,function(o){return o.value==SB.value})){$('subj').value=SB.value;$('subj').dispatchEvent(new Event('change'))}vis()});document.querySelectorAll('.choice').forEach(function(b){b.addEventListener('click',function(){setTimeout(vis,0)})});$('f-lv').addEventListener('change',function(){if(SB.value)fill()});$('f-no').addEventListener('change',function(){if(SB.value)fill()});
 /* أدوات */
 function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
@@ -3543,7 +3544,7 @@ function runT(again){var s=SB.value,lv=$('f-lv').value,T=window.FTPL&&FTPL[s+'|'
  if(!L.length){show('f-out','<div class="note">اختر درساً واحداً على الأقل.</div>');return true}
  tseed=again?(tseed+7919)%233280:(qi()+1)*1013+$('f-lv').selectedIndex*97+7;
  var no=$('f-no').value,R;try{var cu=false;try{var q0=qi();cu=a.some(function(x,i){return (ids.indexOf(i)>-1)!=(inQ(x,i,a,q0)&&!skip(x))})}catch(e){}
- R=T({s:s,lv:lv,no:no,q:qi(),L:L,A:a,seed:tseed,custom:cu,pio:typeof mode!='undefined'&&mode=='p'})}catch(e){console.error(e);return false}
+ var dfc=($('f-diff')&&s=='الرياضيات')?+$('f-diff').value:1;R=T({s:s,lv:lv,no:no,q:qi(),L:L,A:a,seed:tseed+dfc*3,custom:cu,pio:typeof mode!='undefined'&&mode=='p',diff:dfc});if(dfc!=1&&R)R.note=(dfc==0?'الصعوبة: مبسّطة':'الصعوبة: معمّقة')+(R.note?' – '+R.note:'')}catch(e){console.error(e);return false}
  var h=testHead(s,lv,no,R.parts)+(R.note?'<div style="font-size:12px;color:#777;margin-bottom:4px">'+esc(R.note)+'</div>':'')+'<div class="t12">'+R.html+'</div>';
  if($('f-key').checked)h+='<div class="pgsep" style="page-break-before:always;break-before:page"></div><h3 class="rph3">عناصر الإجابة</h3><div style="font-size:13px;line-height:1.9"'+(R.fr?' dir="ltr"':'')+'>'+R.key.map(esc).join('<br>')+'</div>';
  show('f-out',h);$('f-again').style.display='';return true}
@@ -3873,7 +3874,60 @@ var U1=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة'
 TN=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'],HN=['','مئة','مئتان','ثلاثمئة','أربعمئة','خمسمئة','ستمئة','سبعمئة','ثمانمئة','تسعمئة'];
 function words(n){if(n==0)return 'صفر';var h=Math.floor(n/100),r=n%100,p=[];if(h)p.push(HN[h]);if(r){if(r<20)p.push(U1[r]);else{var u=r%10,t=Math.floor(r/10);p.push(u?U1[u]+' و'+TN[t]:TN[t])}}return p.join(' و')}
 function uniq(r,k,lo,hi){var s={},a=[],g=0;while(a.length<k&&g++<500){var v=lo+Math.floor(r()*(hi-lo+1));if(!s[v]){s[v]=1;a.push(v)}}return a}
-function mathT(c,lvn){var r=RNG(c.seed),key=[],h='',n=0,N=nums(c);
+window.T12MV=(function(){
+ function ri(r,a,b){return a+Math.floor(r()*(b-a+1))}
+ function sh(r,a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+ function ltr(x){return '<span dir="ltr">'+x+'</span>'}
+ var PL=['آلافٍ','مِئاتٍ','عَشَراتٍ','آحادٍ'];
+ var API={};
+ /* العمليات */
+ API.ops=function(r,ops,res,f,fb){var v=ri(r,0,3);if(!v)return null;fb=fb||function(b){return f(b)};
+  var line=function(o,x){return ltr(f(o[0])+' '+o[1]+' '+fb(o[2],o[1])+' '+x)};
+  if(v==1){var rows=ops.map(function(o){var ok=r()<0.5,rs=res(o),w=rs+(r()<0.5?-1:1)*[10,100][ri(r,0,1)];if(w<0)w=rs+100;return {o:o,ok:ok,shown:ok?rs:w,rs:rs}});
+   if(rows.every(function(x){return x.ok}))rows[0].ok=false,rows[0].shown=rows[0].rs+100;if(rows.every(function(x){return !x.ok}))rows[1].ok=true,rows[1].shown=rows[1].rs;
+   return {t:'أَتَحَقَّقُ مِنْ كُلِّ عَمَلِيَّةٍ: أَضَعُ (✓) إِنْ كانَتِ النَّتيجَةُ صَحيحَةً وَ(✗) إِنْ كانَتْ خاطِئَةً ثُمَّ أُصَحِّحُ الْخاطِئَةَ',h:rows.map(function(x,i){return '<div style="font-size:18px;margin:10px 0;line-height:2">'+(i+1)+'. '+line(x.o,'= '+f(x.shown))+' &nbsp;&nbsp;( &nbsp;&nbsp;&nbsp; ) &nbsp; التَّصْحيحُ: ………………</div>'}).join(''),
+    k:rows.map(function(x){return f(x.o[0])+' '+x.o[1]+' '+fb(x.o[2],x.o[1])+' = '+f(x.rs)+(x.ok?' ✓':' ✗ (النتيجة المعروضة '+f(x.shown)+')')}).join(' | ')+'.'}}
+  if(v==2)return {t:'أَجِدُ الْعَدَدَ الْمَجْهولَ في كُلِّ عَمَلِيَّةٍ',h:ops.map(function(o,i){return '<div style="font-size:19px;margin:10px 0;line-height:2">'+(i+1)+'. '+ltr(f(o[0])+' '+o[1]+' …………… = '+f(res(o)))+'</div><div style="border:1px dashed #999;border-radius:6px;height:46px;margin:2px 8% 6px"></div>'}).join(''),
+    k:ops.map(function(o){return f(o[0])+' '+o[1]+' '+fb(o[2],o[1])+' = '+f(res(o))+' (العدد المجهول '+fb(o[2],o[1])+')'}).join(' | ')+'.'};
+  return {t:'أَضَعُ وَأُنْجِزُ ثُمَّ أَتَحَقَّقُ بِالْعَمَلِيَّةِ الْعَكْسِيَّةِ',h:ops.map(function(o,i){return '<div style="margin:8px 0;font-size:19px">'+(i+1)+'. '+line(o,'')+'</div><div style="display:flex;gap:10px"><div style="flex:2;border:1px dashed #999;border-radius:6px;height:76px;padding:2px 8px;font-size:12px;color:#777">الْحَلُّ</div><div style="flex:1;border:1px dashed #999;border-radius:6px;height:76px;padding:2px 8px;font-size:12px;color:#777">التَّحَقُّقُ</div></div>'}).join(''),
+    k:ops.map(function(o){return f(o[0])+' '+o[1]+' '+fb(o[2],o[1])+' = '+f(res(o))}).join(' | ')+' (مع التحقق بالعملية العكسية).'}};
+ /* كتابة الأعداد وقيمة الرقم */
+ API.num=function(r,dig,dec){var v=ri(r,0,2);if(!v)return null;
+  if(dec){ var it=[0,1,2].map(function(){var a=ri(r,11,98),b=ri(r,11,99);return {n:a+','+(b<10?'0'+b:b),a:a,b:b}});
+   var Q=it.map(function(x,i){var asks=[['الْأَعْشارِ',String(x.b).padStart(2,'0')[0]],['الْأَجْزاءِ مِنْ مِئَةٍ',String(x.b).padStart(2,'0')[1]],['الْعَشَراتِ',String(Math.floor(x.a/10))],['الْآحادِ',String(x.a%10)]][ri(r,0,3)];return {q:'ما رَقْمُ '+asks[0]+' في الْعَدَدِ '+ltr(x.n)+'؟ ……………',a:asks[1],n:x.n}});
+   return {t:'أُحَدِّدُ الرَّقْمَ الْمَطْلوبَ في كُلِّ عَدَدٍ عَشْرِيٍّ',h:Q.map(function(x,i){return '<div style="font-size:17px;margin:8px 0">'+(i+1)+'. '+x.q+'</div>'}).join(''),k:Q.map(function(x){return x.n+': '+x.a}).join(' | ')+'.'}}
+  if(v==1){var Q=[0,1,2].map(function(){var ds=[];for(var i=0;i<dig;i++)ds.push(i?ri(r,0,9):ri(r,1,9));var val=+ds.join('');var names=['آحادٍ','عَشَراتٍ','مِئاتٍ','آلافٍ','عَشَراتِ الْآلافِ'];var parts=[];ds.forEach(function(d,i){var p=dig-1-i;if(d)parts.push(d+' '+(p==0?'آحادٍ':p==1?'عَشَراتٍ':p==2?'مِئاتٍ':p==3?(d==1?'أَلْفٌ':'آلافٍ'):'عَشَراتِ الْآلافِ'))});return {t:parts.join(' وَ '),v:val}});
+   return {t:'أَكْتُبُ الْعَدَدَ بِالْأَرْقامِ',h:Q.map(function(x,i){return '<div style="font-size:17px;margin:8px 0">'+(i+1)+'. '+x.t+' = ……………………</div>'}).join(''),k:Q.map(function(x){return x.t+' = '+String(x.v).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}).join(' | ')+'.'}}
+  var Q=[0,1,2].map(function(){var ds=[];for(var i=0;i<dig;i++)ds.push(i?ri(r,0,9):ri(r,1,9));var p=ri(r,0,dig-1),d=ds[dig-1-p];if(!d){ds[dig-1-p]=ri(r,1,9);d=ds[dig-1-p]}var n=ds.join('');return {n:n,d:d,v:d*Math.pow(10,p)}});
+  return {t:'أَجِدُ قيمَةَ الرَّقْمِ الْمُلَوَّنِ في كُلِّ عَدَدٍ',h:Q.map(function(x,i){var idx=x.n.length-(String(x.v).length-String(x.d).length)-1;var s=x.n.split('').map(function(ch,j){return j==idx?'<b style="color:#c0392b;border-bottom:2px solid #c0392b">'+ch+'</b>':ch}).join('');return '<div style="font-size:18px;margin:8px 0">'+(i+1)+'. '+ltr(s)+' &nbsp;←&nbsp; قيمَةُ الرَّقْمِ = ……………</div>'}).join(''),k:Q.map(function(x){return x.n+': '+x.v}).join(' | ')+'.'}};
+ /* المقارنة */
+ API.cmp=function(r,lo,hi,f,dec){var v=ri(r,0,2);if(!v)return null;
+  if(dec){var Q=[0,1,2].map(function(){var k=ri(r,21,89);return [k/10,(k+1)/10,((k*10+5)/100)]});
+   return {t:'أَكْتُبُ عَدَدًا عَشْرِيًّا يَقَعُ بَيْنَ الْعَدَدَيْنِ',h:Q.map(function(x,i){return '<div style="font-size:18px;margin:8px 0;text-align:center">'+ltr(f(x[0]*100)+' &lt; …………… &lt; '+f(x[1]*100))+'</div>'}).join(''),k:Q.map(function(x){return f(x[0]*100)+' < '+f(Math.round(x[2]*100))+' < '+f(x[1]*100)}).join(' | ')+' (يُقبل كل عدد صحيح بينهما).'}}
+  if(v==1){var Q=[0,1,2].map(function(){return ri(r,lo+1,hi-1)});
+   return {t:'أُكْمِلُ بِالْعَدَدِ السّابِقِ وَالْعَدَدِ اللّاحِقِ',h:Q.map(function(x){return '<div style="font-size:18px;margin:8px 0;text-align:center">'+ltr('…………… &lt; '+f(x)+' &lt; ……………')+'</div>'}).join(''),k:Q.map(function(x){return f(x-1)+' < '+f(x)+' < '+f(x+1)}).join(' | ')+'.'}}
+  var Q=[0,1,2].map(function(){var a=ri(r,lo,hi-200);return [a,a+ri(r,30,150)]});
+  return {t:'أَكْتُبُ عَدَدًا يَقَعُ بَيْنَ الْعَدَدَيْنِ',h:Q.map(function(x){return '<div style="font-size:18px;margin:8px 0;text-align:center">'+ltr(f(x[0])+' &lt; …………… &lt; '+f(x[1]))+'</div>'}).join(''),k:Q.map(function(x){return f(x[0])+' < '+f(x[0]+1)+' < '+f(x[1])}).join(' | ')+' (يُقبل كل عدد صحيح بينهما).'}};
+ /* الترتيب والمتتاليات */
+ API.ord=function(r,lo,hi,f,dec){var v=ri(r,0,2);if(!v)return null;
+  var pickN=function(){var a=[];while(a.length<5){var x=ri(r,lo,hi);if(a.indexOf(x)<0)a.push(x)}return a};
+  if(v==1){var a=pickN(),mx=Math.max.apply(null,a),mn=Math.min.apply(null,a);
+   return {t:'أَكْتُبُ أَكْبَرَ عَدَدٍ وَأَصْغَرَ عَدَدٍ مِنْ بَيْنِ الْأَعْدادِ الْآتِيَةِ',h:'<div dir="ltr" style="font-size:19px;text-align:center;color:#6b4fa0">'+a.map(f).join(' – ')+'</div><div style="font-size:17px;margin:8px 0;text-align:center">الْأَكْبَرُ: …………… &nbsp;&nbsp; الْأَصْغَرُ: ……………</div>',k:'الأكبر '+f(mx)+' والأصغر '+f(mn)+'.'}}
+  var st=dec?ri(r,2,9)*50:ri(r,1,9)*[5,10,50,100][ri(r,0,3)],s0=dec?ri(r,10,90)*10:ri(r,lo,Math.max(lo+1,Math.floor((lo+hi)/3))),seq=[0,1,2,3,4].map(function(i){return s0+i*st}),hid=sh(r,[1,2,3]).slice(0,2);
+  return {t:'أُكْمِلُ الْمُتَتالِيَةَ الْعَدَدِيَّةَ (أَكْتَشِفُ الْقاعِدَةَ)',h:'<div dir="ltr" style="font-size:20px;text-align:center;line-height:2.2">'+seq.map(function(x,i){return hid.indexOf(i)>-1?'……………':f(x)}).join(' &nbsp;,&nbsp; ')+'</div>',k:seq.map(f).join(' , ')+' (الخطوة '+f(st)+').'}};
+ /* المسائل */
+ API.prob=function(r,S,mul){var nm=sh(r,['سَعيدٌ','مَرْيَمُ','ياسينُ','هِنْدٌ','بِلالٌ','سَلْمى'])[0],k=ri(r,0,5),a,b,c,sd;
+  var m=S||1;
+  if(k==0){var n=ri(r,3,9),p=ri(r,5,45)*m;return {q:nm+' اشْتَرى '+n+' كُرّاسَةٍ، ثَمَنُ الْكُرّاسَةِ الْواحِدَةِ '+p+' دِرْهَمًا. ما الثَّمَنُ الْإِجْمالِيُّ؟ وَكَمْ يَسْتَرْجِعُ إِنْ دَفَعَ '+(Math.ceil(n*p/100)*100+100)+' دِرْهَمًا؟',a:(n*p)+' درهما، والباقي '+(Math.ceil(n*p/100)*100+100-n*p)+' درهما'}}
+  if(k==1){var q=ri(r,6,25),n=ri(r,3,9);return {q:'وَزَّعَتْ مُعَلِّمَةٌ '+(q*n)+' قَلَمًا بِالتَّساوي عَلى '+n+' أَفْواجٍ. كَمْ قَلَمًا في كُلِّ فَوْجٍ؟ وَكَمْ قَلَمًا في فَوْجَيْنِ؟',a:q+' قلما لكل فوج، و'+(2*q)+' قلما لفوجين'}}
+  if(k==2){a=ri(r,120,480)*m;b=ri(r,100,400)*m;c=a+b+ri(r,50,300)*m;return {q:'قَطَعَتْ حافِلَةٌ '+a+' km صَباحًا وَ'+b+' km مَساءً. كَمْ قَطَعَتْ في الْيَوْمِ؟ وَكَمْ بَقِيَ لَها لِتَصِلَ إِلى مَدينَةٍ تَبْعُدُ '+c+' km؟',a:(a+b)+' km، والباقي '+(c-a-b)+' km'}}
+  if(k==3){a=ri(r,8,12);b=ri(r,3,9);return {q:'عُمْرُ '+nm+' '+a+' سَنَواتٍ وَعُمْرُ أَخيهِ الْأَكْبَرِ يَزيدُ عَلى عُمْرِهِ بِـ '+b+' سَنَواتٍ. ما عُمْرُ الْأَخِ؟ وَما مَجْموعُ عُمْرَيْهِما؟',a:(a+b)+' سنة، والمجموع '+(2*a+b)+' سنة'}}
+  if(k==4){a=ri(r,25,60)*m;b=ri(r,12,40);return {q:'في مَتْجَرٍ '+(a*b)+' كيلوغِرامًا مِنَ التُّفّاحِ في صَناديقَ، في كُلِّ صُنْدوقٍ '+a+' kg. كَمْ صُنْدوقًا في الْمَتْجَرِ؟ وَكَمْ كيلوغِرامًا يَبْقى بَعْدَ بَيْعِ '+(sd=ri(r,2,8))+' صَناديقَ؟',a:b+' صندوقا، والباقي '+((b-sd)*a)+' kg'}}
+  a=ri(r,300,900)*m;b=ri(r,100,299)*m;c=ri(r,50,99)*m;return {q:'كانَ في مَكْتَبَةِ الْقِسْمِ '+a+' كِتابًا. أُضيفَ إِلَيْها '+b+' كِتابًا ثُمَّ أُعيرَ '+c+' كِتابًا. كَمْ كِتابًا في الْمَكْتَبَةِ الآنَ؟',a:(a+b)+' ثم '+(a+b-c)+' كتابا'}};
+ return API})();
+
+window.T12DF=DF;function DF(r,d){return d===0?function(){return r()*0.55}:d===2?function(){return 0.4+r()*0.6}:r}
+function mathT(c,lvn){var r=DF(RNG(c.seed),c.diff),key=[],h='',n=0,N=nums(c);
  if(lvn==1){N=N&&N<=100?N:[5,10,21,99][Math.min(c.q,3)];if(N<5)N=5}else{N=N&&N>=100?Math.min(N,999):999}
  var add=has(c.L,/مجموع|الجمع في|جمع (الأعداد|عددين)|للجمع|^الجمع/),sub=has(c.L,/طرح|فرق/),mul=has(c.L,/ضرب|جدول/),geo=has(c.L,/مجسم|أشكال|الهندس|مربع|مستطيل|مثلث|زاوي|مسطرة|التموضع|رسم/),mes=has(c.L,/أطوال|كتل|الساعة|المدة|اليوم والأسبوع/),cls=has(c.L,/تصنيف|مقارنة الأشياء/);
  if(lvn==1){
@@ -4214,7 +4268,7 @@ function bigWords(n){if(n<1000)return W(n);var th=Math.floor(n/1000),r=n%1000,t;
 /* =========================================================
    الرياضيات – المستويان الثالث والرابع
    ========================================================= */
-function mathT34(c){var r=RNG(c.seed),key=[],h='',n=0,lv=c.lv,mx=0;
+function mathT34(c){var r=window.T12DF(RNG(c.seed),c.diff),key=[],h='',n=0,lv=c.lv,mx=0,MV=window.T12MV,MVA=function(q,p){if(!q)return false;n++;h+=EX(n,q.t,p,q.h);key.push('التمرين '+n+': '+q.k);return true};
  c.L.forEach(function(x){(String(x.t).replace(/(\d)\s(\d{3})/g,'$1$2').match(/\d+/g)||[]).forEach(function(v){v=+v;if(v>mx&&v<10000000)mx=v})});
  var N=mx>=1000?mx:(lv==L3?9999:99999);
  var T=function(re){return has(c.L,re)},mul=T(/ضرب|جداء/)||lv==L4,div=T(/قسمة|القسمة|التوزيع|باقي/);
@@ -4223,18 +4277,26 @@ function mathT34(c){var r=RNG(c.seed),key=[],h='',n=0,lv=c.lv,mx=0;
  if(mul)ops.push([100+Math.floor(r()*900),'×',lv==L4&&r()<0.5?12+Math.floor(r()*30):2+Math.floor(r()*8)]);else ops.push([100+Math.floor(r()*(A/2)),'+',100+Math.floor(r()*(A/2))]);
  var res=function(o){return o[1]=='+'?o[0]+o[2]:o[1]=='-'?o[0]-o[2]:o[0]*o[2]};
  var dv=2+Math.floor(r()*7),dq=10+Math.floor(r()*90),drm=Math.floor(r()*dv),DD=dv*dq+drm;
+ if(!MVA(MV.ops(r,ops,res,function(x){return x},function(x){return x}),2)){
  n++;h+=EX(n,'أَضَعُ وَأُنْجِزُ',2,'<table style="table-layout:fixed" dir="ltr"><tr>'+ops.map(function(o){return '<td style="font-family:monospace;font-size:20px;text-align:center;vertical-align:top;height:120px"><div style="direction:ltr;unicode-bidi:isolate">'+o[0]+' '+o[1]+' '+o[2]+'</div><div style="border:1px dashed #999;border-radius:6px;margin:6px 8%;height:80px"></div></td>'}).join('')+(div?'<td style="font-family:monospace;font-size:20px;text-align:center;vertical-align:top;height:120px"><div style="direction:ltr;unicode-bidi:isolate">'+DD+' ÷ '+dv+'</div><div style="border:1px dashed #999;border-radius:6px;margin:6px 8%;height:80px"></div></td>':'')+'</tr></table>');
  key.push('التمرين '+n+': '+ops.map(function(o){return o[0]+' '+o[1]+' '+o[2]+' = '+res(o)}).join(' | ')+(div?' | '+DD+' ÷ '+dv+' = '+dq+' والباقي '+drm:'')+'.');
+ }
  var w1=1000+Math.floor(r()*(Math.min(N,99999)-1000)),w2=1000+Math.floor(r()*(Math.min(N,99999)-1000)),d1=1000+Math.floor(r()*(Math.min(N,99999)-1000));
+ if(!MVA(MV.num(r,lv==L3?4:5,false),1.5)){
  n++;h+=EX(n,'أَكْتُبُ بِالْحُروفِ أَوْ بِالْأَرْقامِ ثُمَّ أُفَكِّكُ',1.5,'<div style="font-size:17px">• <span dir="ltr">'+fmt(w1)+'</span>: ……………………………………………………</div><div style="font-size:17px">• '+bigWords(w2)+' = ……………</div><div style="font-size:17px">• <span dir="ltr">'+fmt(d1)+' = …… + …… + …… + ……</span></div>');
  key.push('التمرين '+n+': '+fmt(w1)+' = '+bigWords(w1)+' | '+bigWords(w2)+' = '+fmt(w2)+' | '+fmt(d1)+' = '+String(d1).split('').map(function(d,i,a){return d+'0'.repeat(a.length-i-1)}).filter(function(x){return !/^0/.test(x)}).join(' + ')+'.');
+ }
+ if(!MVA(MV.cmp(r,1000,Math.min(N,99999),fmt,false),1)){
  var cp=[];for(var i=0;i<3;i++){var a=1000+Math.floor(r()*(Math.min(N,99999)-1000)),b=i==1?a:(r()<0.5?a+Math.floor(r()*90)+1:a-Math.floor(r()*90)-1);cp.push([a,b])}
  var e3=cp[2];var parts=String(e3[0]).split('').map(function(d,i,a){return d+'0'.repeat(a.length-i-1)}).filter(function(x){return !/^0/.test(x)}).join(' + ');
  n++;h+=EX(n,'أُقارِنُ بِاسْتِعْمالِ ( < أَوْ > أَوْ = )',1,'<div dir="ltr" style="font-size:18px;text-align:center;line-height:2">'+fmt(cp[0][0])+' …… '+fmt(cp[0][1])+' &nbsp;&nbsp;|&nbsp;&nbsp; '+fmt(cp[1][0])+' …… '+fmt(cp[1][1])+' &nbsp;&nbsp;|&nbsp;&nbsp; '+parts+' …… '+fmt(e3[1])+'</div>');
  key.push('التمرين '+n+': '+cp.map(function(p){return fmt(p[0])+(p[0]<p[1]?' < ':p[0]>p[1]?' > ':' = ')+fmt(p[1])}).join(' | ')+'.');
+ }
+ if(!MVA(MV.ord(r,1000,Math.min(N,99999),fmt,false),1)){
  var od=uniq(r,5,1000,Math.min(N,999999));n++;
  h+=EX(n,'أُرَتِّبُ الْأَعْدادَ مِنَ الْأَكْبَرِ إِلى الْأَصْغَرِ',1,'<div dir="ltr" style="font-size:19px;text-align:center;color:#6b4fa0">'+od.map(fmt).join(' – ')+'</div><div dir="ltr" style="font-size:17px;text-align:center;color:#999">'+od.map(function(){return '………'}).join(' &gt; ')+'</div>');
  key.push('التمرين '+n+': '+od.slice().sort(function(a,b){return b-a}).map(fmt).join(' > ')+'.');
+ }
  /* تمارين حسب الدروس */
  var TP=[
  {on:T(/كسر|الكسري|الكسرية/),f:function(p){var F=SH(r,[[1,2],[1,4],[3,4],[2,3],[1,3],[3,5],[2,5]]).slice(0,3);n++;h+=EX(n,'أَكْتُبُ الْكَسْرَ الَّذي يُمَثِّلُ الْجُزْءَ الْمُلَوَّنَ',p,'<div style="text-align:center">'+F.map(function(f){var w=120,s='';for(var i=0;i<f[1];i++)s+='<rect x="'+(i*w/f[1])+'" y="0" width="'+(w/f[1])+'" height="34" fill="'+(i<f[0]?'#9dbcff':'#fff')+'" stroke="#333" stroke-width="2"/>';return '<span style="display:inline-block;margin:6px 14px"><svg width="124" height="38" viewBox="-2 -2 124 38">'+s+'</svg><div>……</div></span>'}).join('')+'</div>');key.push('التمرين '+n+': '+F.map(function(f){return f[0]+'/'+f[1]}).join(' – ')+'.')}},
@@ -4253,6 +4315,7 @@ function mathT34(c){var r=RNG(c.seed),key=[],h='',n=0,lv=c.lv,mx=0;
  var NM=['سَعيدٌ','مَرْيَمُ','ياسينُ','هِنْدٌ','بِلالٌ'],nm=pick(r,NM),pb;
  if(mul){var k=3+Math.floor(r()*7),pr=12+Math.floor(r()*40),pay=Math.ceil(k*pr/50)*50+50;pb=[nm+' اشْتَرى '+k+' كُتُبٍ، ثَمَنُ الْكِتابِ الْواحِدِ '+pr+' دِرْهَمًا، وَدَفَعَ لِلْبائِعِ '+pay+' دِرْهَمًا. كَمْ دِرْهَمًا سَيَسْتَرْجِعُ؟',k*pr+' درهما ثمن الكتب، والباقي '+(pay-k*pr)+' درهما']}
  else{var a=1000+Math.floor(r()*3000),b=200+Math.floor(r()*800),cc=100+Math.floor(r()*500);pb=['في مَكْتَبَةِ الْمَدْرَسَةِ '+a+' كِتابًا، أُضيفَ إِلَيْها '+b+' كِتابًا، ثُمَّ أُعيرَ مِنْها '+cc+' كِتابًا. كَمْ كِتابًا بَقِيَ في الْمَكْتَبَةِ؟',(a+b)+' ثم '+(a+b-cc)+' كتابا']}
+ if(r()<0.6){var PQ=MV.prob(r,lv==L3?1:10,mul);pb=[PQ.q,PQ.a]}
  n++;h+=EX(n,'أَحُلُّ الْمَسْأَلَةَ',1.5,'<div style="font-size:16px">'+pb[0]+'</div>'+FRAME(90,'الْحَلُّ')+'<div>الْجَوابُ: ……………………</div>');key.push('التمرين '+n+': '+pb[1]+' (العمليات 1 – الجواب 0,5).');
  return {html:h,key:key,note:'نطاق الأعداد: إلى '+fmt(N)}}
 
@@ -4560,7 +4623,7 @@ function D(h){var s=String(Math.round(h)),neg=h<0;if(neg)s=s.slice(1);while(s.le
 function L(t){return '<span dir="ltr">'+t+'</span>'}
 function digits(h){return D(h)}
 function BN(t){return '<div style="font-weight:800;font-size:25px;color:#fff;background:linear-gradient(90deg,#1d3a8a,#3f66c4);border-radius:10px;padding:5px 14px;margin:10px 0 8px">'+t+'</div>'}
-function mathT56(c){var r=RNG(c.seed),key=[],h='',n=0,lv=c.lv,six=lv==L6;
+function mathT56(c){var r=window.T12DF(RNG(c.seed),c.diff),key=[],h='',n=0,lv=c.lv,six=lv==L6;var MV=window.T12MV,MVA=function(q,p){if(!q)return false;n++;h+=EX(n,q.t,p,q.h);key.push('التمرين '+n+': '+q.k);return true};
  var T=function(re){return has(c.L,re)};
  h+=BN('الأنشطة العددية');
  /* 1 وضع وإنجاز */
@@ -4572,8 +4635,10 @@ function mathT56(c){var r=RNG(c.seed),key=[],h='',n=0,lv=c.lv,six=lv==L6;
  function res(o){return o[1]=='+'?o[0]+o[2]:o[1]=='−'?o[0]-o[2]:o[1]=='×'?o[0]*o[2]:Math.round(o[0]/o[2])}
  /* القيم بالمئات: الجمع والطرح والقسمة؛ الضرب: عدد عشري × عدد صحيح */
  var rows=ops.map(function(o){var x=o[1]=='×'?D(o[0]):D(o[0]),y=o[1]=='×'?String(o[2]):(o[1]=='÷'?String(o[2]):D(o[2]));return '<td style="font-family:monospace;font-size:20px;text-align:center;vertical-align:top;height:120px"><div style="direction:ltr;unicode-bidi:isolate">'+x+' '+o[1]+' '+y+'</div><div style="border:1px dashed #999;border-radius:6px;margin:6px 8%;height:80px"></div></td>'}).join('');
+ if(!MVA(MV.ops(r,ops,res,D,function(x,o){return (o=='×'||o=='÷')?x:D(x)}),2.5)){
  n++;h+=EX(n,'أَضَعُ وَأُنْجِزُ'+(six?' الْعَمَلِيّاتِ الْأَرْبَعَ':' الْجَمْعَ وَالطَّرْحَ'),2.5,'<table style="table-layout:fixed" dir="ltr"><tr>'+rows+'</tr></table>');
  key.push('التمرين '+n+': '+ops.map(function(o){return D(o[0])+' '+o[1]+' '+(o[1]=='×'||o[1]=='÷'?o[2]:D(o[2]))+' = '+D(res(o))}).join(' | ')+' (0,625 لكل عملية).');
+ }
  /* 2 كتابة أعداد */
  var w1=ri(r,100,999)*ri(r,10,99),w2=ri(r,101,899);
  if(!six){var nums=[ri(r,10,99)*1000+ri(r,1,999),ri(r,100,999)*100+ri(r,1,99),ri(r,1000,9999)*10+ri(r,1,9)].map(function(x){return x});
@@ -4585,12 +4650,16 @@ function mathT56(c){var r=RNG(c.seed),key=[],h='',n=0,lv=c.lv,six=lv==L6;
  }
  /* 3 ترتيب */
  var od=[];while(od.length<5){var v=ri(r,100,9999);if(od.indexOf(v)<0)od.push(v)}
+ if(!MVA(MV.ord(r,100,9999,D,false),1)){
  n++;h+=EX(n,six?'أُرَتِّبُ الْأَعْدادَ تَرْتيبًا تَنازُلِيًّا بِاسْتِعْمالِ الرَّمْزِ ( &gt; )':'أُرَتِّبُ الْأَعْدادَ تَرْتيبًا تَصاعُدِيًّا بِاسْتِعْمالِ الرَّمْزِ ( &lt; )',1,'<div dir="ltr" style="font-size:19px;text-align:center;color:#6b4fa0">'+od.map(D).join(' – ')+'</div><div dir="ltr" style="font-size:17px;text-align:center;color:#999">…… '+(six?'&gt;':'&lt;')+' …… '+(six?'&gt;':'&lt;')+' …… '+(six?'&gt;':'&lt;')+' …… '+(six?'&gt;':'&lt;')+' ……</div>');
  key.push('التمرين '+n+': '+od.slice().sort(function(x,y){return six?y-x:x-y}).map(D).join(six?' > ':' < '));
+ }
  /* مقارنة / رتبة الرقم */
  var q1=ri(r,100,9999),q2=q1+pick(r,[-1,1])*ri(r,1,90),q3=ri(r,1000,9999),dg=String(q3).length>=4?D(q3*10+ri(r,1,9)):D(q3);
+ if(!MVA(MV.cmp(r,100,9999,D,false),1)){
  n++;h+=EX(n,'أُقارِنُ بِاسْتِعْمالِ ( &lt; أَوْ &gt; أَوْ = )',1,'<div dir="ltr" style="font-size:18px;text-align:center;line-height:2">'+D(q1)+' …… '+D(q2)+' &nbsp;&nbsp;|&nbsp;&nbsp; '+D(q3)+' …… '+D(q3*10)+' &divide; 10</div>');
  key.push('التمرين '+n+': '+D(q1)+(q1<q2?' < ':' > ')+D(q2)+' | '+D(q3)+' = '+D(q3)+' (0,5 لكل مقارنة).');
+ }
  h+=BN('القياس والهندسة');
  /* 4 تحويلات */
  var CV=[['4 m','km','0,004'],['6 dm²','cm²','600'],['3 dag + 5 g','hg','0,35'],['2 q + 15 kg','kg','215'],['3,5 L','cL','350'],['45 min','h','0,75'],['2 ha','m²','20 000'],['7 hm','m','700'],['250 cm','m','2,5'],['8 kg','g','8 000'],['1 h 30 min','min','90']];
@@ -4609,6 +4678,7 @@ function mathT56(c){var r=RNG(c.seed),key=[],h='',n=0,lv=c.lv,six=lv==L6;
  var nm=pick(r,['سَعيدٌ','مَرْيَمُ','ياسينُ','هِنْدٌ','بِلالٌ']),pb,key2;
  if(six){var k=ri(r,3,9),pr=ri(r,125,1475),paid=Math.ceil(k*pr/1000)*1000+1000;pb=[nm+' اشْتَرى '+k+' كُتُبٍ، ثَمَنُ الْكِتابِ الْواحِدِ '+L(D(pr)+' DH')+'. ما الثَّمَنُ الْإِجْمالِيُّ؟ ثُمَّ ما الْمَبْلَغُ الَّذي سَيَسْتَرْجِعُهُ إِذا دَفَعَ '+L(D(paid)+' DH')+'؟',D(k*pr)+' DH ثم '+D(paid-k*pr)+' DH']}
  else{var p1=ri(r,1200,4800),p2=ri(r,250,950),sp=ri(r,300,1500);pb=['في صُنْدوقِ '+nm+' '+L(D(p1)+' DH')+'، أَخَذَ مِنْهُ '+L(D(sp))+' DH لِشِراءِ دَفاتِرَ وَ'+L(D(p2))+' DH لِشِراءِ أَقْلامٍ. ما الْمَبْلَغُ الَّذي أَنْفَقَهُ؟ ثُمَّ ما الْمَبْلَغُ الْباقي؟',D(sp+p2)+' DH ثم '+D(p1-sp-p2)+' DH']}
+ if(r()<0.6){var PQ=MV.prob(r,six?10:5,0);pb=[PQ.q,PQ.a]}
  n++;h+=EX(n,'أَحُلُّ الْمَسْأَلَةَ',2,'<div style="font-size:16px">'+pb[0]+'</div>'+FRAME(110,'الْحَلُّ')+'<div>الْجَوابُ: ……………………</div>');
  key.push('التمرين '+n+': '+pb[1]+' (السؤال الأول 1 – الثاني 1).');
  return {html:h,key:key,note:'الرياضيات – '+lv}}
@@ -8994,10 +9064,11 @@ window.makePdf=async function(src,opt){opt=opt||{};var pnl=src.closest('[id^="p-
  root.classList.add('pdfcap');
  try{await new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})});
   var RB=root.getBoundingClientRect(),H=isMemo?HP:Math.ceil(root.scrollHeight),top=RB.top;
-  var forced=[0],cand=[];
+  var forced=[0],cand=[],blks=[];
   root.querySelectorAll('*').forEach(function(e){var cs=getComputedStyle(e);if(cs.display=='none')return;var r=e.getBoundingClientRect();if(!r.height&&!(cs.breakBefore=='page'||cs.pageBreakBefore=='always'))return;
    if(cs.breakBefore=='page'||cs.pageBreakBefore=='always'){var t=r.top-top;if(t>40)forced.push(t)}
-   var tg=e.tagName;if(/^(TR|LI|P|H1|H2|H3|H4|IMG|TABLE|FIGURE)$/.test(tg)||(tg=='DIV'&&!e.closest('td,th')))cand.push(r.bottom-top)});
+   if(e.classList&&e.classList.contains('exblk')&&r.height<HP*0.95)blks.push([r.top-top,r.bottom-top]);var tg=e.tagName;if(/^(TR|LI|P|IMG|TABLE|FIGURE)$/.test(tg)||(tg=='DIV'&&!e.closest('td,th')))cand.push(r.bottom-top)});
+  if(blks.length)cand=cand.filter(function(c){return !blks.some(function(b){return c>b[0]+3&&c<b[1]-3})});
   forced.push(H);forced=forced.filter(function(v,i,a){return a.indexOf(v)==i}).sort(function(a,b){return a-b});cand.sort(function(a,b){return a-b});
   var ratio=Math.max(1.2,Math.min(2,9000/H)),cv;
   var o1={pixelRatio:ratio,backgroundColor:'#ffffff',width:W,height:H,style:{margin:'0'},filter:function(n){return !(n.classList&&n.classList.contains('no-print'))}};
@@ -9880,7 +9951,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='130',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='133',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
