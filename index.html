@@ -6213,19 +6213,20 @@ $('d-go').onclick=function(){
 (function(){
 var SECS=[
  {id:'prep',t:'التحضير',d:'الجذاذة والمذكرة اليومية والوثائق والملخصات',ic:'📝',c:'#2d5fb8',tabs:['j','m','w','s','rl']},
- {id:'eval',t:'التقويم والدعم',d:'الفروض والامتحانات والدعم والمعالجة',ic:'📊',c:'#b8860b',tabs:['f','d']}
+ {id:'eval',t:'التقويم والدعم',d:'الفروض والامتحانات والدعم والمعالجة',ic:'📊',c:'#b8860b',tabs:['f','d']},
+ {id:'tarl',t:'بوابة TaRL',d:'شبكات التتبع ومجموعات الدعم والمذكرة اليومية والمصفوفات والدروس',ic:'🎯',c:'#08786e',tabs:['tr'],pioneer:true}
 ];
 window.SECS=SECS;
 window.regSection=function(o){var x=SECS.filter(function(s){return s.id==o.id})[0];if(x){Object.assign(x,o)}else SECS.push(o);if(document.body.classList.contains('home'))drawHome()};
 var css=document.createElement('style');css.textContent='#home{display:none}body.home #home{display:block}body.home nav,body.home .panel,body.home .sub,body.home #subj{display:none!important}body.gate #home{display:none!important}nav button.hid{display:none!important}body.nosubj #subj{display:none!important}.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.hcard{border:0;border-radius:16px;padding:16px 12px;text-align:center;color:#fff;font-family:inherit;cursor:pointer;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.18)}.hcard b{font-size:18px}.hcard span{font-size:12.5px;opacity:.92;line-height:1.5}.hcard i{font-style:normal;font-size:30px}@media(max-width:340px){.hgrid{grid-template-columns:1fr}}';document.head.appendChild(css);
 var h=document.createElement('div');h.id='home';h.innerHTML='<p style="text-align:center;margin:10px 0 0;font-weight:700">ماذا تريد أن تفعل اليوم؟</p><div class="hgrid" id="hgrid"></div><button type="button" id="home-bak" class="hbak" style="display:none"><span class="hbi">💾</span><span class="tx"><b></b> وثيقة لم تُحفظ بعد في نسخة احتياطية</span><em>احفظ الآن</em></button><div class="ftr"><button type="button" class="fb" data-act="share"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8 15.7 6.2M8.3 13.2l7.4 4.6"/></svg>شارك التطبيق</button><a class="fb" id="ct-app" style="display:none" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>راسلنا</a><a class="fb fi" href="mailto:yassinejamrani90@gmail.com" aria-label="البريد الإلكتروني" title="البريد الإلكتروني"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></a></div><div class="dev">من تطوير ذ. ياسين جمراني</div>';
 document.querySelector('.modebar').insertAdjacentElement('afterend',h);
-function key(b){return b.dataset.t||(b.id=='tab-rl'?'rl':'')}
-function drawHome(){try{window.hbRefresh&&hbRefresh()}catch(e){}$('hgrid').innerHTML=SECS.map(function(s){return '<button class="hcard" data-s="'+s.id+'" style="background:'+s.c+';--c:'+s.c+'"><i>'+s.ic+'</i><b>'+s.t+'</b><span>'+s.d+'</span></button>'}).join('');
+function key(b){return b.dataset.t||(b.id=='tab-rl'?'rl':b.id=='tab-tr'?'tr':'')}
+function drawHome(){try{window.hbRefresh&&hbRefresh()}catch(e){}$('hgrid').innerHTML=SECS.filter(function(s){return !s.pioneer||mode==='p'}).map(function(s){return '<button class="hcard" data-s="'+s.id+'" style="background:'+s.c+';--c:'+s.c+'"><i>'+s.ic+'</i><b>'+s.t+'</b><span>'+s.d+'</span></button>'}).join('');
  [].forEach.call(document.querySelectorAll('.hcard'),function(b){b.onclick=function(){openSec(b.dataset.s);try{history.pushState({l:2},'')}catch(e){}}})}
 var level=0;
 function goHome(){document.body.classList.remove('gate');document.body.classList.add('home');document.body.classList.remove('nosubj');$('bar').classList.remove('on');level=1;drawHome()}
-function openSec(id){var s=SECS.filter(function(x){return x.id==id})[0];if(!s)return;document.body.classList.remove('home');document.body.dataset.sec=id;level=2;
+function openSec(id){var s=SECS.filter(function(x){return x.id==id})[0];if(!s||(s.pioneer&&mode!=='p'))return;document.body.classList.remove('home');document.body.dataset.sec=id;level=2;
  document.body.classList.toggle('nosubj',['prep','eval'].indexOf(id)<0);
  var first=null;[].forEach.call(document.querySelectorAll('#tabs button'),function(b){var k=key(b),inS=s.tabs.indexOf(k)>-1;b.classList.toggle('hid',!inS);if(inS&&!first&&b.style.display!='none')first=b});
  if(first)first.click();window.scrollTo(0,0)}
