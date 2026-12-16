@@ -511,6 +511,15 @@ body.gate #tabs,body.gate #tr-nav,body[data-sec="tarl"] #tabs,body.home #tabs,bo
  body.dk main>#tabs>button{grid-column:auto!important;width:100%}
 }
 </style>
+<style id="art177">
+.artb{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0 4px;padding:14px 16px;border-radius:18px;background:var(--card,#fffdf8);border:2px solid #1d3a8a;color:#1d3a8a;text-decoration:none;box-shadow:0 6px 16px rgba(29,58,138,.12);text-align:start}
+.artb .ai{flex:none;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#1d3a8a,#3b6fd8);display:flex;align-items:center;justify-content:center}
+.artb .at{flex:1;display:flex;flex-direction:column;line-height:1.5}
+.artb .at b{font-size:1.15em}
+.artb .at span{font-size:.86em;color:var(--mute,#5b6b86)}
+.artb .ac{font-size:1.4em;opacity:.7}
+body.dark .artb{border-color:#7fa2f0;color:#cfdcff}
+</style>
 </head>
 <body class="gate">
 <main>
@@ -10721,7 +10730,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='177',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='184',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
@@ -10983,6 +10992,18 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',g
 <script>
 /* v176: تخطيط الحاسوب – عمود جانبي لأزرار البوابة */
 (function(){var mq=matchMedia('(min-width:1100px)');function f(){var t=document.getElementById('tabs');var on=mq.matches&&t&&getComputedStyle(t).display!='none'&&!document.body.classList.contains('home')&&!document.body.classList.contains('gate');if(document.body.classList.contains('dk')!==!!on)document.body.classList.toggle('dk',!!on)}setInterval(f,400);mq.addEventListener&&mq.addEventListener('change',f);document.addEventListener('click',function(){setTimeout(f,30)},true);f()})();
+</script>
+<script>
+/* v177: زر «مقالات تربوية» وفتح البوابات من الروابط (?go=) */
+(function(){
+var H='<a class="artb" href="maqalat.html"><span class="ai"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/><path d="M6.5 8h2.5M6.5 11h2.5M15 8h2.5M15 11h2.5"/></svg></span><span class="at"><b>مقالات تربوية</b><span>شروحات ونصائح عملية لتحضيرك وتدريسك</span></span><span class="ac">‹</span></a>';
+function put(){[].forEach.call(document.querySelectorAll('.hgrid,.choices'),function(g){var n=g.nextElementSibling;if(!(n&&n.classList&&n.classList.contains('artb')))g.insertAdjacentHTML('afterend',H)})}
+setInterval(put,600);put();
+var G={mm:['p','prep','mm'],kh:['p','prep','j'],md:['n','prep','m'],jd:['n','prep','j'],ms:['n','prep','s'],wt:['n','prep','w'],rl:['n','prep','rl'],fr:['n','eval','f'],dm:['n','eval','d'],nq:['n','rep','bl'],gc:['n','rep','gc'],rp:['n','rep','rp'],ac:['n','rep','ac'],ros:['n','cls','ros'],ab:['n','cls','ab'],mf:['n','file','myf'],tr:['p','tarl','']};
+var q=(location.search.match(/[?&]go=([a-z]+)/)||[])[1];
+if(q&&G[q]){var g=G[q];setTimeout(function(){try{history.replaceState(history.state,'',location.pathname)}catch(e){}
+ var c=document.querySelector('.choice[data-m="'+g[0]+'"]');if(c)c.click();setTimeout(function(){if(window.gotoTab)gotoTab(g[1],g[2])},350)},700)}
+})();
 </script>
 </body>
 </html>

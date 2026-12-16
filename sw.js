@@ -1,5 +1,5 @@
 /* يعمل التطبيق دون إنترنت مع تحديث موثوق للنسخة المخزنة */
-const CACHE = 'mouin-v177';
+const CACHE = 'mouin-v184';
 const REM_CACHE = 'mouin-rem';
 const CORE = ['./', './index.html', './manifest.webmanifest', './privacy.html', './about.html', './contact.html', './ministry-logo.jpg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const APP_URL = new URL('./index.html', self.registration.scope).href;
@@ -29,6 +29,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (/googlesyndication|doubleclick|googleads|adservice|googletagmanager|google-analytics|analytics\.google/.test(url.hostname)) return;
   if (url.pathname.indexOf('/data/') > -1 || url.hostname === 'api.github.com') return;
+  if (/\/(akhbar\.json|nashr\.html|nashr\.js)$/.test(url.pathname)) return;
 
   if (req.mode === 'navigate' && url.origin === self.location.origin) {
     const cachePromise = caches.open(CACHE);

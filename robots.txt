@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /nashr.html
+Disallow: /nashr.js
+
+Sitemap: https://mouinoustad.com/sitemap.xml
