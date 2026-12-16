@@ -102,3 +102,11 @@ nav.ft a{margin-inline-end:14px;text-decoration:none}
 .bar .bt{white-space:nowrap;font-size:clamp(22px,7.2vw,32px)}
 .bar .bh{font-size:17px;padding:0 12px;gap:6px}
 .drw{justify-content:flex-end}
+/* v185: روابط أسفل الصفحة + سهم الزر الأخضر */
+nav.ft{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;border-top:1px solid #e3e8f2;margin-top:30px;padding-top:16px}
+nav.ft a{margin:0;padding:6px 14px;border-radius:999px;background:#eef3fb;color:#1d3a8a;font:700 14.5px/1.5 MqTitle,Cairo,sans-serif;text-decoration:none;white-space:nowrap}
+.cta::after{content:"";display:block;width:34px;height:34px;margin:10px auto 0;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v14M5 11l7 7 7-7' fill='none' stroke='%230f766e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat;box-shadow:0 4px 10px rgba(0,0,0,.18);animation:ctaB 1.4s ease-in-out infinite}
+@keyframes ctaB{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.cta::after{animation:none}}
+.dp .dg{font:800 13px MqTitle,Cairo,sans-serif;color:#0f766e;margin:12px 8px 2px;letter-spacing:.2px}
+.dp a{padding:9px 12px}

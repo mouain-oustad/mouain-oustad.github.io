@@ -1,18 +1,22 @@
 /* يعمل التطبيق دون إنترنت مع تحديث موثوق للنسخة المخزنة */
-const CACHE = 'mouin-v184';
+const CACHE = 'mouin-v185';
 const REM_CACHE = 'mouin-rem';
-const CORE = ['./', './index.html', './manifest.webmanifest', './privacy.html', './about.html', './contact.html', './ministry-logo.jpg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
+const CORE = ['./', './manifest.webmanifest', './privacy', './about', './contact', './ministry-logo.jpg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const APP_URL = new URL('./index.html', self.registration.scope).href;
 const ROOT_PATH = new URL('./', self.registration.scope).pathname;
 const APP_PATH = new URL('./index.html', self.registration.scope).pathname;
 self.addEventListener('install', event => {
-  event.waitUntil((async () => { const cache = await caches.open(CACHE); await cache.addAll(CORE); await self.skipWaiting(); })());
+  event.waitUntil((async () => { const cache = await caches.open(CACHE);
+    await Promise.all(CORE.map(async u => { const r = await clean(await fetch(u, {cache: 'reload'})); if (!r.ok) throw new Error(u); await cache.put(u, r.clone()); if (u === './') await cache.put(APP_URL, r.clone()); }));
+    await self.skipWaiting(); })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => { const keys = await caches.keys(); await Promise.all(keys.filter(key => key.startsWith('mouin-') && key !== CACHE && key !== REM_CACHE).map(key => caches.delete(key))); await self.clients.claim(); })());
 });
+/* Cloudflare يحوّل a.html إلى a؛ الاستجابة المحوَّلة لا تُقبل في التنقل، فنعيد بناءها */
+async function clean(r) { if (!r || !r.redirected) return r; const b = await r.blob(); return new Response(b, {status: r.status, statusText: r.statusText, headers: r.headers}); }
 async function refreshNavigation(req, cache) {
-  const response = await fetch(req, {cache: 'no-store'});
+  const response = await clean(await fetch(req.url, {cache: 'no-store', credentials: 'same-origin'}));
   if (response && response.ok && (response.headers.get('content-type') || '').includes('text/html')) {
     const url = new URL(req.url);
     await cache.put(req, response.clone());
@@ -41,7 +45,7 @@ self.addEventListener('fetch', event => {
       const cached = await cache.match(req)
         || ((url.pathname === ROOT_PATH || url.pathname === APP_PATH) ? await cache.match(APP_URL) : null)
         || ((url.pathname === ROOT_PATH || url.pathname === APP_PATH) ? await cache.match(new URL('./', self.registration.scope).href) : null);
-      if (cached) return cached;
+      if (cached) return cached.redirected ? clean(cached) : cached;
       try {
         return await updatePromise;
       } catch (e) {
