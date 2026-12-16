@@ -498,6 +498,19 @@ body.gate #tabs,body.gate #tr-nav,body[data-sec="tarl"] #tabs,body.home #tabs,bo
 .modebar .mhm{touch-action:manipulation}
 .modebar .mbk:active,.modebar .mhm:active{transform:translateY(-50%) scale(.93)!important}
 </style><style id="hlk176">.dev.hlk{margin-top:4px}.dev.hlk a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style>
+<style id="desk176">
+@media (min-width:1100px){
+ main{max-width:1180px}
+ body::before{inset-inline-start:max(14px,calc((100vw - 1180px)/2 + 14px))}
+ body.home .hgrid{grid-template-columns:repeat(3,1fr)}
+ body.home .hgrid .hcard:last-child:nth-child(odd){grid-column:span 2}
+ body.dk main{display:grid;grid-template-columns:270px minmax(0,1fr);column-gap:28px;row-gap:0;align-items:start}
+ body.dk main>*{grid-column:2;min-width:0}
+ body.dk main>.modebar{grid-column:1/-1}
+ body.dk main>#tabs{grid-column:1;grid-row:2/span 40;position:sticky;top:14px;align-self:start;display:grid!important;grid-template-columns:1fr!important;gap:10px;margin-top:8px}
+ body.dk main>#tabs>button{grid-column:auto!important;width:100%}
+}
+</style>
 </head>
 <body class="gate">
 <main>
@@ -10708,7 +10721,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='176',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='177',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
@@ -10966,6 +10979,10 @@ function show(){var st=document.createElement('style');st.textContent=css;docume
 function go(){setTimeout(function(){fetch(NEW+'/manifest.webmanifest?'+Date.now(),{mode:'no-cors',cache:'no-store'}).then(show,function(){})},1800)}
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
+</script>
+<script>
+/* v176: تخطيط الحاسوب – عمود جانبي لأزرار البوابة */
+(function(){var mq=matchMedia('(min-width:1100px)');function f(){var t=document.getElementById('tabs');var on=mq.matches&&t&&getComputedStyle(t).display!='none'&&!document.body.classList.contains('home')&&!document.body.classList.contains('gate');if(document.body.classList.contains('dk')!==!!on)document.body.classList.toggle('dk',!!on)}setInterval(f,400);mq.addEventListener&&mq.addEventListener('change',f);document.addEventListener('click',function(){setTimeout(f,30)},true);f()})();
 </script>
 </body>
 </html>
