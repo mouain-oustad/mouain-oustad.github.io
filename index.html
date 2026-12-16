@@ -471,6 +471,8 @@ a.go{display:block;line-height:28px}
 #m-out.hw td,#m-out.hw td *{color:#1d3a8a!important}
 #m-out.hw td .ob,#m-out.hw td .ob *{color:#2e5aa8!important}
 #m-out.hw th,#m-out.hw th *{color:#1e293b!important}
+#m-out.hw.hwk td,#m-out.hw.hwk td *{color:#16181d!important}
+#m-out.hw.hwk td .ob,#m-out.hw.hwk td .ob *{color:#3a3f48!important}
 </style><style id="mfit163">
 .paper.mfit.mfit table.memo td,.paper.mfit.mfit table.memo th{font-size:var(--mfs,13px)!important;line-height:var(--mlh,1.4)!important;padding-top:var(--mpd,3px)!important;padding-bottom:var(--mpd,3px)!important}
 .paper.mfit.mfit table.memo td *:not(.ob):not(.ob *):not(.t){font-size:inherit}
@@ -478,6 +480,10 @@ a.go{display:block;line-height:28px}
 .paper.mfit.mfit table.memo td.gr,.paper.mfit.mfit table.memo td.dots{font-size:calc(var(--mfs,13px)*1.12)!important}
 .paper.mfit.mfit table.memo th{font-size:var(--mth,13px)!important;line-height:1.35!important}
 .paper.mfit.mfit table.memo td.tm,.paper.mfit.mfit table.memo td.du{font-size:var(--mtm,13px)!important}
+</style><style id="trnav165">
+@media screen{#tr-nav{display:flex!important;flex-wrap:wrap}
+#tr-nav button{flex:1 1 auto!important;white-space:nowrap!important;padding:10px 14px!important;grid-column:auto!important}}
+body.gate #tr-nav{display:none!important}
 </style></head>
 <body class="gate">
 <main>
@@ -2384,7 +2390,7 @@ document.querySelector('.bar').insertAdjacentHTML('beforebegin','<section class=
 '<details class="full" id="mi-box"><summary style="cursor:pointer;font:600 16px Cairo,Tahoma,sans-serif;color:var(--ink)">③ معلومات المذكرة (مرة واحدة)</summary><div class="form" style="border:0;padding:6px 0 0">'+
 '<label>الأستاذ(ة)<input type="text" id="mi-name" placeholder="مثال: ياسين جمراني"></label><label>المؤسسة<input type="text" id="mi-school" placeholder="مثال: م.م بوعنتر"></label><label class="full">المديرية الإقليمية<input type="text" id="mi-dir"></label></div></details>'+'<details class="full" id="pf-box"><summary style="cursor:pointer;font:600 16px Cairo,Tahoma,sans-serif;color:var(--ink)">① أقسامي وموادي</summary>'+'<div style="font-size:14px;color:var(--mute);margin:6px 0">نوع التدريس:</div><div class="pf-pre"><button type="button" data-pre="ar">العربية + مواد التفتح</button><button type="button" data-pre="fr">الفرنسية</button><button type="button" data-pre="sc">الرياضيات + النشاط العلمي</button><button type="button" data-pre="frsc">الفرنسية + الرياضيات + النشاط العلمي</button><button type="button" data-pre="all">كل المواد</button></div>'+'<div class="checks" id="pf-subs" style="margin:8px 0"></div><div style="font-size:14px;color:var(--mute)">أقسامي (قسم واحد، أو فوجان من المستوى نفسه، أو مستويان مختلفان):</div><div id="pf-cls"></div><button type="button" id="pf-add" class="pf-btn">+ قسم</button></details>'+
 '<label style="display:none">المستوى<select id="m-lv"></select></label><label>المرحلة<select id="m-ph"></select></label><label>الأسبوع<select id="m-wk"></select></label><label>اليوم<select id="m-day"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>'+
-'<label>التاريخ (اختياري)<input type="date" id="m-date"></label><label>نموذج المذكرة<select id="m-style"><option value="auto">تلقائي حسب موادي</option><option value="ar">عربي</option><option value="fr">فرنسي (Français)</option></select></label><label>خط المذكرة<select id="m-hw"><option value="">عادي</option><option value="1">يدوي (حبر أزرق)</option></select></label>'+
+'<label>التاريخ (اختياري)<input type="date" id="m-date"></label><label>نموذج المذكرة<select id="m-style"><option value="auto">تلقائي حسب موادي</option><option value="ar">عربي</option><option value="fr">فرنسي (Français)</option></select></label><label>خط المذكرة<select id="m-hw"><option value="">عادي</option><option value="1">يدوي (حبر أزرق)</option><option value="2">يدوي (حبر أسود)</option></select></label>'+
 '<button class="go" id="m-go">اكتب المذكرة اليومية</button></div><div class="sheet" id="m-out" contenteditable="true"></div></section>');
 $('m-lv').innerHTML=LVS.map(function(l){return '<option>'+l+'</option>'}).join('');try{window.__stc&&window.__stc.add($('p-m'))}catch(e){}
 function mFillPh(){var lv=$('m-lv').value,o=$('m-ph').value||'2',h='';for(var P=1;P<=6;P++)h+='<option value="'+P+'">المرحلة '+P+': '+phTitle(P,lv)+'</option>';$('m-ph').innerHTML=h;$('m-ph').value=o;mFillWk()}
@@ -10240,15 +10246,15 @@ var TH={b:blue,g:green,p:purple};
 var P=document.getElementById('m-go');if(!P||document.getElementById('mc-go'))return;
 var st=document.createElement('style');st.textContent='.cvr{display:block;width:100%;max-width:640px;margin:0 auto;background:#fff}@media print{.cvr{max-width:none;width:186mm}}';document.head.appendChild(st);
 var box=document.createElement('details');box.className='full';box.id='mc-box';
-box.innerHTML='<summary style="cursor:pointer;font:600 16px Cairo,Tahoma,sans-serif;color:var(--ink)">🎨 ألوان المذكرة وغلافها</summary><div style="display:grid;gap:8px;padding:8px 0 0"><label>لون جدول المذكرة<select id="mc-t"><option value="auto">تلقائي حسب المرحلة</option><option value="b">أزرق</option><option value="g">أخضر</option><option value="p">بنفسجي</option><option value="c">مرجاني</option><option value="a">كهرماني</option><option value="n">بدون لون</option></select></label><div class="hint" style="margin:0">في الوضع التلقائي: المرحلة 1 كهرماني، 2 أزرق، 3 أخضر، 4 بنفسجي، 5 مرجاني.</div><div style="font-weight:600;margin-top:6px">الغلاف (اختياري)</div><label>لون الغلاف<select id="mc-c"><option value="b">أزرق – كتب</option><option value="g">أخضر – أطفال</option><option value="p">بنفسجي – مكتب وأقلام</option></select></label><label>رقم التأجير<input type="text" id="mc-tj" inputmode="numeric" placeholder="مثال: 1234567"></label><label>السنة الدراسية<input type="text" id="mc-yr" placeholder="2026-2027"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mc-lg" checked style="width:auto">إظهار شعار المملكة المغربية</label><button type="button" class="go" id="mc-go" style="background:#534AB7">عرض الغلاف للطباعة أو PDF</button></div>';
+box.innerHTML='<summary style="cursor:pointer;font:600 16px Cairo,Tahoma,sans-serif;color:var(--ink)">🎨 ألوان المذكرة وغلافها</summary><div style="display:grid;gap:8px;padding:8px 0 0"><label>لون جدول المذكرة<select id="mc-t"><option value="auto">تلقائي حسب المرحلة</option><option value="b">أزرق</option><option value="g">أخضر</option><option value="p">بنفسجي</option><option value="c">مرجاني</option><option value="a">كهرماني</option><option value="t">فيروزي</option><option value="s">سماوي</option><option value="i">نيلي</option><option value="r">وردي</option><option value="d">أحمر</option><option value="o">زيتوني</option><option value="k">أسود ورمادي</option><option value="n">بدون لون</option></select></label><div class="hint" style="margin:0">في الوضع التلقائي: المرحلة 1 كهرماني، 2 أزرق، 3 أخضر، 4 بنفسجي، 5 مرجاني.</div><div style="font-weight:600;margin-top:6px">الغلاف (اختياري)</div><label>لون الغلاف<select id="mc-c"><option value="b">أزرق – كتب</option><option value="g">أخضر – أطفال</option><option value="p">بنفسجي – مكتب وأقلام</option></select></label><label>رقم التأجير<input type="text" id="mc-tj" inputmode="numeric" placeholder="مثال: 1234567"></label><label>السنة الدراسية<input type="text" id="mc-yr" placeholder="2026-2027"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mc-lg" checked style="width:auto">إظهار شعار المملكة المغربية</label><button type="button" class="go" id="mc-go" style="background:#534AB7">عرض الغلاف للطباعة أو PDF</button></div>';
 var mb=document.getElementById('mi-box');if(mb)mb.insertAdjacentElement('afterend',box);else P.insertAdjacentElement('afterend',box);
 var o0=ld();if(o0.c)document.getElementById('mc-c').value=o0.c;if(o0.tj)document.getElementById('mc-tj').value=o0.tj;document.getElementById('mc-yr').value=o0.yr||yr();if(o0.logo===false)document.getElementById('mc-lg').checked=false;document.getElementById('mc-t').value=o0.t||'auto';
 var PAL={b:['#E6F1FB','#85B7EB','#0C447C'],g:['#EAF3DE','#97C459','#27500A'],p:['#EEEDFE','#AFA9EC','#3C3489'],c:['#FAECE7','#F0997B','#712B13'],a:['#FAEEDA','#EF9F27','#633806']},BYP={1:'a',2:'b',3:'g',4:'p',5:'c'};
 function paint(){var t=document.getElementById('mc-t').value,tb=document.querySelectorAll('#m-out table.memo');if(!tb.length)return;
  if(t=='n'){tb.forEach(function(x){x.removeAttribute('data-mc');[].forEach.call(x.querySelectorAll('th,td'),function(c){c.style.borderColor='';c.style.background='';c.style.color=''})});return}
  var k=t=='auto'?BYP[+(document.getElementById('m-ph')||{}).value]||'b':t,c=PAL[k];if(!c)return;
- tb.forEach(function(x){x.setAttribute('data-mc',k);[].forEach.call(x.querySelectorAll('th,td'),function(e){e.style.borderColor=c[1]});[].forEach.call(x.querySelectorAll('th'),function(e){e.style.background=c[0];e.style.color=c[2]})})}
-PAL.b.push('#185FA5','#B5D4F4');PAL.g.push('#3B6D11','#C0DD97');PAL.p.push('#534AB7','#CECBF6');PAL.c.push('#993C1D','#F5C4B3');PAL.a.push('#854F0B','#FAC775');
+ tb.forEach(function(x){x.setAttribute('data-mc',k);[].forEach.call(x.querySelectorAll('th,td'),function(e){e.style.borderColor=c[1]});[].forEach.call(x.querySelectorAll('th'),function(e){e.style.background=c[0];e.style.color=c[2]});[].forEach.call(x.querySelectorAll('tr.brk td,tr.brk th'),function(e){e.style.background=c[0]})})}
+PAL.t=['#E1F5F2','#7FCFC3','#0B4F47','#0F766E','#B2E5DD'];PAL.s=['#E3F4FC','#7CC6EC','#0B4A6E','#0284C7','#B9E2F7'];PAL.i=['#E8EAFB','#9AA3EC','#25296E','#4338CA','#C9CDF6'];PAL.r=['#FCE7F1','#F29BC4','#7A1747','#BE185D','#F8C6DD'];PAL.d=['#FDE8E8','#F09A9A','#7A1C1C','#B91C1C','#F7C5C5'];PAL.o=['#F1F4E3','#B6C46A','#3F4A12','#65741B','#DCE4B4'];PAL.k=['#F1F2F4','#9AA1AC','#111827','#374151','#D1D5DB'];PAL.b.push('#185FA5','#B5D4F4');PAL.g.push('#3B6D11','#C0DD97');PAL.p.push('#534AB7','#CECBF6');PAL.c.push('#993C1D','#F5C4B3');PAL.a.push('#854F0B','#FAC775');
 window.__mcCol=function(P){var t=document.getElementById('mc-t').value;if(t=='n')return ['#F1EFE8','#B4B2A9','#2C2C2A','#5F5E5A','#D3D1C7'];var k=t=='auto'?BYP[+P]||'b':t,c=PAL[k]||PAL.b;return [c[0],c[1],c[2],c[3],c[4]]};window.__mcLv=lvs;
 var st2=document.createElement('style');st2.textContent='.mhh{border:1.5px solid;border-radius:12px;padding:8px;margin:0 0 8px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mhh *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.mhr{display:flex;gap:8px;align-items:stretch}.mhd{flex:1.35;border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center}.mhd small{font:600 11px Cairo,Tahoma,sans-serif}.mhd b{font:700 19px/1.5 "Noto Naskh Arabic",serif}.mhc{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.mhc div{border-radius:10px;text-align:center;padding:4px 2px;line-height:1.15}.mhc small{display:block;font:600 10.5px Cairo,Tahoma,sans-serif}.mhc b{display:block;font:800 22px Cairo,Tahoma,sans-serif}.mhs{margin-top:7px;display:flex;justify-content:space-between;gap:8px;align-items:center;font:600 12.5px Cairo,Tahoma,sans-serif;border-top:1px dashed;padding-top:6px}';document.head.appendChild(st2);
 document.getElementById('mc-t').addEventListener('change',function(){var o=ld();o.t=this.value;sv(o);paint()});
@@ -10684,7 +10690,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='164',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='166',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
@@ -10908,9 +10914,9 @@ btn.onclick=function(){SEL=inp.value||'';var b=SEL?new Date(SEL+'T00:00:00'):new
 <script>
 /* ===== v162: خيار الخط اليدوي للمذكرة ===== */
 (function(){var s=$('m-hw'),o=$('m-out');if(!s||!o)return;try{s.value=localStorage.getItem('muh.hw')||''}catch(e){}
-function ap(){o.classList.toggle('hw',s.value==='1');try{if(window.fitPaper)fitPaper();if(window.onePage)onePage()}catch(e){}}
+function ap(){o.classList.toggle('hw',s.value==='1'||s.value==='2');o.classList.toggle('hwk',s.value==='2');try{if(window.fitPaper)fitPaper();if(window.onePage)onePage()}catch(e){}}
 s.addEventListener('change',function(){try{localStorage.setItem('muh.hw',s.value)}catch(e){}ap();if(o.innerHTML.trim()&&$('m-go'))setTimeout(function(){$('m-go').click()},50)});ap();
-new MutationObserver(function(){if(o.classList.contains('hw')!==(s.value==='1'))o.classList.toggle('hw',s.value==='1')}).observe(o,{attributes:true,attributeFilter:['class']});
+new MutationObserver(function(){var w=s.value==='1'||s.value==='2';if(o.classList.contains('hw')!==w)o.classList.toggle('hw',w);if(o.classList.contains('hwk')!==(s.value==='2'))o.classList.toggle('hwk',s.value==='2')}).observe(o,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>
