@@ -1956,7 +1956,7 @@ document.querySelector('main').insertAdjacentHTML('beforeend',
 '</div></section>');
 (function(){var n=0,t=0;document.querySelector('h1').addEventListener('click',function(){var now=Date.now();n=now-t<700?n+1:1;t=now;if(n>=5){n=0;openAdmin()}})})();
 try{localStorage.removeItem('muh.gh-token')}catch(e){} function openAdmin(){$('admin-box').style.display='';['gh-owner','gh-repo','gh-branch'].forEach(function(i){try{var v=localStorage.getItem('muh.'+i);if(v)$(i).value=v}catch(e){}});$('gh-token').value='';$('admin-box').scrollIntoView({behavior:'smooth'})}
-if(/admin/.test(location.hash))setTimeout(openAdmin,300);
+if(/admin/.test(location.hash)&&location.hash.indexOf('#mig=')!==0)setTimeout(openAdmin,300);
 $('ad-close').onclick=function(){$('admin-box').style.display='none';$('gh-token').value='';try{localStorage.removeItem('muh.gh-token')}catch(e){}};
 var AD=[];
 $('ad-files').addEventListener('change',async function(e){var fs=[].slice.call(e.target.files||[]);AD=[];var bad=[];$('ad-list').textContent='جارٍ قراءة '+fs.length+' ملف…';
@@ -10707,7 +10707,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='172',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='174',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
@@ -10953,6 +10953,18 @@ new MutationObserver(function(){var w=s.value==='1'||s.value==='2';if(o.classLis
 var t;function q(){clearTimeout(t);t=setTimeout(fix,30)}
 ['tabs','tr-nav'].forEach(function(id){var n=document.getElementById(id);if(n)new MutationObserver(q).observe(n,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']})});
 document.addEventListener('click',q,true);window.addEventListener('load',q);fix()})();
+</script>
+<script>
+/* v174: تنبيه العنوان الجديد mouinoustad.com في العنوان القديم */
+(function(){
+var OLD='https://mouain-oustad.github.io',NEW='https://mouinoustad.com';if(location.origin!==OLD)return;
+var css='#mig{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:inherit}#mig .mb{background:#fff;color:#1c2a44;border-radius:18px;max-width:420px;width:100%;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}#mig h3{margin:0 0 10px;font-size:1.25em;color:#2d6a4f}#mig p{margin:0 0 14px;line-height:1.8}#mig b{direction:ltr;unicode-bidi:embed}#mig button{display:block;width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;font-size:1.05em;margin-top:9px;cursor:pointer}#mig .g{background:#2d6a4f;color:#fff}#mig .l{background:#eef2f6;color:#475569}body.dark #mig .mb{background:#1e293b;color:#e2e8f0}body.dark #mig .l{background:#334155;color:#cbd5e1}';
+function show(){var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ var d=document.createElement('div');d.id='mig';d.innerHTML='<div class="mb"><h3>عنوان جديد لمعين الأستاذ</h3><p>انتقل التطبيق إلى عنوانه الجديد:<br><b>mouinoustad.com</b><br>افتحه وثبّته من هناك.</p><button class="g" data-a="go">افتح العنوان الجديد</button><button class="l" data-a="x">لاحقًا</button></div>';
+ document.body.appendChild(d);d.addEventListener('click',function(e){var t=e.target.closest('[data-a]');if(!t)return;if(t.getAttribute('data-a')=='go')location.href=NEW+'/';else d.remove()})}
+function go(){setTimeout(function(){fetch(NEW+'/manifest.webmanifest?'+Date.now(),{mode:'no-cors',cache:'no-store'}).then(show,function(){})},1800)}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
 </script>
 </body>
 </html>
