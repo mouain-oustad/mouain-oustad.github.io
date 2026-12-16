@@ -480,10 +480,11 @@ a.go{display:block;line-height:28px}
 .paper.mfit.mfit table.memo td.gr,.paper.mfit.mfit table.memo td.dots{font-size:calc(var(--mfs,13px)*1.12)!important}
 .paper.mfit.mfit table.memo th{font-size:var(--mth,13px)!important;line-height:1.35!important}
 .paper.mfit.mfit table.memo td.tm,.paper.mfit.mfit table.memo td.du{font-size:var(--mtm,13px)!important}
-</style><style id="trnav165">
-@media screen{#tr-nav{display:flex!important;flex-wrap:wrap}
-#tr-nav button{flex:1 1 auto!important;white-space:nowrap!important;padding:10px 14px!important;grid-column:auto!important}}
-body.gate #tr-nav{display:none!important}
+</style><style id="nav167">
+@media screen{#tabs,#tr-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+#tabs button,#tr-nav button{white-space:normal!important;grid-column:auto!important;min-width:0}
+#tabs button.navfull,#tr-nav button.navfull{grid-column:1/-1!important}}
+body.gate #tabs,body.gate #tr-nav,body[data-sec="tarl"] #tabs{display:none!important}
 </style></head>
 <body class="gate">
 <main>
@@ -10690,7 +10691,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='166',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='167',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
@@ -10918,6 +10919,13 @@ function ap(){o.classList.toggle('hw',s.value==='1'||s.value==='2');o.classList.
 s.addEventListener('change',function(){try{localStorage.setItem('muh.hw',s.value)}catch(e){}ap();if(o.innerHTML.trim()&&$('m-go'))setTimeout(function(){$('m-go').click()},50)});ap();
 new MutationObserver(function(){var w=s.value==='1'||s.value==='2';if(o.classList.contains('hw')!==w)o.classList.toggle('hw',w);if(o.classList.contains('hwk')!==(s.value==='2'))o.classList.toggle('hwk',s.value==='2')}).observe(o,{attributes:true,attributeFilter:['class']});
 })();
+</script>
+<script>
+/* ===== v167: أزرار البوابات في عمودين، والزر الأخير وحده بعرض كامل ===== */
+(function(){function fix(){['tabs','tr-nav'].forEach(function(id){var n=document.getElementById(id);if(!n)return;var all=[].slice.call(n.querySelectorAll('button')),v=all.filter(function(b){return getComputedStyle(b).display!=='none'}),last=v.length%2?v[v.length-1]:null;all.forEach(function(b){var w=b===last;if(b.classList.contains('navfull')!==w)b.classList.toggle('navfull',w)})})}
+var t;function q(){clearTimeout(t);t=setTimeout(fix,30)}
+['tabs','tr-nav'].forEach(function(id){var n=document.getElementById(id);if(n)new MutationObserver(q).observe(n,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']})});
+document.addEventListener('click',q,true);window.addEventListener('load',q);fix()})();
 </script>
 </body>
 </html>
