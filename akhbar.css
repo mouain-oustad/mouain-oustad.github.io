@@ -1,0 +1,64 @@
+/* أخبار التعليم – الأحمر والذهبي */
+@font-face{font-family:NwT;src:url(f-amiri-t.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:NwC;src:url(f-cairo-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:NwC;src:url(f-cairo-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:NwN;src:url(f-naskh-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:NwN;src:url(f-naskh-700.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body.nw{margin:0;direction:rtl;font-family:NwN,"Noto Naskh Arabic",serif;color:#3b1411;background:linear-gradient(180deg,#fbefea,#f7f3e8 55%) fixed;min-height:100vh}
+body.nw a{color:inherit;text-decoration:none}
+.nwh{background:rgba(255,255,255,.88);border-bottom:3px solid #a3241c;padding:12px 16px 10px;text-align:center}
+.nwh .r{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:860px;margin:0 auto}
+.nwh .hm{width:46px;height:46px;border-radius:13px;background:#a3241c;color:#fff!important;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 10px rgba(163,36,28,.25)}
+.nwh .tt{flex:1;margin:0;font:700 clamp(30px,9vw,40px)/1.25 NwT,serif;color:#a3241c;white-space:nowrap}
+.nwh .bm{width:46px;height:46px;flex:none;border:0;background:none;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 6px;cursor:pointer}
+.nwh .bm span{display:block;height:3px;border-radius:2px;background:#3b1411}
+.nwh .dl{font:700 13px NwC,Cairo,sans-serif;color:#7d6660;margin-top:2px}
+.nwt{display:flex;align-items:center;gap:8px;background:#3b1411;color:#fff!important;font:700 13.5px NwC,Cairo,sans-serif;padding:8px 14px;white-space:nowrap;overflow:hidden}
+.nwt b{background:#d4a72c;color:#3b1411;padding:1px 9px;border-radius:5px;flex:none}
+.nwt span{overflow:hidden;text-overflow:ellipsis}
+.nwm{max-width:860px;margin:0 auto;padding:14px 16px 8px}
+.nwlead{text-align:center;font:700 14px/1.8 NwC,Cairo,sans-serif;color:#7d6660;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:2px 0 14px}
+.chips button{font:700 14px NwC,Cairo,sans-serif;color:#a3241c;background:#fff;border:1px solid #efd6cf;border-radius:999px;padding:6px 15px;cursor:pointer}
+.chips button[aria-pressed=true]{background:#a3241c;color:#fff;border-color:#a3241c}
+.nc{display:flex;gap:12px;align-items:stretch;background:#fff;border-radius:18px;padding:12px;margin-bottom:12px;border-inline-start:5px solid #d4a72c;box-shadow:0 4px 14px rgba(59,20,17,.07)}
+.nc img{width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none;background:#f3e6e1}
+.nc .tx{flex:1;min-width:0}
+.nc .dt{font:700 12.5px NwC,Cairo,sans-serif;color:#b8891a}
+.nc .dt i{font-style:normal;background:#a3241c;color:#fff;border-radius:999px;padding:0 8px;margin-inline-start:6px;font-size:11.5px}
+.nc .cg{font:700 12px NwC,Cairo,sans-serif;color:#a3241c;margin-inline-start:6px}
+.nc b{display:block;font:800 16px/1.6 NwC,Cairo,sans-serif;color:#3b1411}
+.nc p{margin:2px 0 0;font-size:14.5px;line-height:1.7;color:#6e5a55}
+.nwe{text-align:center;color:#7d6660;background:#fff;border:1px dashed #efd6cf;border-radius:16px;padding:24px;font:700 15px NwC,Cairo,sans-serif}
+/* صفحة الخبر */
+.nwa{background:#fff;border-radius:20px;padding:20px 18px;box-shadow:0 6px 18px rgba(59,20,17,.07);border-top:5px solid #d4a72c}
+.nwa h1{margin:0 0 6px;font:800 23px/1.55 NwC,Cairo,sans-serif;color:#3b1411}
+.nwa .meta{font:700 13px NwC,Cairo,sans-serif;color:#b8891a;margin-bottom:10px}
+.nwa .meta .cg{color:#a3241c;margin-inline-start:8px}
+.nwa .lead{font-size:17.5px;line-height:1.9;color:#5c4743;font-weight:700;margin:0 0 12px}
+.nwa figure{margin:12px 0}.nwa figure img{width:100%;height:auto;border-radius:14px;display:block}
+.nwa p{font-size:17px;line-height:2;margin:0 0 12px}
+.nwa ul{margin:0 0 12px;padding-inline-start:22px;line-height:1.95;font-size:17px}
+.nwa li::marker{color:#a3241c}
+.nwa .tip{background:#fdf6e3;border-inline-start:4px solid #d4a72c;border-radius:10px;padding:10px 12px;font-size:15.5px}
+.nwa .tip a{color:#a3241c!important;text-decoration:underline!important}
+.nwcta{display:block;text-align:center;background:linear-gradient(135deg,#a3241c,#7e1a14);color:#fff!important;font:800 19px/1.5 NwC,Cairo,sans-serif;border-radius:18px;padding:16px 18px;margin:22px 0 6px;box-shadow:0 12px 26px rgba(163,36,28,.28)}
+.nwcta small{display:block;font-weight:700;font-size:13.5px;opacity:.92}
+.nwcta::after{content:"";display:block;width:34px;height:34px;margin:10px auto 0;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v14M5 11l7 7 7-7' fill='none' stroke='%23a3241c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat;animation:nwB 1.4s ease-in-out infinite}
+@keyframes nwB{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.nwcta::after{animation:none}}
+.nwback{display:inline-block;margin:12px 0 0;font:700 14.5px NwC,Cairo,sans-serif;color:#a3241c!important}
+/* القائمة الجانبية (mq.js) */
+.drw{position:fixed;inset:0;z-index:50;background:rgba(40,10,8,.45);display:flex;justify-content:flex-end}
+.dp{width:min(84vw,330px);height:100%;overflow:auto;background:#fff;box-shadow:10px 0 30px rgba(0,0,0,.25);padding:12px 12px 24px;animation:dIn .2s ease}
+@keyframes dIn{from{transform:translateX(-30px);opacity:.4}to{transform:none;opacity:1}}
+.dh{display:flex;align-items:center;gap:10px;padding:6px 4px 12px;border-bottom:1px solid #efd6cf;margin-bottom:8px}
+.dh img{width:40px;height:40px;border-radius:11px}
+.dh b{flex:1;font:800 17px NwC,Cairo,sans-serif;color:#3b1411}
+.dx{border:0;background:#fbefea;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer;color:#3b1411}
+.dp a{display:block;padding:9px 12px;border-radius:12px;color:#3b1411;font:700 16px NwC,Cairo,sans-serif}
+.dp a:active,.dp a:hover{background:#fbefea}
+.dp .dg{font:800 13px NwC,Cairo,sans-serif;color:#a3241c;margin:12px 8px 2px}

@@ -4,25 +4,35 @@
 <meta name="description" content="أخبار التعليم بالمغرب لأساتذة التعليم الابتدائي: مذكرات وزارة التربية الوطنية، مدارس الريادة، الحوار الاجتماعي ومستجدات الأساتذة.">
 <link rel="canonical" href="https://mouinoustad.com/akhbar">
 <link rel="icon" href="./icon-192.png">
-<link rel="stylesheet" href="maqalat.css">
+<meta name="theme-color" content="#a3241c">
+<link rel="stylesheet" href="akhbar.css">
 </head>
-<body>
-<header class="mqh">
-<a class="brand" href="./"><img src="./icon-192.png" alt=""><span>معين الأستاذ</span></a>
-<nav class="bar"><a class="bh" href="./"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>الرئيسية</a><h1 class="bt">أخبار التعليم</h1><button class="bm" type="button" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button></nav>
-</header>
-<main>
-<p class="lead mql">آخر أخبار التعليم بالمغرب التي تهم أساتذة التعليم الابتدائي: المذكرات، ومدارس الريادة، وملفات نساء ورجال التعليم.</p>
-<div id="pane-kh" class="cards"><p class="kh-empty">جارٍ تحميل الأخبار…</p></div>
-<nav class="ft"><a href="./">الموقع</a><a href="./maqalat">مقالات تربوية</a><a href="./about">من نحن</a><a href="./contact">اتصل بنا</a><a href="./privacy">سياسة الخصوصية</a></nav>
+<body class="nw">
+<header class="nwh"><div class="r"><a class="hm" href="./" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></a><h1 class="tt">أخبار التعليم</h1><button class="bm" type="button" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button></div><div class="dl" id="nw-day"></div></header>
+<a class="nwt" id="nw-tk" href="#" hidden><b>جديد</b><span></span></a>
+<main class="nwm">
+<p class="nwlead">آخر أخبار التعليم بالمغرب التي تهم أساتذة التعليم الابتدائي</p>
+<div class="chips" id="nw-ch" hidden></div>
+<div id="nw-ls"><p class="nwe">جارٍ تحميل الأخبار…</p></div>
+<nav class="ft"></nav>
 </main>
 <script>
-(function(){var MO=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+(function(){var MO=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'],DY=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
-var P=document.getElementById('pane-kh');
+function dAr(d){return d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear()}
+var t=new Date();document.getElementById('nw-day').textContent=DY[t.getDay()]+' '+dAr(t);
+var LS=document.getElementById('nw-ls'),CH=document.getElementById('nw-ch'),TK=document.getElementById('nw-tk'),ALL=[];
+function url(n){return esc(String(n.file||'').replace(/\.html$/,''))}
+function draw(cat){var L=cat?ALL.filter(function(n){return n.cat==cat}):ALL,now=Date.now();
+ LS.innerHTML=L.length?L.map(function(n){var d=new Date(n.date),nw=now-d<7*864e5;return '<a class="nc" href="'+url(n)+'"><div class="tx"><span class="dt">'+dAr(d)+(nw?'<i>جديد</i>':'')+(n.cat?'<span class="cg">'+esc(n.cat)+'</span>':'')+'</span><b>'+esc(n.title)+'</b><p>'+esc(n.sum)+'</p></div>'+(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy">':'')+'</a>'}).join(''):'<p class="nwe">لا توجد أخبار منشورة بعد. عُد قريبًا.</p>'}
 fetch('akhbar.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(L){
- var now=Date.now();
- P.innerHTML=L.length?L.map(function(n){var d=new Date(n.date),nw=now-d<7*864e5;return '<a class="card kh" href="'+esc(n.file.replace(/\.html$/,''))+'">'+(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy">':'')+'<div><span class="kd">'+d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear()+(nw?' <i>جديد</i>':'')+'</span><b>'+esc(n.title)+'</b><span>'+esc(n.sum)+'</span></div></a>'}).join(''):'<p class="kh-empty">لا توجد أخبار منشورة بعد. عُد قريبًا.</p>'})})();
+ ALL=(L||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});draw('');
+ if(ALL.length){TK.href=url(ALL[0]);TK.querySelector('span').textContent=ALL[0].title;TK.hidden=false;if(Date.now()-new Date(ALL[0].date)>7*864e5)TK.querySelector('b').textContent='آخر خبر'}
+ var cs=[];ALL.forEach(function(n){if(n.cat&&cs.indexOf(n.cat)<0)cs.push(n.cat)});
+ if(cs.length){CH.innerHTML='<button type="button" data-c="" aria-pressed="true">الكل</button>'+cs.map(function(c){return '<button type="button" data-c="'+esc(c)+'" aria-pressed="false">'+esc(c)+'</button>'}).join('');CH.hidden=false}
+});
+CH.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(CH.children,function(x){x.setAttribute('aria-pressed',x===b)});draw(b.dataset.c)});
+})();
 </script>
 <script src="mq.js"></script>
 <script src="ft.js"></script>

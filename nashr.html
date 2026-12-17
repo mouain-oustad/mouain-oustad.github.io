@@ -51,6 +51,8 @@ h2.t{font-size:20px}
 <input id="ti" maxlength="140" placeholder="مثال: صدور مذكرة تنظيم الامتحان الموحد المحلي">
 <label for="su">ملخص قصير (يظهر في البطاقة وفي نتائج Google)</label>
 <input id="su" maxlength="220" placeholder="جملة أو جملتان تلخصان الخبر">
+<label for="ct">تصنيف الخبر (يظهر كزر تصفية في صفحة الأخبار)</label>
+<select id="ct"></select>
 <label for="bd">نص الخبر</label>
 <textarea id="bd" placeholder="اكتب الخبر بأسلوبك.&#10;اترك سطرًا فارغًا بين الفقرات.&#10;- السطر الذي يبدأ بشرطة يصبح نقطة في قائمة."></textarea>
 <label for="sr">رابط المصدر الرسمي (اختياري)</label>
@@ -64,6 +66,7 @@ h2.t{font-size:20px}
 <div id="pv"></div>
 
 <h2 class="t">الأخبار المنشورة</h2>
+<button type="button" id="bre" style="margin:0 0 10px">↻ تحديث تصميم كل الأخبار المنشورة</button>
 <div class="list" id="ls"><p class="hint">جارٍ التحميل…</p></div>
 </div></main>
 <script src="nashr.js"></script>
