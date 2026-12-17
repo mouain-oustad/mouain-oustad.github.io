@@ -9979,7 +9979,7 @@ document.querySelector('#bar').insertAdjacentHTML('beforebegin','<section class=
 '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="go" id="un-rep" type="button">📊 تقرير هذه الوحدة</button><button class="go" id="un-clr" type="button" style="background:#7a2a2a">مسح تقويم هذه الوحدة</button></div></section>');
 var tb=document.createElement('button');tb.setAttribute('role','tab');tb.setAttribute('aria-selected','false');tb.dataset.t='un';tb.id='tab-un';tb.style.cssText='--tb:#dff0e3;--tt:#1f5a2e';tb.textContent='تقرير الوحدة';tb.id='tab-un';
 $('tab-rp').parentNode.insertBefore(tb,$('tab-rp'));
-tb.onclick=function(){cur='un';document.querySelectorAll('#tabs button').forEach(function(x){x.setAttribute('aria-selected',x===tb?'true':'false')});document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('p-un').classList.add('on');$('bar').classList.remove('on');draw()};
+tb.onclick=function(){cur='un';document.querySelectorAll('#tabs button').forEach(function(x){x.setAttribute('aria-selected',x===tb?'true':'false')});document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('p-un').classList.add('on');$('bar').classList.remove('on');draw()};window.UNDRAW=function(){try{relabel()}catch(e){}draw()};
 var USK='muh.usubs';function subs(){try{var a=JSON.parse(localStorage.getItem(USK));if(Array.isArray(a)&&a.length)return a}catch(e){}return (window.SUBS8||[]).filter(function(n){return n!='التربية البدنية'})}
 function relabel(){var p=PIO(),w=U(),sel=$('un-n'),cv=sel.value||'1',N=p?5:NU;
  if(sel.options.length!=N||sel.options[0].textContent.indexOf(w)!=0){sel.innerHTML=Array.apply(null,Array(N)).map(function(_,i){return '<option value="'+(i+1)+'">'+w+' '+(i+1)+'</option>'}).join('');sel.value=(+cv<=N?cv:'1')}
@@ -10782,7 +10782,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='196',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='197',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
@@ -11222,5 +11222,21 @@ if(q&&G[q]){var g=G[q],done=function(){document.documentElement.classList.remove
  if(document.readyState=='complete')setTimeout(run,0);else window.addEventListener('load',function(){setTimeout(run,0)})}else document.documentElement.classList.remove('golink');
 })();
 </script>
+<script>/* v197: دمج الإدخال اليدوي داخل تقرير المرحلة */
+(function(){var sg=document.getElementById('p-sg'),man=document.getElementById('sg-man'),un=document.getElementById('p-un'),tu=document.getElementById('tab-un');if(!sg||!man)return;
+var st=document.createElement('style');st.textContent='#sg-tg{display:block;margin:10px auto 0;background:none;border:1px solid var(--line,#d9cfba);border-radius:999px;padding:7px 18px;color:var(--mute,#5b6b86);font:inherit;font-size:14px;cursor:pointer}#sg-tg[aria-expanded=true]{background:#eef3fb;color:#12385f;border-color:#9fb6d9}#sg-mbox{margin-top:6px}#sg-mbox details{margin:6px 0}#sg-mbox details>summary{cursor:pointer;color:#12385f;font-weight:700;font-size:14.5px;padding:6px 0}#sg-unbox #p-un{display:block!important;margin-top:4px}#sg-mbox details.sgman{border-top:0;padding-top:0}nav button.unmg,#tab-un.unmg{display:none!important}';document.head.appendChild(st);
+var tg=document.createElement('button');tg.type='button';tg.id='sg-tg';tg.setAttribute('aria-expanded','false');tg.textContent='⚙ الإدخال اليدوي';
+var box=document.createElement('div');box.id='sg-mbox';box.hidden=true;
+man.parentNode.insertBefore(tg,man);tg.parentNode.insertBefore(box,tg.nextSibling);box.appendChild(man);
+man.querySelector('summary').textContent='✎ نقط الكفايات يدويًا (بدل ملف مسار)';
+var ud=document.createElement('details');ud.id='sg-unbox';ud.innerHTML='<summary>✎ مستويات التحكم لكل تلميذ (غ / ط / م)</summary>';box.appendChild(ud);
+var home=un?un.parentNode:null,nxt=un?un.nextSibling:null;
+function pio(){try{return localStorage.getItem('muh.mode')==='p'}catch(e){return false}}
+function sync(){if(!un)return;var p=pio();ud.style.display=p?'':'none';if(tu)tu.classList.toggle('unmg',p);
+ if(p&&un.parentNode!==ud){ud.appendChild(un)}else if(!p&&un.parentNode===ud&&home){home.insertBefore(un,nxt&&nxt.parentNode===home?nxt:null)}}
+ud.addEventListener('toggle',function(){if(ud.open&&window.UNDRAW)window.UNDRAW()});
+tg.onclick=function(){var o=box.hidden;box.hidden=!o;tg.setAttribute('aria-expanded',o?'true':'false');tg.textContent=o?'⚙ إخفاء الإدخال اليدوي':'⚙ الإدخال اليدوي';if(o)sync()};
+sync();window.addEventListener('storage',sync);var tsg=document.getElementById('tab-sg');if(tsg)tsg.addEventListener('click',sync);setInterval(sync,2000);
+})();</script>
 </body>
 </html>
