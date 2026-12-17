@@ -65,3 +65,7 @@ body.nw a{color:inherit;text-decoration:none}
 .nwpdf{display:block;text-align:center;background:#fff;border:2px solid #a3241c;color:#a3241c!important;font:800 17px/1.5 NwC,Cairo,sans-serif;border-radius:16px;padding:13px 14px;margin:6px 0 14px;box-shadow:0 6px 14px rgba(163,36,28,.12)}
 .nwpdf small{display:block;font:700 12.5px NwC,Cairo,sans-serif;color:#7d6660}
 .nc .pf{font:700 11.5px NwC,Cairo,sans-serif;color:#a3241c;border:1px solid #efd6cf;border-radius:6px;padding:0 6px;margin-inline-start:6px}
+.atw{margin:8px 0 16px}.atw h2{font:800 17px NwC,Cairo,sans-serif;color:#3b1411;margin:0 0 8px;display:flex;align-items:center;gap:8px}.atw h2:before{content:"";width:5px;height:20px;background:#d4a72c;border-radius:3px}
+.atall{display:flex;align-items:center;gap:10px;background:#a3241c;color:#fff!important;border-radius:14px;padding:12px 14px;font:800 16px/1.5 NwC,Cairo,sans-serif;margin-bottom:8px;box-shadow:0 6px 14px rgba(163,36,28,.25)}.atall small{display:block;font:700 12px NwC,Cairo,sans-serif;opacity:.85}
+.ats{width:100%;border:1px solid #efd6cf;border-radius:12px;padding:10px 12px;font:700 15px NwC,Cairo,sans-serif;margin:2px 0 8px;background:#fffaf7}
+.at{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #f1e2dc;border-radius:12px;margin-bottom:6px;background:#fff}.at .ai{font-size:18px}.at .an{flex:1;font:700 15px/1.5 NwC,Cairo,sans-serif;color:#3b1411}.at .ak{font:700 11.5px NwC,Cairo,sans-serif;color:#a3241c;border:1px solid #efd6cf;border-radius:6px;padding:0 7px}
