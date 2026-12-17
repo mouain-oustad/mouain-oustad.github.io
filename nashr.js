@@ -1,4 +1,4 @@
-/* لوحة نشر المستجدات التربوية – تنشر إلى GitHub مباشرة، والرمز لا يُحفظ */
+/* لوحة نشر أخبار التعليم – تنشر إلى GitHub مباشرة، والرمز لا يُحفظ */
 (function(){
 var $=function(i){return document.getElementById(i)};
 var MO=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
@@ -15,11 +15,11 @@ window.KH_PAGE=function(n){
  '<title>'+esc(n.title)+' – معين الأستاذ</title>\n<meta name="description" content="'+esc(n.sum)+'">\n<link rel="canonical" href="'+u+'">\n'+
  '<meta property="og:title" content="'+esc(n.title)+'">\n<meta property="og:description" content="'+esc(n.sum)+'">\n'+(n.img?'<meta property="og:image" content="https://mouinoustad.com/'+esc(n.img)+'">\n':'')+'<meta property="og:type" content="article">\n'+
  '<link rel="icon" href="./icon-192.png">\n<link rel="stylesheet" href="maqalat.css">\n<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'<\/script>\n</head>\n<body>\n'+
- '<header class="mqh">\n<a class="brand" href="./"><img src="./icon-192.png" alt=""><span>معين الأستاذ</span></a>\n<nav class="bar"><a class="bh" href="./"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>الرئيسية</a><a class="bt" href="maqalat#akhbar">المستجدات التربوية</a><button class="bm" type="button" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button></nav>\n</header>\n'+
+ '<header class="mqh">\n<a class="brand" href="./"><img src="./icon-192.png" alt=""><span>معين الأستاذ</span></a>\n<nav class="bar"><a class="bh" href="./"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>الرئيسية</a><a class="bt" href="akhbar">أخبار التعليم</a><button class="bm" type="button" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button></nav>\n</header>\n'+
  '<main><div class="paper">\n<h1>'+esc(n.title)+'</h1>\n<div class="meta">'+dAr(n.date)+(n.upd&&n.upd.slice(0,10)!=n.date.slice(0,10)?' · حُدّث في '+dAr(n.upd):'')+'</div>\n'+
  '<p class="lead">'+esc(n.sum)+'</p>\n'+img+'\n'+body(n.txt)+'\n'+src+'\n'+
  '<a class="cta" href="./">جهّز وثائقك في موقع معين الأستاذ<small>جذاذات، مذكرات، فروض، شبكات وتقارير</small></a>\n'+
- '<nav class="ft"><a href="maqalat#akhbar">كل المستجدات</a><a href="maqalat">مقالات تربوية</a><a href="./about">من نحن</a><a href="./contact">اتصل بنا</a><a href="./privacy">سياسة الخصوصية</a></nav>\n</div></main>\n<script src="mq.js"><\/script>\n</body></html>\n'};
+ '<nav class="ft"><a href="akhbar">كل الأخبار</a><a href="maqalat">مقالات تربوية</a><a href="./about">من نحن</a><a href="./contact">اتصل بنا</a><a href="./privacy">سياسة الخصوصية</a></nav>\n</div></main>\n<script src="mq.js"><\/script><script src="ft.js"><\/script>\n</body></html>\n'};
 /* GitHub */
 function cfg(){var o={owner:$('ow').value.trim(),repo:$('rp').value.trim(),branch:$('br').value.trim()||'main',token:$('tk').value.trim()};['ow','rp','br'].forEach(function(k){try{localStorage.setItem('muh.ns-'+k,$(k).value.trim())}catch(e){}});return o}
 ['ow','rp','br'].forEach(function(k){try{var v=localStorage.getItem('muh.ns-'+k);if(v)$(k).value=v}catch(e){}});
@@ -31,7 +31,7 @@ async function ghPut(o,p,b64,sha,msg){var r=await fetch(api(o,p),{method:'PUT',h
 async function ghDel(o,p,msg){var g=await ghGet(o,p);if(!g)return;var r=await fetch(api(o,p),{method:'DELETE',headers:{Authorization:'Bearer '+o.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:msg,sha:g.sha,branch:o.branch})});if(!r.ok)throw new Error(r.status)}
 function errTxt(e){var m=String(e&&e.message||e);if(/^401|^403/.test(m))return 'الرمز غير صالح أو لا يملك صلاحية الكتابة على المستودع.';if(/^404/.test(m))return 'المستودع غير موجود: راجع إعدادات المستودع.';if(/^409|^422/.test(m))return 'تعارض في النشر؛ أعد المحاولة بعد لحظات.';if(/fetch/i.test(m))return 'تعذّر الاتصال؛ تحقق من الإنترنت.';return 'تعذّر النشر ('+m+').'}
 function msg(t,k){var m=$('msg');m.textContent=t;m.className=k||''}
-var BASE=["", "maqalat", "khatatat-dhihniya", "jadhaza", "mudhakkira-yawmiya", "mulakhasat", "wathaiq-tarbawiya", "durus-riyada", "furud-imtihanat", "daam-muaalaja", "nuqat-dawra", "shabakat-kifayat", "taqarir-nataij", "taqarir-anshita", "laihat-talamidh", "malaf-ghiyab", "malaf-ustadh-sanawi", "tarl", "about", "contact", "privacy"];
+var BASE=["", "akhbar", "maqalat", "terms", "khatatat-dhihniya", "jadhaza", "mudhakkira-yawmiya", "mulakhasat", "wathaiq-tarbawiya", "durus-riyada", "furud-imtihanat", "daam-muaalaja", "nuqat-dawra", "shabakat-kifayat", "taqarir-nataij", "taqarir-anshita", "laihat-talamidh", "malaf-ghiyab", "malaf-ustadh-sanawi", "tarl", "about", "contact", "privacy"];
 function smap(L){var d=new Date().toISOString().slice(0,10),u=BASE.map(function(p){return [p,d]}).concat(L.map(function(x){return [x.file.replace(/\.html$/,''),(x.upd||x.date).slice(0,10)]}));return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.map(function(x){return '<url><loc>https://mouinoustad.com/'+x[0]+'</loc><lastmod>'+x[1]+'</lastmod></url>'}).join('\n')+'\n</urlset>\n'}
 async function putMap(o,L){try{var g=await ghGet(o,'sitemap.xml');await ghPut(o,'sitemap.xml',b64t(smap(L)),g&&g.sha,'تحديث خريطة الموقع')}catch(e){}}
 /* القائمة */

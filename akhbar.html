@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أخبار التعليم – معين الأستاذ</title>
+<meta name="description" content="أخبار التعليم بالمغرب لأساتذة التعليم الابتدائي: مذكرات وزارة التربية الوطنية، مدارس الريادة، الحوار الاجتماعي ومستجدات الأساتذة.">
+<link rel="canonical" href="https://mouinoustad.com/akhbar">
+<link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="maqalat.css">
+</head>
+<body>
+<header class="mqh">
+<a class="brand" href="./"><img src="./icon-192.png" alt=""><span>معين الأستاذ</span></a>
+<nav class="bar"><a class="bh" href="./"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>الرئيسية</a><h1 class="bt">أخبار التعليم</h1><button class="bm" type="button" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button></nav>
+</header>
+<main>
+<p class="lead mql">آخر أخبار التعليم بالمغرب التي تهم أساتذة التعليم الابتدائي: المذكرات، ومدارس الريادة، وملفات نساء ورجال التعليم.</p>
+<div id="pane-kh" class="cards"><p class="kh-empty">جارٍ تحميل الأخبار…</p></div>
+<nav class="ft"><a href="./">الموقع</a><a href="./maqalat">مقالات تربوية</a><a href="./about">من نحن</a><a href="./contact">اتصل بنا</a><a href="./privacy">سياسة الخصوصية</a></nav>
+</main>
+<script>
+(function(){var MO=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+var P=document.getElementById('pane-kh');
+fetch('akhbar.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(L){
+ var now=Date.now();
+ P.innerHTML=L.length?L.map(function(n){var d=new Date(n.date),nw=now-d<7*864e5;return '<a class="card kh" href="'+esc(n.file.replace(/\.html$/,''))+'">'+(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy">':'')+'<div><span class="kd">'+d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear()+(nw?' <i>جديد</i>':'')+'</span><b>'+esc(n.title)+'</b><span>'+esc(n.sum)+'</span></div></a>'}).join(''):'<p class="kh-empty">لا توجد أخبار منشورة بعد. عُد قريبًا.</p>'})})();
+</script>
+<script src="mq.js"></script>
+<script src="ft.js"></script>
+</body></html>
