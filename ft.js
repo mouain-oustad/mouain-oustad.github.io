@@ -17,7 +17,7 @@ var L=[['./','home','التطبيق'],['akhbar','news','أخبار التعلي�
 /* ألوان كل صفحة */
 var P=APP?{ac:'#2d5fa8',ink:'#1c2a44',mu:'#5b6b86',ln:'#d9cfba'}
      :NEWS?{ac:'#a3241c',ink:'#3b1411',mu:'#7d6660',ln:'#e8cfc6'}
-          :{ac:'#0f766e',ink:'#1d3a8a',mu:'#5d6a84',ln:'#d6deec'};
+          :{ac:'#0f766e',ink:'#123f38',mu:'#5f7a74',ln:'#cfe3da'};
 var F='MftC,Cairo,Tahoma,sans-serif';
 var css='@font-face{font-family:MftC;src:url(f-cairo-700.woff2) format("woff2");font-weight:700;font-display:swap}'+
 'footer.mft{margin:34px 0 0;padding:0 4px 20px;background:none;border:0;color:'+P.ink+';direction:rtl;text-align:center;font-family:'+F+'}'+

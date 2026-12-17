@@ -62,3 +62,6 @@ body.nw a{color:inherit;text-decoration:none}
 .dp a{display:block;padding:9px 12px;border-radius:12px;color:#3b1411;font:700 16px NwC,Cairo,sans-serif}
 .dp a:active,.dp a:hover{background:#fbefea}
 .dp .dg{font:800 13px NwC,Cairo,sans-serif;color:#a3241c;margin:12px 8px 2px}
+.nwpdf{display:block;text-align:center;background:#fff;border:2px solid #a3241c;color:#a3241c!important;font:800 17px/1.5 NwC,Cairo,sans-serif;border-radius:16px;padding:13px 14px;margin:6px 0 14px;box-shadow:0 6px 14px rgba(163,36,28,.12)}
+.nwpdf small{display:block;font:700 12.5px NwC,Cairo,sans-serif;color:#7d6660}
+.nc .pf{font:700 11.5px NwC,Cairo,sans-serif;color:#a3241c;border:1px solid #efd6cf;border-radius:6px;padding:0 6px;margin-inline-start:6px}
