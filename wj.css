@@ -70,3 +70,24 @@
 @media (max-width:420px){.wj-grid{grid-template-columns:1fr 1fr;gap:9px}.wj-card{padding:11px}.wj-card b{font-size:15.5px}.wj-tb{font-size:14.5px}.wj-tb td.f{width:58px}}
 .wj-go svg{width:26px;height:26px;flex:none}
 .wj-tb tr.pio td{background:#f3f8ee}
+/* حاسبة الأجرة */
+.u-card{background:#fff;border-radius:20px;padding:14px;box-shadow:0 8px 22px rgba(27,39,66,.09);margin:14px 0}
+.u-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid #edf1f6}
+.u-f:last-of-type{border-bottom:0}
+.u-f label{font:800 15px MqTitle,Cairo,sans-serif;color:#0f5f55;white-space:nowrap}
+.u-f select{flex:1;max-width:68%;font:600 15px MqTitle,Cairo,sans-serif;color:#1b2742;background:#f4f7fb;border:1px solid #d7dfeb;border-radius:12px;padding:8px 10px}
+.u-seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.u-seg button{font:700 15px MqTitle,Cairo,sans-serif;background:#fff;border:1px solid #cfdcec;color:#1b2742;border-radius:999px;padding:4px 16px;cursor:pointer;min-width:46px}
+.u-seg button[aria-pressed=true]{background:#0f5f55;border-color:#0f5f55;color:#fff}
+.u-go{display:block;width:100%;margin-top:12px;border:0;cursor:pointer;background:#1d3a8a;color:#fff;border-radius:14px;padding:14px;font:800 18px MqTitle,Cairo,sans-serif}
+.u-net{background:#0f5f55;color:#fff;border-radius:18px;padding:16px;text-align:center}
+.u-net small{display:block;color:#d4ece8;font-size:14px}
+.u-net b{display:block;font:800 34px/1.4 MqTitle,Cairo,sans-serif}
+.u-tb{width:100%;border-collapse:collapse;margin-top:10px;font-size:15.5px}
+.u-tb td{padding:7px 4px;border-bottom:1px dashed #e3e9f2}
+.u-tb td:last-child{text-align:left;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+.u-tb tr.u-t td{font-weight:800;border-bottom:0}
+.u-tb tr.u-m td{color:#b3261e}.u-tb tr.u-p td{color:#17694c}
+#jadwal .wj-tb{font-size:14px}#jadwal .wj-tb th,#jadwal .wj-tb td{padding:6px 5px}
+.u-idx{font-size:14px;color:#5d6a84;text-align:center;margin-top:8px}
+.wj-tb td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
