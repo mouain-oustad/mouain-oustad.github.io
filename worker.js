@@ -56,6 +56,27 @@ async function fromPack(request, env, name) {
   return new Response(body, { status: 200, headers: h });
 }
 
+
+// ---------- خريطة الموقع: الصفحات الثابتة + الأخبار من akhbar.json ----------
+const SITE = "https://mouinoustad.com/";
+const STATIC_PAGES = [["about", "0.3", "2026-12-21"], ["akhbar", "0.8", "2026-12-21"], ["contact", "0.3", "2026-12-21"], ["daam-muaalaja", "0.7", "2026-12-21"], ["durus-riyada", "0.7", "2026-12-21"], ["furud-imtihanat", "0.7", "2026-12-21"], ["hisab-al-ujra", "0.9", "2026-12-21"], ["", "1.0", "2026-12-21"], ["jadhaza", "0.7", "2026-12-21"], ["khatatat-dhihniya", "0.7", "2026-12-21"], ["laihat-talamidh", "0.7", "2026-12-21"], ["maktaba", "0.8", "2026-12-21"], ["malaf-ghiyab", "0.7", "2026-12-21"], ["malaf-ustadh-sanawi", "0.7", "2026-12-21"], ["maqalat", "0.8", "2026-12-21"], ["mudhakkira-yawmiya", "0.7", "2026-12-21"], ["mulakhasat", "0.7", "2026-12-21"], ["nuqat-dawra", "0.7", "2026-12-21"], ["nuqat-haraka", "0.9", "2026-12-21"], ["privacy", "0.3", "2026-12-21"], ["shabakat-kifayat", "0.7", "2026-12-21"], ["tahmil-ayyam-wataniya", "0.7", "2026-12-21"], ["tahmil-bahth-ijtimai", "0.7", "2026-12-21"], ["tahmil-bitaqat-tilmidh", "0.7", "2026-12-21"], ["tahmil-bitaqat-ustadh", "0.7", "2026-12-21"], ["tahmil-daftar-wathaiq-tarbawiya", "0.7", "2026-12-21"], ["tahmil-dirasat-hala", "0.7", "2026-12-21"], ["tahmil-ghilaf-malaf-tarakumi", "0.7", "2026-12-21"], ["tahmil-ghilaf", "0.7", "2026-12-21"], ["tahmil-ihsa-mutaallimin", "0.7", "2026-12-21"], ["tahmil-istimal-zaman", "0.7", "2026-12-21"], ["tahmil-jadhaza-farigha", "0.7", "2026-12-21"], ["tahmil-jadwal-rukhas", "0.7", "2026-12-21"], ["tahmil-jard-mumtalakat", "0.7", "2026-12-21"], ["tahmil-khatata-farigha", "0.7", "2026-12-21"], ["tahmil-laihat-majmuat-daam", "0.7", "2026-12-21"], ["tahmil-laihat-otal", "0.7", "2026-12-21"], ["tahmil-laihat-talamidh", "0.7", "2026-12-21"], ["tahmil-liqaat-tarbawiya", "0.7", "2026-12-21"], ["tahmil-maraji", "0.7", "2026-12-21"], ["tahmil-mudhakkira-farigha", "0.7", "2026-12-21"], ["tahmil-mudhakkirat-murasalat", "0.7", "2026-12-21"], ["tahmil-muraqaba-imtihanat", "0.7", "2026-12-21"], ["tahmil-muwadaba", "0.7", "2026-12-21"], ["tahmil-nataij-furud", "0.7", "2026-12-21"], ["tahmil-qanun-dakhili", "0.7", "2026-12-21"], ["tahmil-sanawat-dirasa", "0.7", "2026-12-21"], ["tahmil-shabakat-tanqit", "0.7", "2026-12-21"], ["tahmil-shabakat-taqwim", "0.7", "2026-12-21"], ["tahmil-shabakat-tatabbu-tarl", "0.7", "2026-12-21"], ["tahmil-sijil-ghiyab", "0.7", "2026-12-21"], ["tahmil-taawuniya", "0.7", "2026-12-21"], ["tahmil-tafrigh-raiz", "0.7", "2026-12-21"], ["tahmil-takhtit-usbui", "0.7", "2026-12-21"], ["tahmil-taqrir-daam", "0.7", "2026-12-21"], ["tahmil-taqrir-nashat", "0.7", "2026-12-21"], ["tahmil-taqrir-nataij-dawra", "0.7", "2026-12-21"], ["tahmil-taqrir-tarkibi-daam", "0.7", "2026-12-21"], ["tahmil-taqrir-wahda", "0.7", "2026-12-21"], ["tahmil-tasdiq-labinat", "0.7", "2026-12-21"], ["tahmil-taslim-kutub", "0.7", "2026-12-21"], ["tahmil-tasmim-julus", "0.7", "2026-12-21"], ["tahmil-tatabbu-suuba", "0.7", "2026-12-21"], ["tahmil-tawasul-usar", "0.7", "2026-12-21"], ["tahmil-tawazi-sanawiya", "0.7", "2026-12-21"], ["taqarir-anshita", "0.7", "2026-12-21"], ["taqarir-nataij", "0.7", "2026-12-21"], ["tarqiya", "0.9", "2026-12-21"], ["taqaudi", "0.9", "2026-12-21"], ["tarl", "0.7", "2026-12-21"], ["terms", "0.3", "2026-12-21"], ["wathaiq-jahiza", "0.9", "2026-12-21"], ["wathaiq-tarbawiya", "0.7", "2026-12-21"]];
+function xmlEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+async function sitemap(request, env) {
+  let news = [];
+  try {
+    const r = await env.ASSETS.fetch(new Request(new URL("/akhbar.json", request.url)));
+    if (r.ok) news = await r.json();
+  } catch (e) {}
+  let x = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+  for (const [s, p, d] of STATIC_PAGES) x += "<url><loc>" + SITE + xmlEsc(s) + "</loc><lastmod>" + d + "</lastmod><priority>" + p + "</priority></url>\n";
+  for (const n of (news || [])) {
+    if (!n || !n.file) continue;
+    const d = String(n.upd || n.date || "").slice(0, 10);
+    x += "<url><loc>" + SITE + xmlEsc(String(n.file).replace(/\.html$/, "")) + "</loc>" + (d ? "<lastmod>" + d + "</lastmod>" : "") + "<priority>0.6</priority></url>\n";
+  }
+  return new Response(x + "</urlset>\n", { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=1800" } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -65,6 +86,7 @@ export default {
         headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" }
       });
     }
+    if (path === "/sitemap.xml") return sitemap(request, env);
     const m = path.match(/^\/((?:wj|tw)-[A-Za-z0-9._-]+\.(?:docx|xlsx|pdf|jpg|png))$/);
     if (m && !m[1].startsWith("wj-pack")) {
       const cache = caches.default;

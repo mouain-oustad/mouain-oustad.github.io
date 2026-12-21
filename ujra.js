@@ -13,10 +13,19 @@
   var CHARGES = 1000;
   var TAX = {
     2026: { fp: function (g) { return Math.min(g * (g <= 78000 ? 0.35 : 0.25), 35000); },
-            br: [[40000, 0, 0], [60000, 0.10, 4000], [80000, 0.20, 10000], [100000, 0.30, 18000], [180000, 0.34, 22000], [Infinity, 0.37, 27400]] },
-    2027: { fp: function (g) { return Math.min(g * 0.45, 35000); },
-            br: [[60000, 0, 0], [80000, 0.10, 6000], [100000, 0.20, 14000], [180000, 0.34, 28000], [Infinity, 0.37, 33400]] }
+            br: [[40000, 0, 0], [60000, 0.10, 4000], [80000, 0.20, 10000], [100000, 0.30, 18000], [180000, 0.34, 22000], [Infinity, 0.37, 27400]] }
   };
+  // جداول قانون المالية 2027 (المادة 247-XXXXVII ثم المادة 73-I ابتداء من 2031): [حد الشطر، السعر]
+  function scale(t) { var br = [], d = 0, lo = 0, pr = 0; t.forEach(function (x) { d += (x[1] - pr) * lo; br.push([x[0], x[1], d]); lo = x[0]; pr = x[1]; }); return br; }
+  var FP27 = function (g) { return Math.min(g * 0.45, 35000); };
+  [[2027, [[60000, 0], [80000, .10], [100000, .20], [180000, .34], [Infinity, .37]]],
+   [2028, [[60000, 0], [100000, .10], [200000, .25], [Infinity, .37]]],
+   [2029, [[60000, 0], [130000, .10], [200000, .20], [Infinity, .35]]],
+   [2030, [[60000, 0], [150000, .10], [200000, .20], [Infinity, .30]]],
+   [2031, [[60000, 0], [150000, .10], [500000, .20], [Infinity, .30]]]].forEach(function (x) { TAX[x[0]] = { fp: FP27, br: scale(x[1]), dep: 700, cap: 4200 }; });
+  TAX[2026].dep = 600; TAX[2026].cap = 3600;
+  var YEARS = [2027, 2028, 2029, 2030, 2031];
+  var TAKMILI = 500; // التعويض التكميلي الصافي ابتداء من فاتح يناير 2027
   // التعاضدية: [النسبة، أساسها، الحد الأدنى السنوي، الحد الأقصى السنوي] للتكميلي ثم لصندوق الوفاة
   var MUT = {
     none: null,
@@ -58,21 +67,23 @@
       var gy = gross * 12;
       var taxable = gy - TAX[y].fp(gy) - (cmr + amo + mc + md) * 12;
       var deps = Math.min(6, (o.married ? 1 : 0) + kids);
-      return Math.max(0, irAnnual(taxable, y) - 600 * deps) / 12;
+      return Math.max(0, irAnnual(taxable, y) - Math.min(TAX[y].cap, TAX[y].dep * deps)) / 12;
     };
     var y = o.year || 2027, ir = tax(y), irOther = tax(y == 2027 ? 2026 : 2027);
     // طريقة التقريب المعتمدة في جداول الأجور: الحساب بالدقة الكاملة ثم بتر الصافي إلى السنتيم
     var net = tr(gross + fam - (cmr + amo + mc + md + msa + ir));
     var netOther = tr(gross + fam - (cmr + amo + mc + md + msa + irOther));
+    var tk = y >= 2027 ? TAKMILI : 0;
+    var years = YEARS.map(function (yy) { var t = tax(yy); return { y: yy, ir: tr(t), net: r2(tr(gross + fam - (cmr + amo + mc + md + msa + t)) + TAKMILI) }; });
     var G = tr(gross);
     return {
-      index: idx, rank: rk[0], base: tr(base), res: tr(res), te: te, charges: CHARGES, fam: fam,
+      index: idx, rank: rk[0], pens: r2(pens), base: tr(base), res: tr(res), te: te, charges: CHARGES, fam: fam,
       gross: G, grossAll: r2(G + fam), cmr: tr(cmr), amo: tr(amo), mc: tr(mc), md: tr(md), msa: msa,
-      ir: tr(ir), ded: r2(G + fam - net), net: net, netOther: netOther, mutName: M ? M.name : ''
+      ir: tr(ir), ded: r2(G + fam - net), net: r2(net + tk), takmili: tk, years: years, net26: tr(gross + fam - (cmr + amo + mc + md + msa + tax(2026))), netOther: netOther, mutName: M ? M.name : ''
     };
   }
 
-  var api = { GRADES: GRADES, CADRES: CADRES, MUT: MUT, calc: calc };
+  var api = { YEARS: YEARS, GRADES: GRADES, CADRES: CADRES, MUT: MUT, calc: calc };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.UJRA = api;
 
   // ---------------- الواجهة ----------------
@@ -109,7 +120,7 @@
   }
   function showZone() {
     var z = zone();
-    $('u-zone').innerHTML = 'منطقة العمل: <b>' + ZN[z] + '</b> · تعويض الإقامة ' + ZP[z];
+    $('u-zone').innerHTML = 'منطقة العمل <b>' + ZN[z] + '</b> · تعويض الإقامة ' + ZP[z];
     var south = ['كلميم واد نون', 'العيون الساقية الحمراء', 'الداخلة وادي الذهب'].indexOf($('u-reg').value) >= 0;
     $('u-south').hidden = !south;
     if (!$('u-res').hidden) run(true);
@@ -127,24 +138,26 @@
     var o = { grade: $('u-grade').value, rank: +$('u-rank').value, zone: zone(), married: seg('u-mar') === '1', kids: +$('u-kids').value, mut: $('u-mut').value };
     var a = calc(Object.assign({ year: 2027 }, o)), b = calc(Object.assign({ year: 2026 }, o));
     $('u-net').innerHTML = fmt(a.net) + '<em>درهم</em>';
-    var d = Math.round((a.net - b.net) * 100) / 100;
-    $('u-up').innerHTML = d > 0 ? '<svg viewBox="0 0 24 24" width="14" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>' + fmt(d) + ' درهم شهريًا بفضل سلّم الضريبة الجديد' : 'نفس الصافي بالسلّمين 2026 و2027';
+    $('u-up').innerHTML = '★ يشمل التعويض التكميلي ' + fmt(a.takmili) + ' درهم';
     var rk = GRADES[o.grade].ranks[o.rank];
     $('u-pt').textContent = $('u-cadre').value;
     $('u-ps').textContent = GRADES[o.grade].name + ' · ' + (typeof rk[0] === 'number' ? 'الرتبة ' + rk[0] : 'الرتبة الاستثنائية') + ' (' + rk[1] + ') · المنطقة ' + ZN[o.zone] + ' · ' + (o.married ? 'متزوج(ة)' : 'أعزب') + (o.kids ? ' · ' + o.kids + ' أطفال' : '');
     var h = li('base', 'المرتب الأساسي', a.base) + li('res', 'التعويض عن الإقامة', a.res) + li('te', 'التعويض عن التعليم', a.te) + li('ch', 'التعويض عن الأعباء', a.charges);
     if (a.fam) h += li('fam', 'التعويضات العائلية', a.fam);
+    h += '<div class="u-li tk"><span class="u-d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span class="u-lt">التعويض التكميلي (صافٍ)</span><span class="u-v">' + fmt(a.takmili) + '</span></div>';
     $('u-plus').innerHTML = h;
     h = li('cmr', 'الصندوق المغربي للتقاعد', a.cmr, 1) + li('amo', 'التأمين الإجباري عن المرض', a.amo, 1);
     if (a.mc) h += li('mut', 'التعاضدية: التغطية التكميلية', a.mc, 1);
     if (a.md) h += li('mut', 'التعاضدية: صندوق الوفاة', a.md, 1);
     h += li('msa', 'مؤسسة محمد السادس', a.msa, 1) + li('ir', 'الضريبة على الدخل', a.ir, 1);
     $('u-minus').innerHTML = h;
-    $('u-t1').innerHTML = fmt(a.gross); $('u-t2').innerHTML = fmt(a.gross); $('u-t3').innerHTML = fmt(a.ded); $('u-t4').innerHTML = fmt(a.net);
-    $('u-y26').innerHTML = fmt(b.net); $('u-y27').innerHTML = fmt(a.net);
-    $('u-res').hidden = false;
+    $('u-tp').innerHTML = fmt(a.grossAll + a.takmili); $('u-tm').innerHTML = fmt(a.cmr + a.amo + a.mc + a.md + a.msa + a.ir);
+    $('u-yrs').innerHTML = a.years.map(function (x, i) { return '<div' + (i ? '' : ' class="on"') + '><small>' + x.y + '</small><b>' + fmt(x.net) + '</b><i>+' + fmt(x.net - a.net26).slice(1) + '</i></div>'; }).join('');
+    $('u-yrs').querySelectorAll('i').forEach(function (e, i) { e.innerHTML = '\u2066+' + fmt(a.years[i].net - a.net26).replace(/[\u2066\u2069]/g, '') + '\u2069'; });
+    $('u-old').innerHTML = 'قبل 2027 كانت أجرتك الصافية ' + fmt(a.net26) + ' درهم. الضريبة على الدخل تنخفض كل سنة حسب قانون المالية 2027.';
+    $('u-res').hidden = false; $('u-form').hidden = true; $('u-back').hidden = false; $('u-home').hidden = true; $('u-title').textContent = 'بيان الأجرة';
     try { localStorage.setItem('mouin-ujra2', JSON.stringify({ c: $('u-cadre').value, g: o.grade, r: o.rank, reg: $('u-reg').value, p: $('u-prov').value, co: $('u-com').value, m: o.married, k: o.kids, mu: o.mut })); } catch (e) {}
-    if (!quiet) $('u-res').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!quiet) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function init() {
     if (!$('u-grade')) return;
@@ -164,6 +177,9 @@
     $('u-reg').onchange = fillProv; $('u-prov').onchange = fillCom; $('u-com').onchange = showZone;
     ['u-rank', 'u-kids', 'u-mut', 'u-cadre'].forEach(function (i) { $(i).onchange = function () { if (!$('u-res').hidden) run(true); }; });
     $('u-go').onclick = function () { run(false); };
+    var back = function () { $('u-res').hidden = true; $('u-form').hidden = false; $('u-back').hidden = true; $('u-home').hidden = false; $('u-title').textContent = 'حاسبة الأجرة'; window.scrollTo(0, 0); };
+    $('u-back').onclick = back; $('u-edit').onclick = back;
+    $('u-morebtn').onclick = function () { var m = $('u-more'), o = m.hidden; m.hidden = !o; this.setAttribute('aria-expanded', o); if (o) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })(this);
