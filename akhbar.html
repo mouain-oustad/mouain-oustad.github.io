@@ -6,6 +6,19 @@
 <link rel="icon" href="./icon-192.png">
 <meta name="theme-color" content="#a3241c">
 <link rel="stylesheet" href="akhbar.css">
+<style>.nwpg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:20px 0 6px}.nwpg button{min-width:42px;height:42px;padding:0 12px;border-radius:12px;border:1px solid #eadfd9;background:#fff;color:#a3241c;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer}.nwpg button[aria-current]{background:#a3241c;color:#fff;border-color:#a3241c}.nwpg span{align-self:center;color:#a39a96}</style>
+<meta property="og:title" content="أخبار التعليم – معين الأستاذ">
+<meta property="og:description" content="أخبار التعليم بالمغرب لأساتذة التعليم الابتدائي: مذكرات وزارة التربية الوطنية، مدارس الريادة، الحوار الاجتماعي ومستجدات الأساتذة.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mouinoustad.com/akhbar">
+<meta property="og:image" content="https://mouinoustad.com/og-mouin.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="معين الأستاذ">
+<meta property="og:locale" content="ar_MA">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "أخبار التعليم بالمغرب", "url": "https://mouinoustad.com/akhbar", "inLanguage": "ar", "publisher": {"@type": "Organization", "@id": "https://mouinoustad.com/#org", "name": "معين الأستاذ", "url": "https://mouinoustad.com/", "logo": "https://mouinoustad.com/icon-512.png", "founder": {"@type": "Person", "name": "ياسين جمراني"}, "sameAs": ["https://www.facebook.com/share/1C6ttMFxjJ/"]}}</script>
+<link rel="stylesheet" href="rubik.css">
 </head>
 <body class="nw">
 <header class="nwh"><div class="r"><a class="hm" href="./" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></a><h1 class="tt">أخبار التعليم</h1><button class="bm" type="button" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button></div><div class="dl" id="nw-day"></div></header>
@@ -23,15 +36,18 @@ function dAr(d){return d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear()}
 var t=new Date();document.getElementById('nw-day').textContent=DY[t.getDay()]+' '+dAr(t);
 var LS=document.getElementById('nw-ls'),CH=document.getElementById('nw-ch'),TK=document.getElementById('nw-tk'),ALL=[];
 function url(n){return esc(String(n.file||'').replace(/\.html$/,''))}
-function draw(cat){var L=cat?ALL.filter(function(n){return n.cat==cat}):ALL,now=Date.now();
- LS.innerHTML=L.length?L.map(function(n){var d=new Date(n.date),nw=now-d<7*864e5;return '<a class="nc" href="'+url(n)+'"><div class="tx"><span class="dt">'+dAr(d)+(nw?'<i>جديد</i>':'')+(n.cat?'<span class="cg">'+esc(n.cat)+'</span>':'')+((n.att&&n.att.length>1)?'<span class="pf">📎 '+n.att.length+' مرفقات</span>':((n.pdf||(n.att&&n.att[0]&&n.att[0].pdf))?'<span class="pf">📄 PDF</span>':((n.att&&n.att[0])?'<span class="pf">🔗 رابط</span>':'')))+'</span><b>'+esc(n.title)+'</b><p>'+esc(n.sum)+'</p></div>'+(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy">':'')+'</a>'}).join(''):'<p class="nwe">لا توجد أخبار منشورة بعد. عُد قريبًا.</p>'}
-fetch('akhbar.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(L){
+var PER=10,PG=Math.max(1,+((location.search.match(/[?&]p=(\d+)/)||[])[1]||1)),CAT='';
+function pager(n){var T=Math.ceil(n/PER);if(T<2)return '';var h='<nav class="nwpg" aria-label="صفحات الأخبار">';if(PG>1)h+='<button type="button" data-p="'+(PG-1)+'">› الأحدث</button>';for(var i=1;i<=T;i++){if(T>7&&i>2&&i<T-1&&Math.abs(i-PG)>1){if(h.slice(-3)!='…</')h+='<span>…</span>';continue}h+='<button type="button" data-p="'+i+'"'+(i==PG?' aria-current="page"':'')+'>'+i+'</button>'}if(PG<T)h+='<button type="button" data-p="'+(PG+1)+'">الأقدم ‹</button>';return h+'</nav>'}
+function draw(cat){CAT=cat;var F=cat?ALL.filter(function(n){return n.cat==cat}):ALL,now=Date.now();var T=Math.max(1,Math.ceil(F.length/PER));if(PG>T)PG=T;var L=F.slice((PG-1)*PER,PG*PER);
+ LS.innerHTML=(L.length?L.map(function(n){var d=new Date(n.date),nw=now-d<3*864e5;return '<a class="nc" href="'+url(n)+'"><div class="tx"><span class="dt">'+dAr(d)+(nw?'<i>جديد</i>':'')+(n.cat?'<span class="cg">'+esc(n.cat)+'</span>':'')+((n.att&&n.att.length>1)?'<span class="pf">📎 '+n.att.length+' مرفقات</span>':((n.pdf||(n.att&&n.att[0]&&n.att[0].pdf))?'<span class="pf">📄 PDF</span>':((n.att&&n.att[0])?'<span class="pf">🔗 رابط</span>':'')))+'</span><b>'+esc(n.title)+'</b><p>'+esc(n.sum)+'</p></div>'+(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy" decoding="async" width="120" height="90">':'')+'</a>'}).join(''):'<p class="nwe">لا توجد أخبار منشورة بعد. عُد قريبًا.</p>')+pager(F.length)}
+LS.addEventListener('click',function(e){var b=e.target.closest('.nwpg button');if(!b)return;PG=+b.dataset.p;draw(CAT);try{history.replaceState(null,'',PG>1?'?p='+PG:location.pathname)}catch(x){}window.scrollTo({top:0,behavior:'smooth'})});
+fetch('akhbar.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(L){
  ALL=(L||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});draw('');
- if(ALL.length){TK.href=url(ALL[0]);TK.querySelector('span').textContent=ALL[0].title;TK.hidden=false;if(Date.now()-new Date(ALL[0].date)>7*864e5)TK.querySelector('b').textContent='آخر خبر'}
+ if(ALL.length){TK.href=url(ALL[0]);TK.querySelector('span').textContent=ALL[0].title;TK.hidden=false;if(Date.now()-new Date(ALL[0].date)>3*864e5)TK.querySelector('b').textContent='آخر خبر'}
  var cs=[];ALL.forEach(function(n){if(n.cat&&cs.indexOf(n.cat)<0)cs.push(n.cat)});
  if(cs.length){CH.innerHTML='<button type="button" data-c="" aria-pressed="true">الكل</button>'+cs.map(function(c){return '<button type="button" data-c="'+esc(c)+'" aria-pressed="false">'+esc(c)+'</button>'}).join('');CH.hidden=false}
 });
-CH.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(CH.children,function(x){x.setAttribute('aria-pressed',x===b)});draw(b.dataset.c)});
+CH.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(CH.children,function(x){x.setAttribute('aria-pressed',x===b)});PG=1;draw(b.dataset.c)});
 })();
 </script>
 <script src="mq.js"></script>

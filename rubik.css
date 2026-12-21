@@ -1,0 +1,14 @@
+/* الخط الموحّد للموقع: Rubik (عناوين الهوية تبقى بخطها) */
+@font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url(f-rubik-ar-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url(f-rubik-la-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(f-rubik-ar-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(f-rubik-la-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Rubik;font-weight:600;font-display:swap;src:url(f-rubik-ar-700.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Rubik;font-weight:600;font-display:swap;src:url(f-rubik-la-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Rubik;font-weight:700;font-display:swap;src:url(f-rubik-ar-700.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Rubik;font-weight:700;font-display:swap;src:url(f-rubik-la-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Rubik;font-weight:800;font-display:swap;src:url(f-rubik-ar-800.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Rubik;font-weight:800;font-display:swap;src:url(f-rubik-la-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Rubik;font-weight:900;font-display:swap;src:url(f-rubik-ar-800.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Rubik;font-weight:900;font-display:swap;src:url(f-rubik-la-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+body,body *:not(.hname):not(.bt):not(.mk-hero h1):not(.sig):not(svg):not(svg *):not(i.fa):not(.material-icons){font-family:Rubik,system-ui,sans-serif!important}

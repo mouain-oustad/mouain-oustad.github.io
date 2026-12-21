@@ -16,7 +16,7 @@ window.KH_PAGE=function(n){
  return '<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'+
  '<title>'+esc(n.title)+' – معين الأستاذ</title>\n<meta name="description" content="'+esc(n.sum)+'">\n<link rel="canonical" href="'+u+'">\n'+
  '<meta property="og:title" content="'+esc(n.title)+'">\n<meta property="og:description" content="'+esc(n.sum)+'">\n'+(n.img?'<meta property="og:image" content="https://mouinoustad.com/'+esc(n.img)+'">\n':'')+'<meta property="og:type" content="article">\n'+
- '<link rel="icon" href="./icon-192.png">\n<meta name="theme-color" content="#a3241c">\n<link rel="stylesheet" href="akhbar.css">\n<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'<\/script>\n</head>\n<body class="nw">\n'+
+ '<link rel="icon" href="./icon-192.png">\n<meta name="theme-color" content="#a3241c">\n<link rel="stylesheet" href="akhbar.css">\n<link rel="stylesheet" href="rubik.css">\n<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'<\/script>\n</head>\n<body class="nw">\n'+
  '<header class="nwh"><div class="r"><a class="hm" href="./" aria-label="الرئيسية">'+HOME+'</a><a class="tt" href="akhbar">أخبار التعليم</a><button class="bm" type="button" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button></div></header>\n'+
  '<main class="nwm"><article class="nwa">\n<h1>'+esc(n.title)+'</h1>\n<div class="meta">'+dAr(n.date)+(n.upd&&n.upd.slice(0,10)!=n.date.slice(0,10)?' · حُدّث في '+dAr(n.upd):'')+(n.cat?'<span class="cg">'+esc(n.cat)+'</span>':'')+'</div>\n'+
  '<p class="lead">'+esc(n.sum)+'</p>\n'+atHtml(n)+img+'\n'+body(n.txt)+'\n'+src+'\n</article>\n'+
@@ -66,12 +66,18 @@ $('ls').addEventListener('click',async function(e){var t=e.target;if(t.dataset.e
 /* الصورة */
 function rdUrl(b){return new Promise(function(r,j){var fr=new FileReader();fr.onload=function(){r(fr.result)};fr.onerror=function(){j(new Error('img'))};fr.readAsDataURL(b)})}
 function dec(b){return new Promise(function(res,rej){var u=URL.createObjectURL(b),im=new Image();im.onload=function(){res({s:im,w:im.naturalWidth,h:im.naturalHeight,u:u})};im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
-async function shrink(f){var d=null;
- if(window.createImageBitmap){try{var bm=await createImageBitmap(f);d={s:bm,w:bm.width,h:bm.height}}catch(e){}}
+async function sniff(f){try{var b=new Uint8Array(await f.slice(0,16).arrayBuffer()),h=function(i,n){return Array.prototype.map.call(b.slice(i,i+n),function(x){return String.fromCharCode(x)}).join('')};
+ if(b[0]==0xFF&&b[1]==0xD8)return 'image/jpeg';if(h(1,3)=='PNG')return 'image/png';if(h(0,4)=='RIFF'&&h(8,4)=='WEBP')return 'image/webp';if(h(0,3)=='GIF')return 'image/gif';if(h(4,4)=='ftyp'){var t=h(8,4);return /hei|hev|mif/.test(t)?'image/heic':(/avi/.test(t)?'image/avif':'')}}catch(e){}return f.type||''}
+function drawImg(d,max,q){var k=Math.min(1,max/d.w,max*4/d.h),w=Math.max(1,Math.round(d.w*k)),h=Math.max(1,Math.round(d.h*k)),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(d.s,0,0,w,h);return c.toDataURL('image/jpeg',q)}
+async function shrink(f){var d=null,ty=await sniff(f);
+ if(ty=='image/heic')throw new Error('ATT:هذه الصورة بصيغة HEIC (صيغة صور الآيفون) ولا تقبلها المتصفحات. ما العمل؟ افتح الصورة في هاتفك وخذ لقطة شاشة لها، ثم اختر لقطة الشاشة بدلها.');
+ if(window.createImageBitmap){try{var bm=await createImageBitmap(f,{imageOrientation:'from-image'});d={s:bm,w:bm.width,h:bm.height}}catch(e){try{bm=await createImageBitmap(f);d={s:bm,w:bm.width,h:bm.height}}catch(e2){}}}
  if(!d){try{d=await dec(f)}catch(e){}}
- if(!d||!d.w){if(/^image\/(jpeg|jpg|png|webp|gif)$/i.test(f.type)&&f.size<=5e6)return rdUrl(f);throw new Error('ATT:تعذّرت قراءة هذه الصورة (قد تكون بصيغة HEIC). ما العمل؟ افتح الصورة في هاتفك وخذ لقطة شاشة لها، ثم اختر لقطة الشاشة بدلها.')}
- var k=Math.min(1,1000/d.w,5000/d.h),w=Math.max(1,Math.round(d.w*k)),h=Math.max(1,Math.round(d.h*k)),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(d.s,0,0,w,h);if(d.u)URL.revokeObjectURL(d.u);if(d.s.close)d.s.close();
- var o=c.toDataURL('image/jpeg',0.82);if(o.length<100)throw new Error('ATT:تعذّرت معالجة الصورة. ما العمل؟ خذ لقطة شاشة للصورة واخترها بدلها.');return o}
+ if(!d||!d.w){if(/^image\/(jpeg|png|webp|gif)$/i.test(ty)&&f.size<=5e6)return rdUrl(f);throw new Error('ATT:تعذّرت قراءة هذه الصورة. الصيغ المقبولة: JPG وPNG وWEBP وGIF. ما العمل؟ خذ لقطة شاشة للصورة واخترها بدلها.')}
+ var o='';try{o=drawImg(d,1200,0.82);if(o.length>1.4e6)o=drawImg(d,900,0.75)}catch(e){o=''}
+ if(d.u)URL.revokeObjectURL(d.u);if(d.s.close)d.s.close();
+ if(!o||o.length<100){if(/^image\/(jpeg|png|webp|gif)$/i.test(ty)&&f.size<=5e6)return rdUrl(f);throw new Error('ATT:تعذّرت معالجة الصورة. ما العمل؟ خذ لقطة شاشة للصورة واخترها بدلها.')}
+ return o}
 function form(){var t=$('ti').value.trim(),s=$('su').value.trim(),b=$('bd').value.trim(),sr=$('sr').value.trim();
  if(t.length<8){msg('اكتب عنوانًا واضحًا للخبر.','err');return null}if(s.length<20){msg('اكتب ملخصًا قصيرًا من جملة أو جملتين.','err');return null}if(b.length<60){msg('نص الخبر قصير جدًا.','err');return null}if(sr&&!okUrl(sr)){msg('رابط المصدر يجب أن يبدأ بـ https://','err');return null}
  return {title:t,sum:s,txt:b,src:sr,cat:$('ct').value}}
@@ -91,7 +97,7 @@ $('bpub').onclick=async function(){var f=form();if(!f)return;var o=cfg();if(!o.o
   delete n.pdf;delete n.pdfL;delete n.pdfS;if(NA.length)n.att=NA;else delete n.att;
   msg('جارٍ إنشاء صفحة الخبر…');var pg=await ghGet(o,n.file);await ghPut(o,n.file,b64t(KH_PAGE(n)),pg&&pg.sha,(pg?'تعديل':'نشر')+' خبر: '+n.title);
   msg('جارٍ تحديث قائمة الأخبار…');L.sort(function(a,b){return a.date<b.date?1:-1});await ghPut(o,'akhbar.json',b64t(JSON.stringify(L,null,1)),g&&g.sha,'تحديث المستجدات');
-  await putMap(o,L);LIST=L;draw();$('eid').value=n.id;$('bpub').textContent='احفظ التعديل';msg('✓ تم النشر. يظهر الخبر في الموقع خلال دقيقتين تقريبًا.','ok')
+  await putMap(o,L);LIST=L;draw();$('eid').value=n.id;$('bpub').textContent='احفظ التعديل';inQueue('https://mouinoustad.com/'+n.file.replace(/\.html$/,''));msg('✓ تم النشر. يظهر الخبر في الموقع خلال دقيقتين تقريبًا، ثم نُبلغ محركات البحث تلقائيًا (أبقِ الصفحة مفتوحة 3 دقائق).','ok')
  }catch(err){msg(errTxt(err),'err')}btn.disabled=false};
 $('ct').innerHTML='<option value="">— بدون تصنيف —</option>'+CATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
 $('bre').onclick=async function(){var o=cfg();if(!o.token){msg('اكتب رمز الوصول من GitHub أولًا.','err');$('tk').focus();return}if(!confirm('إعادة إنشاء صفحات كل الأخبار بالتصميم الجديد؟'))return;
@@ -99,4 +105,11 @@ $('bre').onclick=async function(){var o=cfg();if(!o.token){msg('اكتب رمز 
  await putMap(o,L);msg('✓ تم تحديث '+L.length+' صفحة. تظهر بالتصميم الجديد خلال دقيقتين.','ok')}catch(err){msg(errTxt(err),'err')}btn.disabled=false};
 window.addEventListener('pagehide',function(){$('tk').value=''});
 loadList();
+
+/* IndexNow: إبلاغ Bing ومحركات أخرى بالخبر الجديد بعد ظهوره في الموقع (يستعملها ChatGPT وCopilot) */
+var INK='2aedf075e1ddaa02058e26239dfeea78';
+function inPing(urls){try{var q='https://api.indexnow.org/indexnow?key='+INK+'&keyLocation='+encodeURIComponent('https://mouinoustad.com/'+INK+'.txt');urls.forEach(function(u){fetch(q+'&url='+encodeURIComponent(u),{mode:'no-cors'}).catch(function(){})})}catch(e){}}
+function inQueue(u){try{var Q=JSON.parse(localStorage.getItem('mouin-inq')||'[]');Q.push({u:u,t:Date.now()});localStorage.setItem('mouin-inq',JSON.stringify(Q))}catch(e){}inFlush()}
+function inFlush(){try{var Q=JSON.parse(localStorage.getItem('mouin-inq')||'[]'),now=Date.now(),go=Q.filter(function(x){return now-x.t>=18e4}),keep=Q.filter(function(x){return now-x.t<18e4});if(go.length){inPing(go.map(function(x){return x.u}).concat(['https://mouinoustad.com/akhbar']));localStorage.setItem('mouin-inq',JSON.stringify(keep))}if(keep.length)setTimeout(inFlush,Math.max(5e3,18e4-(now-keep[0].t)))}catch(e){}}
+setTimeout(inFlush,1500);
 })();

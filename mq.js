@@ -4,7 +4,7 @@
 'قسمي',['ros','👥','لائحة التلاميذ'],['ab','📅','ملف الغياب'],['mf','📁','ملف الأستاذ السنوي'],
 'المدرسة الرائدة',['tr','🌱','بوابة TaRL'],
 'وثائق جاهزة',['@wathaiq-jahiza','📥','وثائق جاهزة للتحميل'],
-'حاسبة الأجرة',['@hisab-al-ujra','🧮','حاسبة الأجرة'],
+'مساري المهني',['@hisab-al-ujra','🧮','حاسبة الأجرة'],['@taqaudi','🏖️','تقاعدي'],['@nuqat-haraka','🔁','نقاط الحركة'],['@tarqiya','📈','نقط الترقية'],
 'مقالات تربوية',['@maqalat','📖','مقالات تربوية']];
 var d=document.createElement('div');d.className='drw';d.hidden=true;
 d.innerHTML='<div class="dp" role="dialog" aria-label="البوابات"><div class="dh"><img src="./icon-192.png" alt=""><b>بوابات معين الأستاذ</b><button type="button" class="dx" aria-label="إغلاق">✕</button></div>'+L.map(function(x){return typeof x=='string'?'<div class="dg">'+x+'</div>':'<a href="'+(x[0][0]=='@'?x[0].slice(1):'./?go='+x[0])+'">'+x[1]+' '+x[2]+'</a>'}).join('')+'</div>';
