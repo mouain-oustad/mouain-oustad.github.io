@@ -91,3 +91,134 @@
 #jadwal .wj-tb{font-size:14px}#jadwal .wj-tb th,#jadwal .wj-tb td{padding:6px 5px}
 .u-idx{font-size:14px;color:#5d6a84;text-align:center;margin-top:8px}
 .wj-tb td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ================= تصميم 2: الأزرق الملكي والذهبي ================= */
+@font-face{font-family:Tj;font-weight:400;font-display:swap;src:url(f-tajawal-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Tj;font-weight:700;font-display:swap;src:url(f-tajawal-700.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Tj;font-weight:800;font-display:swap;src:url(f-tajawal-800.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Tj;font-weight:400;font-display:swap;src:url(f-tajawal-l400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Tj;font-weight:700;font-display:swap;src:url(f-tajawal-l700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Tj;font-weight:800;font-display:swap;src:url(f-tajawal-l700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+body.wjp{background:#f3f6fc;font-family:Tj,"Noto Sans Arabic",Tahoma,sans-serif}
+body.wjp *{font-family:inherit}
+.wjp .mqh{background:linear-gradient(160deg,#0b2160,#13348c);box-shadow:none;border-radius:0}
+.wjp .mqh .bar .bt{font-weight:800;color:#fff}
+.wjp main.wj{max-width:860px;margin:0 auto;padding:0 14px 30px}
+.wjp h2{color:#0d2a6b!important;font-weight:800}
+/* ---------- بطل البوابة ---------- */
+.wp-h{position:relative;margin:0 -14px;padding:22px 20px 26px;color:#fff;overflow:hidden;
+ background:radial-gradient(120% 90% at 100% 0%,#3b6fe0 0%,rgba(59,111,224,0) 55%),radial-gradient(90% 70% at 0% 100%,#7a4fe0 0%,rgba(122,79,224,0) 60%),linear-gradient(160deg,#13348c,#0b2160);border-radius:0 0 34px 34px}
+.wp-h:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:18px 18px;-webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,#000,transparent);pointer-events:none}
+.wp-h>*{position:relative;z-index:2}
+.wp-k{display:inline-flex;background:rgba(255,213,122,.16);border:1px solid rgba(255,213,122,.45);color:#ffd57a;border-radius:999px;padding:4px 12px;font-weight:700;font-size:12.5px}
+.wp-h h1{font-size:32px;line-height:1.25;font-weight:800;margin:12px 0 8px;max-width:215px;color:#fff}
+.wp-h h1 span{background:linear-gradient(90deg,#ffd57a,#ffb547);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wp-h p{font-size:14.5px;line-height:1.75;color:#d4e0fb;max-width:215px;margin:0}
+.wp-stk{position:absolute!important;left:-6px;top:20px;width:170px;height:200px;z-index:1!important;transform:scale(.84);transform-origin:top left}
+.wp-s{position:absolute;width:118px;height:162px;border-radius:7px;background:#fff;border:4px solid #fff;box-shadow:0 18px 30px rgba(0,0,0,.35);overflow:hidden}
+.wp-s img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.wp-s.s1{left:6px;top:30px;transform:rotate(-14deg)}.wp-s.s2{left:42px;top:10px;transform:rotate(-3deg)}.wp-s.s3{left:74px;top:38px;transform:rotate(10deg)}
+.wp-stk .f{position:absolute;font-style:normal;font-weight:800;font-size:11px;color:#fff;border-radius:8px;padding:3px 8px;box-shadow:0 6px 14px rgba(0,0,0,.3);z-index:3}
+.wp-stk .w{background:#2b579a;left:2px;top:168px}.wp-stk .p{background:#c8372d;left:66px;top:186px}.wp-stk .x{background:#1d6f42;left:126px;top:166px}
+.wp-st{display:flex;gap:8px;margin-top:30px}
+.wp-st div{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:8px 4px;text-align:center}
+.wp-st b{display:block;font-size:22px;font-weight:800}.wp-st small{font-size:11.5px;color:#c7d5f6}
+.wp-q{display:flex;align-items:center;gap:10px;margin-top:14px;background:#fff;border-radius:18px;padding:4px 14px;box-shadow:0 14px 30px rgba(5,15,50,.35)}
+.wp-q svg{width:20px;height:20px;color:#1f4bb3;flex:none}
+.wp-q input{flex:1;border:0;outline:0;background:none;font-size:15px;padding:10px 0;color:#0d2a6b;min-width:0}
+/* ---------- التصنيفات ---------- */
+.wp-f{display:flex!important;flex-wrap:nowrap!important;gap:8px;overflow-x:auto;padding:16px 2px 6px!important;margin:0!important;background:none!important;scrollbar-width:none}
+.wp-f::-webkit-scrollbar{display:none}
+.wp-f button{flex:none;display:flex;align-items:center;gap:7px;background:#fff!important;border:1px solid #e3e9f4!important;color:#33405a!important;border-radius:999px!important;padding:6px 13px 6px 8px!important;font-weight:700;font-size:13.5px;box-shadow:0 4px 12px rgba(13,42,107,.07);cursor:pointer}
+.wp-f button i{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
+.wp-f button em{font-style:normal;font-size:11.5px;opacity:.6}
+.wp-f button[aria-pressed=true]{background:#13348c!important;color:#fff!important;border-color:#13348c!important}
+.wp-sec{font-size:19px;margin:18px 4px 10px;font-weight:800}
+/* ---------- المميزة ---------- */
+.wp-ft{display:block;position:relative;overflow:hidden;border-radius:26px;padding:20px 20px 20px 170px;min-height:200px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#1f4bb3,#5b3fd1);box-shadow:0 18px 34px rgba(31,75,179,.35)}
+.wp-ft:before{content:"";position:absolute;right:-40px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.wp-fp{position:absolute;left:18px;top:20px;width:132px;height:180px;border-radius:7px;background:#fff;border:5px solid #fff;box-shadow:0 20px 34px rgba(4,12,40,.38);overflow:hidden;transform:rotate(-7deg)}
+.wp-fp.b{left:34px;top:28px;transform:rotate(5deg);opacity:.6}
+.wp-fp img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.wp-ft .tg{display:inline-block;background:#ffd57a;color:#3a2600;border-radius:8px;padding:2px 9px;font-weight:800;font-size:11.5px}
+.wp-ft b{display:block;font-size:21px;line-height:1.35;font-weight:800;margin:8px 0 4px}
+.wp-ft .d{display:block;font-size:13.5px;color:#dbe4fb;line-height:1.6}
+.wp-ft .go{display:inline-flex;margin-top:12px;background:#fff;color:#1f4bb3;border-radius:12px;padding:8px 14px;font-weight:800;font-size:13.5px}
+/* ---------- الشبكة ---------- */
+.wp-g{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.wp-g{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:820px){.wp-g{grid-template-columns:repeat(4,1fr)}}
+.wp-c{display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 22px rgba(13,42,107,.08);border:1px solid #edf1f8;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.wp-c:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(13,42,107,.15)}
+.wp-c[hidden]{display:none}
+.wp-th{position:relative;height:138px;display:flex;justify-content:center;padding-top:16px;overflow:hidden}
+.wp-ic{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:10px;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 12px rgba(0,0,0,.15);z-index:2}
+.wp-ic svg{width:17px;height:17px}
+.wp-pp{width:100px;height:141px;flex:none;border-radius:6px;background:#fff;border:4px solid #fff;box-shadow:0 12px 22px rgba(13,42,107,.22);overflow:hidden;transform:rotate(-3deg);transition:transform .25s}
+.wp-c:hover .wp-pp{transform:rotate(0) translateY(-4px)}
+.wp-pp img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.wp-ct{padding:10px 12px 12px;display:flex;flex-direction:column;flex:1}
+.wp-ct b{font-size:15px;line-height:1.4;font-weight:800;color:#0d2a6b}
+.wp-ct span{font-size:12px;color:#7a869c;margin:3px 0 8px;line-height:1.5;flex:1}
+.wp-ct em,.wd-ch{display:flex;gap:4px;flex-wrap:wrap;font-style:normal}
+.wp-ct em i{font-style:normal;font-weight:800;font-size:10.5px;border-radius:6px;padding:2px 7px}
+.wp-ct .w{background:#e7effe;color:#2b579a}.wp-ct .p{background:#fde9e7;color:#c8372d}.wp-ct .x{background:#e3f4ea;color:#1d6f42}
+.wp-none{text-align:center;color:#7a869c;padding:20px}
+/* ---------- صفحة الوثيقة ---------- */
+.wd-h{position:relative;margin:0 -14px;padding:16px 20px 34px;color:#fff;overflow:hidden;text-align:right;
+ background:radial-gradient(110% 80% at 0% 0%,color-mix(in srgb,var(--a) 70%,#fff 0%) 0%,transparent 60%),linear-gradient(165deg,#0b2160,#1a3fa0)}
+.wd-h:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1px);background-size:18px 18px;-webkit-mask:linear-gradient(180deg,#000,transparent 70%);mask:linear-gradient(180deg,#000,transparent 70%);pointer-events:none}
+.wd-h>*{position:relative;z-index:2}
+.wd-crumb{font-size:12.5px;color:#b9c9f1}.wd-crumb a{color:#dfe8ff;text-decoration:none}
+.wd-bd{display:inline-block;margin-top:10px;background:#ffd57a;color:#3a2600;border-radius:8px;padding:2px 10px;font-weight:800;font-size:12px}
+.wd-h h1{font-size:27px;line-height:1.35;font-weight:800;color:#fff!important;margin:8px 0 6px;background:none;padding:0;border:0;text-align:right}
+.wd-sub{font-size:14px;color:#d4e0fb;line-height:1.7;margin:0}
+.wd-ch{margin-top:10px}
+.wd-ch span{font-weight:800;font-size:11.5px;border-radius:999px;padding:3px 11px;color:#fff}
+.wd-ch .x{background:#1d6f42}.wd-ch .w{background:#2b579a}.wd-ch .p{background:#c8372d}
+.wd-fan{position:relative;height:300px;margin:14px auto 0;max-width:400px}
+.wd-pp,.wd-fan.n1:before,.wd-fan.n1:after{position:absolute;width:186px;height:263px;left:50%;top:12px;margin-left:-93px;border-radius:7px;background:#fff;border:5px solid #fff;box-shadow:0 22px 40px rgba(4,12,40,.42);overflow:hidden}
+.wd-pp img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.wd-pp.l{transform:rotate(-9deg) translateX(66px)}
+.wd-pp.r{transform:rotate(8deg) translateX(-66px)}
+.wd-pp.c{z-index:2}
+.wd-fan.n2 .wd-pp.l{transform:rotate(-6deg) translateX(46px);z-index:2}.wd-fan.n2 .wd-pp.r{transform:rotate(6deg) translateX(-46px)}
+.wd-fan.n1:before,.wd-fan.n1:after{content:"";padding:0;font-size:0;background:linear-gradient(#fff,#f2f5fb)}
+.wd-fan.n1:before{transform:rotate(-8deg) translateX(30px);opacity:.75}
+.wd-fan.n1:after{transform:rotate(6deg) translateX(-30px);opacity:.85}
+.wd-dl{position:relative;z-index:5;margin:-26px 0 0;background:#fff;border-radius:24px;padding:14px;box-shadow:0 18px 40px rgba(13,42,107,.16)}
+.wd-dt{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:#0d2a6b;margin-bottom:10px}
+.wd-dt svg{width:18px;height:18px;color:#1f4bb3}
+.wd-dt span{margin-right:auto;font-weight:400;font-size:11.5px;color:#8a94a8}
+.wd-bs{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.wd-b{display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:16px;padding:12px 4px;color:#fff!important;text-decoration:none;box-shadow:0 8px 16px rgba(0,0,0,.12);transition:transform .15s}
+.wd-b:hover{transform:translateY(-2px)}
+.wd-b svg{width:26px;height:26px}.wd-b b{font-size:15px;font-weight:800}.wd-b small{font-size:11px;opacity:.88}
+.wd-b.x{background:linear-gradient(160deg,#2a8a57,#1d6f42)}.wd-b.w{background:linear-gradient(160deg,#3a6cc0,#2b579a)}.wd-b.p{background:linear-gradient(160deg,#e0564a,#c8372d)}
+.wd-more{display:block;text-align:center;margin-top:10px;font-weight:700;font-size:13px;color:#1f4bb3;text-decoration:none}
+.wd .lead{background:none;border:0;padding:0;margin:18px 4px 6px;font-size:16px;line-height:1.9;color:#33405a}
+.wd .wj-toc{background:#fff;border:1px solid #e5ebf6;border-radius:18px;box-shadow:0 6px 16px rgba(13,42,107,.05)}
+.wd .wj-box{background:#fff;border:1px solid #edf1f8;border-radius:22px;box-shadow:0 8px 22px rgba(13,42,107,.07);padding:18px 16px}
+.wd .wj-box h2{display:flex;align-items:center;gap:9px;font-size:19px;border:0;padding:0}
+.wd .wj-box h2:before{content:"";flex:none;width:8px;height:22px;border-radius:4px;background:linear-gradient(180deg,var(--a),#ffd57a)}
+.wd .wj-box p,.wd .wj-box li{color:#3a4660;line-height:1.9}
+.wd .wj-box li::marker{color:var(--a)}
+.wd .wj-big{border-radius:16px!important;box-shadow:0 8px 16px rgba(0,0,0,.12)}
+.wd .wj-big.x{background:linear-gradient(160deg,#2a8a57,#1d6f42)!important}.wd .wj-big.w{background:linear-gradient(160deg,#3a6cc0,#2b579a)!important}.wd .wj-big.p{background:linear-gradient(160deg,#e0564a,#c8372d)!important}
+.wd figure{background:linear-gradient(160deg,var(--a2),var(--a3));border-radius:20px;padding:18px;border:0}
+.wd figure img{background:#fff;border:5px solid #fff;border-radius:6px;box-shadow:0 16px 30px rgba(13,42,107,.22)}
+.wd figcaption{color:#33405a}
+.wd .wj-tb{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #e5ebf6}
+.wd .wj-tb th{background:#13348c!important;color:#fff!important}
+.wd .wj-tb tr:nth-child(even) td{background:#f6f8fd}
+.wd .wj-rel{border-radius:16px;border:1px solid #e5ebf6;background:#f8faff}
+.wd .wj-app{background:linear-gradient(135deg,#0d2a6b,#1f4bb3)!important;border-radius:24px;position:relative;overflow:hidden;border:0}
+.wd .wj-app:after{content:"";position:absolute;left:-30px;top:-30px;width:130px;height:130px;border-radius:50%;border:16px solid rgba(255,213,122,.18);pointer-events:none}
+.wd .wj-app b,.wd .wj-app .k{color:#fff}.wd .wj-app p{color:#cbd8f6}
+.wd .wj-go{background:linear-gradient(135deg,#ffd57a,#e6a93a)!important;color:#3a2600!important;border-radius:14px}
+.wd .wj-app .more{color:#ffd57a}
+.wd .wj-note{border-radius:16px}
+.wjp .mqh .bar .bt{font-family:Tj,sans-serif!important;font-size:20px!important;font-weight:800!important;letter-spacing:0}
+
+.wd-fan.n1:before,.wd-fan.n1:after{z-index:0;border-color:#fff}
+@media(min-width:700px){.wp-h{padding:34px 40px 30px}.wp-h h1{font-size:40px;max-width:none}.wp-h p{max-width:420px;font-size:16px}.wp-stk{left:40px;top:26px;transform:scale(1.05)}.wp-st{max-width:520px}.wp-q{max-width:620px}.wd-h{padding:22px 40px 40px}.wd-h h1{font-size:32px}}

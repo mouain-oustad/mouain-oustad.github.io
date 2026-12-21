@@ -1,9 +1,9 @@
 /* حاسبة الأجرة – الأزرق الملكي، خط Tajawal */
-@font-face{font-family:Tj;font-weight:400;font-display:swap;src:url(f-tajawal-400.woff2) format('woff2')}
-@font-face{font-family:Tj;font-weight:700;font-display:swap;src:url(f-tajawal-700.woff2) format('woff2')}
-@font-face{font-family:Tj;font-weight:800;font-display:swap;src:url(f-tajawal-800.woff2) format('woff2')}
+@font-face{font-family:Tj;font-weight:400;font-display:swap;src:url(f-tajawal-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Tj;font-weight:700;font-display:swap;src:url(f-tajawal-700.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Tj;font-weight:800;font-display:swap;src:url(f-tajawal-800.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
 @font-face{font-family:Tj;font-weight:400;font-display:swap;src:url(f-tajawal-l400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:Tj;font-weight:700 800;font-display:swap;src:url(f-tajawal-l700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Tj;font-weight:700;font-display:swap;src:url(f-tajawal-l700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}@font-face{font-family:Tj;font-weight:800;font-display:swap;src:url(f-tajawal-l700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 .u2{font-family:Tj,Tahoma,sans-serif;--d1:#0d2a6b;--d2:#1f4bb3;--bg:#eef3fb;--ink:#0d2a6b;--mu:#6f7c95;max-width:520px;margin:0 auto;padding:0 0 10px}
 .u2 *{box-sizing:border-box}
 .u2-top{position:relative;border-radius:30px;overflow:hidden;background:linear-gradient(170deg,var(--d1) 0%,var(--d2) 56%,var(--bg) 56.3%,var(--bg) 100%);padding:20px 14px 18px;box-shadow:0 20px 40px rgba(13,42,107,.25)}

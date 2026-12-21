@@ -1,5 +1,5 @@
 /* يعمل التطبيق دون إنترنت مع تحديث موثوق للنسخة المخزنة */
-const CACHE = 'mouin-v203';
+const CACHE = 'mouin-v204';
 const REM_CACHE = 'mouin-rem';
 const CORE = ['./', './manifest.webmanifest', './privacy', './about', './contact', './terms', './ft.js', './ministry-logo.jpg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const APP_URL = new URL('./index.html', self.registration.scope).href;
