@@ -4438,8 +4438,9 @@ function regContent(s0,lv,wn,k,nWeek){var mp=subjMap(s0),s=mp.s;
 var _sc=slotContent;
 /* مرحلة الرائدة n ↔ وحدة n-1 في المواد غير الرائدة (لا تُدرَّس في المرحلة 1) */
 function unitWeek(P,w){P=+P||1;w=+w||1;if(P<=1)return 0;var u=P-1,ws=Object.keys(UN).filter(function(x){return UN[x]==u}).map(Number).sort(function(x,y){return x-y});if(!ws.length)return 99;return w<=ws.length?ws[w-1]:ws[ws.length-1]+1}
+function nrAt(s0,lv,abs,k,nWeek,wk){var mp=subjMap(s0),s=mp.s,cs=compsFor(s,lv).slice(),items=[],ci=0;Object.keys(LES).forEach(function(key){var q=key.split('|');if(q[0]==s&&q[1]==lv&&cs.indexOf(q[2])<0)cs.push(q[2])});cs.forEach(function(c){ci++;if((mp.c||s=='التربية الفنية')&&c!==(mp.c||'التشكيل'))return;var a=(LES[s+'|'+lv+'|'+c]||{})[NR];if(!a||!a.forEach)return;a.forEach(function(x){if(inWk(x[1],abs))items.push({t:x[0],o:x[2]||ci*1000})})});items.sort(function(a,b){return a.o-b.o});items=items.map(function(x){return x.t}).filter(function(x,i,a){return a.indexOf(x)==i});if(!items.length)return null;if(s=='التربية الإسلامية'){/* كل درس في حصتين؛ القرآن أولا */items.sort(function(x,y){return (/^(سورة|سورتا)/.test(y)?1:0)-(/^(سورة|سورتا)/.test(x)?1:0)});var dbl=[];items.forEach(function(t){dbl.push(t,'(تابع) '+t)});items=dbl}var per=Math.max(1,Math.ceil(items.length/nWeek)),pick=items.slice((k-1)*per,k*per);if(!pick.length)pick=items.slice(-per);return {les:pick,obj:[],src:'dist'}}
 slotContent=function(s0,lv,P,w,k,n){if(reg())return regContent(s0,lv,+$('m-wn').value,k,n);
- if(SAMEP(subjMap(s0).s,lv)){var uw=unitWeek(P,w);if(!uw){/* المرحلة الأولى في الريادة: دعم فقط، بلا دروس في المواد غير الرائدة. */return {les:['الدعم والمعالجة'],obj:[],src:'dist'}}var rs=regContent(s0,lv,uw,k,n);if((!rs||rs.src=='none')&&uw>1&&UN[uw-1]==UN[uw]){var rp=regContent(s0,lv,uw-1,k,n);if(rp&&rp.src!='none'){rp.les=rp.les.map(function(x){return /^\(تابع\)/.test(x)?x:'(تابع) '+x});rs=rp}}if(rs&&rs.src!='none')return rs}
+ if(SAMEP(subjMap(s0).s,lv)){if(+P>1){/* المرحلة P ↔ الوحدة P-1، مع تأخير أسبوع لأن الريادة بلا أسبوع تشخيصي */var nr=nrAt(s0,lv,Math.max(1,(+P-2)*6+(+w||1)-1),k,n,+w||1);if(nr)return nr}var uw=unitWeek(P,w);if(!uw){/* المرحلة الأولى في الريادة: دعم فقط، بلا دروس في المواد غير الرائدة. */return {les:['الدعم والمعالجة'],obj:[],src:'dist'}}var rs=regContent(s0,lv,uw,k,n);if((!rs||rs.src=='none')&&uw>1&&UN[uw-1]==UN[uw]){var rp=regContent(s0,lv,uw-1,k,n);if(rp&&rp.src!='none'){rp.les=rp.les.map(function(x){return /^\(تابع\)/.test(x)?x:'(تابع) '+x});rs=rp}}if(rs&&rs.src!='none')return rs}
  var r=_sc.apply(this,arguments);if(r&&r.src=='none'){var uw2=unitWeek(P,w);if(uw2){var r2=regContent(s0,lv,uw2,k,n);if(r2&&r2.src!='none')return r2}}return r};
 var _memo=memo;
 memo=function(){if(!reg())return _memo.apply(this,arguments);
@@ -10845,7 +10846,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='245',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='247',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
