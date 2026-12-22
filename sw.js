@@ -1,5 +1,5 @@
 /* يعمل التطبيق دون إنترنت مع تحديث موثوق للنسخة المخزنة */
-const CACHE = 'mouin-v235';
+const CACHE = 'mouin-v240';
 const REM_CACHE = 'mouin-rem';
 const CORE = ['./', './manifest.webmanifest', './privacy', './about', './contact', './terms', './ft.js', './ministry-logo.jpg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const APP_URL = new URL('./index.html', self.registration.scope).href;
@@ -74,9 +74,9 @@ self.addEventListener('fetch', event => {
 });
 /* ===== التذكيرات: الخادم يرسل نبضة فارغة والنص يُبنى هنا من إعدادات الأستاذ ===== */
 const TXT = {
-  kh: ['هل حضّرت خطاطتك أستاذ(ة)؟', 'خطاطتك تنتظرك أستاذ(ة)، دقائق وتكتمل.', 'لا تنسَ خطاطة الحصة القادمة أستاذ(ة).'],
-  md: ['هل كتبت المذكرة اليومية أستاذ(ة)؟', 'مذكرتك اليومية في انتظارك.', 'أكمل مذكرة اليوم قبل أن تنسى التفاصيل.'],
-  jd: ['هل قمت بتحضير جذاذاتك أستاذ(ة)؟', 'جذاذاتك تنتظرك، افتح معين الأستاذ.', 'هل جذاذات الأسبوع جاهزة أستاذ(ة)؟']
+  kh: [['✨ خطاطة الغد', 'دقائق الليلة، وحصة أوضح غداً.'], ['🧭 حصة الغد', 'خطاطتك جاهزة للتحضير.'], ['📝 وقت التحضير', 'جهّز خطاطة الحصة القادمة.']],
+  md: [['📒 مذكرة الغد', 'حدّد دروس الغد وأهدافها.'], ['🌙 قبل أن تنام', 'مذكرة الغد في دقائق.'], ['✅ مذكرتك اليومية', 'جهّز ما ستنجزه غداً.']],
+  jd: [['🗂️ جذاذات الأسبوع', 'رتّبها الآن وابدأ بثقة.'], ['☕ تحضير الأسبوع', 'جذاذاتك في جلسة واحدة.'], ['🎯 أسبوع منظم', 'جهّز جذاذات الأسبوع القادم.']]
 };
 async function readRem() { try { const r = await (await caches.open(REM_CACHE)).match('rem.json'); return r ? await r.json() : null; } catch (e) { return null; } }
 function nowMA() {
@@ -87,8 +87,40 @@ function nowMA() {
 async function showRem() {
   let k=null; const st=await readRem(),n=nowMA();
   if(st&&Array.isArray(st.rem)){let best=1e9;st.rem.forEach(r=>{if(!r||!TXT[r.k]||!Array.isArray(r.d)||r.d.indexOf(n.d)<0)return;const a=String(r.t||'').split(':'),diff=Math.abs((+a[0])*60+(+a[1])-n.m);if(diff<best){best=diff;k=r.k}});if(best>90)k=null}
-  const list=k?TXT[k]:null,body=list?list[Math.floor(Math.random()*list.length)]:'لديك تذكير من معين الأستاذ.';
-  return self.registration.showNotification('معين الأستاذ',{body,icon:'./icon-192.png',badge:'./icon-192.png',lang:'ar',dir:'rtl',tag:'mouin-'+(k||'x'),renotify:true,data:{k}});
+  const list=k?TXT[k]:null,it=list?list[Math.floor(Math.random()*list.length)]:['معين الأستاذ','لديك تذكير من معين الأستاذ.'],body=it[1];
+  return self.registration.showNotification(it[0],{body,icon:'./icon-192.png',badge:'./icon-192.png',lang:'ar',dir:'rtl',tag:'mouin-'+(k||'x'),renotify:true,data:{k}});
 }
-self.addEventListener('push',event=>{event.waitUntil(showRem())});
-self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>{for(const client of clients){if('focus'in client)return client.focus()}return self.clients.openWindow('./')}))});
+
+/* ===== إشعارات الأخبار الجديدة: يتحقق عامل الخدمة من akhbar.json عند كل نبضة أو مزامنة دورية ===== */
+async function newsState(set) {
+  const c = await caches.open(REM_CACHE);
+  if (set) return c.put('news.json', new Response(JSON.stringify(set)));
+  try { const r = await c.match('news.json'); return r ? await r.json() : {}; } catch (e) { return {}; }
+}
+function cut(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; }
+async function checkNews() {
+  if (self.Notification && Notification.permission !== 'granted') return;
+  const st = await newsState(); if (st.off) return;
+  let list; try { list = await (await fetch('./akhbar.json', {cache: 'no-store'})).json(); } catch (e) { return; }
+  if (!Array.isArray(list) || !list.length) return;
+  list = list.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const last = st.last || '';
+  await newsState(Object.assign({}, st, {last: list[0].date}));
+  if (!last) return;                                   // أول تشغيل: لا نرسل الأخبار القديمة
+  const fresh = list.filter(x => String(x.date) > last);
+  if (!fresh.length) return;
+  if (fresh.length > 2) {
+    return self.registration.showNotification('📰 ' + fresh.length + ' مستجدات جديدة', {body: cut(fresh[0].title, 70), icon: './icon-192.png', badge: './icon-192.png', lang: 'ar', dir: 'rtl', tag: 'mouin-news', data: {url: './akhbar'}});
+  }
+  for (const x of fresh.reverse()) {
+    await self.registration.showNotification('📰 ' + cut(x.title, 60), {
+      body: cut(x.sum || x.txt, 90), icon: './icon-192.png', badge: './icon-192.png', image: x.img ? './' + x.img : undefined,
+      lang: 'ar', dir: 'rtl', tag: 'news-' + x.id, data: {url: './' + String(x.file || '').replace(/\.html$/, '')},
+      actions: [{action: 'read', title: 'اقرأ الخبر'}]
+    });
+  }
+}
+self.addEventListener('periodicsync', event => { if (event.tag === 'mouin-news') event.waitUntil(checkNews()); });
+self.addEventListener('message', event => { const d = event.data || {}; if (d.t === 'news-on') event.waitUntil(newsState().then(st => { delete st.off; return newsState(st); }).then(() => checkNews())); if (d.t === 'news-off') event.waitUntil(newsState({off: 1})); });
+self.addEventListener('push',event=>{event.waitUntil(Promise.all([showRem(),checkNews()]))});
+self.addEventListener('notificationclick',event=>{event.notification.close();const u=(event.notification.data&&event.notification.data.url)||'./';event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{if(u==='./'){for(const c of cs){if('focus'in c)return c.focus()}}return self.clients.openWindow(u)}))});

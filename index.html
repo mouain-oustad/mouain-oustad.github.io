@@ -10429,19 +10429,21 @@ function enable(rem){
    return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(j.key)})})})
   }).then(function(s){return post('/sub',{sub:s.toJSON(),rem:rem}).then(function(r){if(!r.ok)throw 'تعذّر الاتصال بالخادم، حاول لاحقًا.'})}).then(function(){return cacheRem(rem)})
  })}
+function newsOn(){try{navigator.serviceWorker.ready.then(function(reg){if(reg.active)reg.active.postMessage({t:'news-on'});if(reg.periodicSync)reg.periodicSync.register('mouin-news',{minInterval:6*3600e3}).catch(function(){})})}catch(e){}}
 function disable(){return getSub().then(function(s){if(s){post('/unsub',{endpoint:s.endpoint}).catch(function(){});return s.unsubscribe()}}).then(function(){return cacheRem([])})}
 
 var st=document.createElement('style');st.textContent='.rmm{position:fixed;inset:0;z-index:99999;background:rgba(15,25,50,.55);display:flex;align-items:flex-end;justify-content:center}.rmb{background:#fffdf7;width:100%;max-width:460px;border-radius:22px 22px 0 0;padding:20px 18px 22px;box-sizing:border-box;font-family:Cairo,Tahoma,sans-serif;color:#1d2a5c;direction:rtl;text-align:center}@media(min-width:600px){.rmm{align-items:center}.rmb{border-radius:22px}}.rmb h3{margin:0 0 6px;font:800 20px Cairo,Tahoma,sans-serif}.rmb p{margin:0 0 14px;color:#5a6280;font-size:15px;line-height:1.7}.rmrow{display:flex;gap:8px}.rmrow button{flex:1;border:0;border-radius:12px;padding:12px;font:700 15px Cairo,Tahoma,sans-serif;background:#14375f;color:#fff}.rmrow button.o{background:#fff;color:#14375f;border:1.5px solid #14375f}.rmmsg{min-height:18px;margin-top:8px;font-size:14px;color:#a33}.rmmsg.g{color:#25601a}';document.head.appendChild(st);
 function ask(){
  var m=document.createElement('div');m.className='rmm';
- m.innerHTML='<div class="rmb" role="dialog" aria-modal="true"><h3>🔔 هل تريد أن أذكّرك بتحضير المذكرة اليومية والخطاطات والجذاذات؟</h3><div class="rmrow"><button type="button" data-r="y">نعم</button><button type="button" class="o" data-r="n">لا</button></div><div class="rmmsg" id="rmmsg"></div></div>';
+ m.innerHTML='<div class="rmb" role="dialog" aria-modal="true"><h3>🔔 كن أول من يعلم</h3><p style="margin:4px 0 14px;font:600 15px/1.8 Cairo,Tahoma,sans-serif;color:#475569">المستجدات التربوية فور نشرها، وتذكير لطيف بتحضير مذكرتك وخطاطاتك.</p><div class="rmrow"><button type="button" data-r="y">فعّل الإشعارات</button><button type="button" class="o" data-r="n">لاحقًا</button></div><div class="rmmsg" id="rmmsg"></div></div>';
  document.body.appendChild(m);
  m.addEventListener('click',function(e){var a=e.target.dataset&&e.target.dataset.r;if(!a)return;
   if(a=='n'){try{window.mouinTrack&&mouinTrack('reminders_no')}catch(e){}m.remove();return}
   var e2=m.querySelector('#rmmsg');e2.textContent='…';
-  enable(DEF).then(function(){sv({asked:1,on:1,rem:DEF});try{window.mouinTrack&&mouinTrack('reminders_on')}catch(e){}m.remove()}).catch(function(x){e2.textContent=typeof x=='string'?x:'تعذّر التفعيل.';setTimeout(function(){m.remove()},2500)})
+  enable(DEF).then(function(){sv({asked:1,on:1,rem:DEF});newsOn();try{window.mouinTrack&&mouinTrack('reminders_on')}catch(e){}m.remove()}).catch(function(x){e2.textContent=typeof x=='string'?x:'تعذّر التفعيل.';setTimeout(function(){m.remove()},2500)})
  })}
 var o=ld();
+if(ok()&&window.Notification&&Notification.permission==='granted')newsOn();
 if(o.on&&ok()&&window.Notification&&Notification.permission==='granted'){getSub().then(function(s){if(s)return post('/sub',{sub:s.toJSON(),rem:o.rem}).then(function(){return cacheRem(o.rem)})}).catch(function(){})}
 else if(!o.on&&!o.off&&ok()&&!(ios()&&!standalone())&&Notification.permission!=='denied'){
  var n=0;try{n=+localStorage.getItem('muh.rem.v')||0;localStorage.setItem('muh.rem.v',n+1)}catch(e){}
@@ -10731,35 +10733,8 @@ var MUH_ADS={client:'',slot:''}; /* مثال: client:'ca-pub-1234567890123456', 
 var sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+MUH_ADS.client;document.head.appendChild(sc);
 document.getElementById('ad-slot').innerHTML='<ins class="adsbygoogle" style="display:block" data-ad-client="'+MUH_ADS.client+'" data-ad-slot="'+MUH_ADS.slot+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
 (window.adsbygoogle=window.adsbygoogle||[]).push({})})();
-/* ===== إحصاء الزيارات (Google Analytics) بعد موافقة المستعمل فقط ===== */
-var MUH_GA='G-WTCQCRC420';
-(function(){
-var K='muh.cns',v=null;try{v=localStorage.getItem(K)}catch(e){}
-function load(){if(window.__gaOn||!navigator.onLine)return;window.__gaOn=1;
- var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+MUH_GA;document.head.appendChild(s);
- window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());
- gtag('config',MUH_GA,{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});
- try{if(matchMedia('(display-mode: standalone)').matches)gtag('event','pwa_open')}catch(e){}
- window.addEventListener('appinstalled',function(){gtag('event','pwa_installed')});
- window.mouinTrack=function(n,p){try{gtag('event',n,p||{})}catch(e){}};
- document.addEventListener('click',function(e){try{var b=e.target.closest&&e.target.closest('button,.hcard,.choice');if(!b)return;var n=null,p={};
-  if(b.classList.contains('choice')){n='mode_select';p.mode=b.dataset.m}
-  else if(b.classList.contains('hcard')){n='section_open';p.section=b.dataset.s}
-  else if(b.closest('#tabs')&&b.dataset.t){n='tab_open';p.tab=b.dataset.t}
-  else if(/^(pdf|word|print)$/.test(b.id)){n='doc_export';p.type=b.id}
-  else if(/-go$|^j-gs$/.test(b.id)){n='generate_doc';p.id=b.id;try{p.subject=(document.getElementById('subj')||{}).value||'';p.level=(document.getElementById('j-lv')||{}).value||''}catch(x){}}
-  else if(b.id){n='action';p.id=b.id.slice(0,40)}
-  if(n)gtag('event',n,p)}catch(x){}},true)}
-if(v==='y')load();
-if(v===null){
- var st=document.createElement('style');st.textContent='.cnsb{position:fixed;left:10px;right:10px;bottom:10px;z-index:99998;background:#fffdf7;color:#1d2a5c;border:1.5px solid #cfc7ae;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28);font:600 14px/1.8 Cairo,Tahoma,sans-serif;direction:rtl;max-width:520px;margin:0 auto}.cnsb b{font-weight:800}.cnsb .r{display:flex;gap:8px;margin-top:8px}.cnsb button{flex:1;font:800 15px Cairo,Tahoma,sans-serif;border-radius:999px;padding:9px 12px;cursor:pointer;border:1.5px solid #1d3a8a}.cnsb .y{background:#1d3a8a;color:#fff}.cnsb .n{background:transparent;color:#1d3a8a}@media print{.cnsb{display:none!important}}';document.head.appendChild(st);
- function mk(){var d=document.createElement('div');d.className='cnsb';d.setAttribute('role','dialog');
-  d.innerHTML='<b>ملفات تعريف الارتباط (Cookies)</b><br>نستعمل ملفات تعريف الارتباط، بعد موافقتك، لإحصاء الزيارات وقياس استخدام أقسام ووظائف التطبيق. لا نطّلع على أسماء التلاميذ ولا محتوى وثائقك؛ فهي تبقى على جهازك. <a href="privacy" style="color:#1d3a8a">التفاصيل</a><div class="r"><button class="y" type="button">قبول</button><button class="n" type="button">رفض</button></div>';
-  d.querySelector('.y').onclick=function(){try{localStorage.setItem(K,'y')}catch(e){}d.remove();load()};
-  d.querySelector('.n').onclick=function(){try{localStorage.setItem(K,'n')}catch(e){}d.remove()};
-  document.body.appendChild(d)}
- if(document.body)setTimeout(mk,1500);else addEventListener('DOMContentLoaded',function(){setTimeout(mk,1500)})}
-})();
+/* الإحصاء عبر Cloudflare Web Analytics (بلا كوكيز، في ft.js) */
+window.mouinTrack=function(){};
 /* عامل الخدمة مسجّل مبكراً داخل head لتقليل زمن بدء التشغيل. */
 </script>
 <script>
@@ -10833,7 +10808,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='235',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='240',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
