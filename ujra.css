@@ -102,3 +102,4 @@ body.u3-body *{font-family:inherit;box-sizing:border-box}
 .u3-res .u3-who{margin-top:10px}
 .u3-tkw{text-align:center;padding:0 12px 10px}
 .u3-tkw .u3-tk{display:inline-block;background:#ffd57a;color:#3a2600;border-radius:10px;padding:4px 12px;font-size:13px;font-weight:800}
+#u-hs-row label{white-space:nowrap}

@@ -8,6 +8,46 @@
     g1: { name: 'الدرجة الأولى', msa: 45, ranks: [[1, 336, 8425], [2, 369, 8425], [3, 403, 8425], [4, 436, 8425], [5, 472, 8425], [6, 509, 12660], [7, 542, 12660], [8, 574, 12660], [9, 606, 12660], [10, 639, 12660], [11, 675, 13075], [12, 690, 13075], [13, 704, 13075]] },
     gx: { name: 'الدرجة الممتازة', msa: 50, ranks: [[1, 704, 16258], [2, 746, 16258], [3, 779, 18177], [4, 812, 18177], [5, 840, 18177], [6, 870, 18177], [7, 900, 18177], [8, 930, 18177]] }
   };
+  // الدرجة الأولى للأطر الأخرى (الرتب 1 إلى 10 ثم الاستثنائية) حسب المادة 59 من المرسوم 2.24.140
+  GRADES.g1o = { name: 'الدرجة الأولى', msa: 45, ranks: [[1, 336, 8425], [2, 369, 8425], [3, 403, 8425], [4, 436, 8425], [5, 472, 8425], [6, 509, 12660], [7, 542, 12660], [8, 574, 12660], [9, 606, 12660], [10, 639, 12660], ['استثنائية', 704, 12660]] };
+  // الأطر: f = الفئة، g = الدرجات، tk = التعويض التكميلي الصافي 500 درهم ابتداء من 2027،
+  // np = تعويض شهري خاضع للضريبة غير خاضع للتقاعد، p = تعويض خاضع للتقاعد، adm = التعويض عن الأعباء الإدارية (المرسوم 2.02.858 كما غيّره 2.24.141)
+  // التعويض عن السكنى عند عدم الاستفادة من سكن وظيفي (المادة 3 من المرسوم 2.02.858)، مبالغ سنوية
+  var HS = { 'a-p': 1200, 'a-c': 1200, 'a-cg': 1000, 'a-q': 1500, 'a-cp': 1440, 'a-n': 1350, 'a-w': 1200, 'a-qg': 1200 };
+  var TK = { g2: 646, g1: 758, g1o: 758, gx: 807 };                     // المرسوم 2.24.141: التأهيلي والمتصرفون التربويون
+  var CAD = {
+    'ens-p': { f: 't', n: 'أستاذ التعليم الابتدائي', g: ['g2', 'g1', 'gx'], tk: 1 },
+    'ens-c': { f: 't', n: 'أستاذ التعليم الثانوي الإعدادي', g: ['g2', 'g1', 'gx'], tk: 1 },
+    'ens-q': { f: 't', n: 'أستاذ التعليم الثانوي التأهيلي', g: ['g2', 'g1o', 'gx'], np: TK, npN: 'التعويض التكميلي' },
+    'sp-e': { f: 't', n: 'مختص تربوي', g: ['g2', 'g1', 'gx'], tk: 1 },
+    'sp-s': { f: 't', n: 'مختص اجتماعي', g: ['g2', 'g1', 'gx'], tk: 1 },
+    'a-0': { f: 'a', n: 'متصرف تربوي · مهام إدارية', adm: 0 },
+    'a-p': { f: 'a', n: 'مدير مدرسة ابتدائية', adm: 3645 },
+    'a-c': { f: 'a', n: 'مدير ثانوية إعدادية', adm: 4072 },
+    'a-cg': { f: 'a', n: 'حارس عام بثانوية إعدادية', adm: 2330 },
+    'a-q': { f: 'a', n: 'مدير ثانوية تأهيلية', adm: 4671 },
+    'a-cp': { f: 'a', n: 'مدير مكلف بالأقسام التحضيرية', adm: 2380 },
+    'a-n': { f: 'a', n: 'ناظر / مدير الدراسة', adm: 2716 },
+    'a-w': { f: 'a', n: 'رئيس الأشغال', adm: 2413 },
+    'a-qg': { f: 'a', n: 'حارس عام بثانوية تأهيلية', adm: 2363 },
+    'i-p': { f: 'i', n: 'مفتش تربوي للتعليم الابتدائي' },
+    'i-c': { f: 'i', n: 'مفتش تربوي للتعليم الثانوي الإعدادي' },
+    'i-q': { f: 'i', n: 'مفتش تربوي للتعليم الثانوي التأهيلي' },
+    'i-o': { f: 'i', n: 'مفتش في التوجيه التربوي' },
+    'i-t': { f: 'i', n: 'مفتش في التخطيط التربوي' },
+    'i-m': { f: 'i', n: 'مفتش المصالح المادية والمالية' },
+    'g-q': { f: 'g', n: 'أستاذ مبرز · الثانوي التأهيلي', np: { g1o: 3166, gx: 3215 } },
+    'g-p': { f: 'g', n: 'أستاذ مبرز · الأقسام التحضيرية ومراكز التكوين', np: { g1o: [5272, 5321], gx: 5321 } }
+  };
+  var FAM = { t: 'أطر التدريس', a: 'المتصرف التربوي', i: 'المفتش التربوي', g: 'الأساتذة المبرزون' };
+  var FAML = { t: 'الإطار الخاص', a: 'المهمة', i: 'الإطار الخاص', g: 'المؤسسة' };
+  Object.keys(CAD).forEach(function (k) {
+    var c = CAD[k];
+    if (c.f === 'a') { c.hs = HS[k] || 0; c.g = ['g1o', 'gx']; c.np = TK; c.npN = 'التعويض التكميلي'; c.te = 'التعويض عن التدرج الإداري'; }
+    if (c.f === 'i') { c.g = ['g1o', 'gx']; c.p = { g1o: 4145, gx: 5452 }; c.pN = 'التعويض التكميلي عن التفتيش'; c.te = 'التعويض عن التدرج الإداري'; }
+    if (c.f === 'g') { c.g = ['g1o', 'gx']; c.npN = 'التعويض التكميلي عن التعليم'; }
+  });
+  function amt(t, grade, rk) { if (!t) return 0; var v = t[grade]; if (v === undefined) return 0; return Array.isArray(v) ? v[rk < 5 ? 0 : 1] : v; }
   var CADRES = ['أستاذ التعليم الابتدائي', 'أستاذ التعليم الثانوي الإعدادي', 'مختص تربوي', 'مختص اجتماعي'];
   var ZONES = { a: 0.25, b: 0.15, c: 0.10 };
   var CHARGES = 1000;
@@ -48,15 +88,18 @@
 
   function tr(x) { return Math.floor(x * 100 + 1e-6) / 100; }
   function calc(o) {
+    var C = CAD[o.cadre] || CAD['ens-p'];
     var g = GRADES[o.grade], rk = g.ranks[o.rank];
     var idx = rk[1], te = rk[2];
+    var xp = amt(C.p, o.grade, o.rank), xn = amt(C.np, o.grade, o.rank), adm = C.adm || 0, hs = (!o.house && C.hs) ? C.hs / 12 : 0;
+    var TKM = C.tk ? TAKMILI : 0;
     var base = ((idx - 150) * 50.92 + 13866) / 12;
     var res = base * ZONES[o.zone];
-    var gross = base + res + te + CHARGES;
+    var gross = base + res + te + CHARGES + xp + xn + adm + hs;
     var kids = Math.max(0, Math.min(6, o.kids | 0));
     var fam = 0;
     for (var k = 0; k < kids; k++) fam += k < 3 ? 300 : 100;
-    var pens = base + base * 0.10 + te + CHARGES;
+    var pens = base + base * 0.10 + te + CHARGES + xp;
     var cmr = 0.14 * pens;
     var amo = Math.min(400, Math.max(70, 0.025 * pens));
     var M = MUT[o.mut || 'none'];
@@ -73,17 +116,17 @@
     // طريقة التقريب المعتمدة في جداول الأجور: الحساب بالدقة الكاملة ثم بتر الصافي إلى السنتيم
     var net = tr(gross + fam - (cmr + amo + mc + md + msa + ir));
     var netOther = tr(gross + fam - (cmr + amo + mc + md + msa + irOther));
-    var tk = y >= 2027 ? TAKMILI : 0;
-    var years = YEARS.map(function (yy) { var t = tax(yy); return { y: yy, ir: tr(t), net: r2(tr(gross + fam - (cmr + amo + mc + md + msa + t)) + TAKMILI) }; });
+    var tk = y >= 2027 ? TKM : 0;
+    var years = YEARS.map(function (yy) { var t = tax(yy); return { y: yy, ir: tr(t), net: r2(tr(gross + fam - (cmr + amo + mc + md + msa + t)) + TKM) }; });
     var G = tr(gross);
     return {
-      index: idx, rank: rk[0], pens: r2(pens), base: tr(base), res: tr(res), te: te, charges: CHARGES, fam: fam,
+      index: idx, rank: rk[0], pens: r2(pens), xp: xp, xn: xn, adm: adm, hs: tr(hs), cad: C, base: tr(base), res: tr(res), te: te, charges: CHARGES, fam: fam,
       gross: G, grossAll: r2(G + fam), cmr: tr(cmr), amo: tr(amo), mc: tr(mc), md: tr(md), msa: msa,
       ir: tr(ir), ded: r2(G + fam - net), net: r2(net + tk), takmili: tk, years: years, net26: tr(gross + fam - (cmr + amo + mc + md + msa + tax(2026))), netOther: netOther, mutName: M ? M.name : ''
     };
   }
 
-  var api = { YEARS: YEARS, GRADES: GRADES, CADRES: CADRES, MUT: MUT, calc: calc };
+  var api = { YEARS: YEARS, GRADES: GRADES, CADRES: CADRES, CAD: CAD, FAM: FAM, MUT: MUT, calc: calc };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.UJRA = api;
 
   // ---------------- الواجهة ----------------
@@ -95,6 +138,20 @@
   function opt(s, v, t) { var o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o); }
   function seg(id) { var on = document.querySelector('#' + id + ' [aria-pressed="true"]'); return on ? on.dataset.v : null; }
   function setSeg(id, v) { document.querySelectorAll('#' + id + ' button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === v); }); }
+  var GN = { g2: 'الدرجة الثانية', g1: 'الدرجة الأولى', g1o: 'الدرجة الأولى', gx: 'الدرجة الممتازة' };
+  function fillCadres() {
+    var f = $('u-fam').value, s = $('u-cadre'), old = s.value; s.innerHTML = '';
+    Object.keys(CAD).forEach(function (k) { if (CAD[k].f === f) opt(s, k, CAD[k].n); });
+    if (CAD[old] && CAD[old].f === f) s.value = old;
+    $('u-cl').textContent = FAML[f]; fillGrades();
+    $('u-hs-row').hidden = !CAD[$('u-cadre').value].hs;
+  }
+  function fillGrades() {
+    var c = CAD[$('u-cadre').value], s = $('u-grade'), old = s.value; s.innerHTML = '';
+    c.g.forEach(function (k) { opt(s, k, GN[k]); });
+    if (c.g.indexOf(old) >= 0) s.value = old; else if (old === 'g1' && c.g.indexOf('g1o') >= 0) s.value = 'g1o'; else if (old === 'g1o' && c.g.indexOf('g1') >= 0) s.value = 'g1';
+    fillRanks();
+  }
   function fillRanks() {
     var g = GRADES[$('u-grade').value], s = $('u-rank'), old = s.value;
     s.innerHTML = '';
@@ -135,16 +192,20 @@
   };
   function li(ic, t, v, neg) { return '<div class="u-li"><span class="u-d' + (neg ? ' n' : '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + IC[ic] + '</svg></span><span class="u-lt">' + t + '</span><span class="u-v' + (neg ? ' n' : '') + '">' + fmt(neg ? -v : v) + '</span></div>'; }
   function run(quiet) {
-    var o = { grade: $('u-grade').value, rank: +$('u-rank').value, zone: zone(), married: seg('u-mar') === '1', kids: +$('u-kids').value, mut: $('u-mut').value };
+    var o = { house: seg('u-hs') !== '0', cadre: $('u-cadre').value, grade: $('u-grade').value, rank: +$('u-rank').value, zone: zone(), married: seg('u-mar') === '1', kids: +$('u-kids').value, mut: $('u-mut').value };
     var a = calc(Object.assign({ year: 2027 }, o)), b = calc(Object.assign({ year: 2026 }, o));
     $('u-net').innerHTML = fmt(a.net) + '<em>درهم</em>';
-    $('u-up').innerHTML = '★ يشمل التعويض التكميلي ' + fmt(a.takmili) + ' درهم';
+    $('u-up').innerHTML = '★ يشمل التعويض التكميلي ' + fmt(a.takmili) + ' درهم'; $('u-up').parentNode.hidden = !a.takmili;
     var rk = GRADES[o.grade].ranks[o.rank];
-    $('u-pt').textContent = $('u-cadre').value;
+    $('u-pt').textContent = a.cad.n;
     $('u-ps').textContent = GRADES[o.grade].name + ' · ' + (typeof rk[0] === 'number' ? 'الرتبة ' + rk[0] : 'الرتبة الاستثنائية') + ' (' + rk[1] + ') · المنطقة ' + ZN[o.zone] + ' · ' + (o.married ? 'متزوج(ة)' : 'أعزب') + (o.kids ? ' · ' + o.kids + ' أطفال' : '');
-    var h = li('base', 'المرتب الأساسي', a.base) + li('res', 'التعويض عن الإقامة', a.res) + li('te', 'التعويض عن التعليم', a.te) + li('ch', 'التعويض عن الأعباء', a.charges);
+    var h = li('base', 'المرتب الأساسي', a.base) + li('res', 'التعويض عن الإقامة', a.res) + li('te', a.cad.te || 'التعويض عن التعليم', a.te) + li('ch', 'التعويض عن الأعباء', a.charges);
+    if (a.adm) h += li('ch', 'التعويض عن الأعباء الإدارية', a.adm);
+    if (a.hs) h += li('res', 'التعويض عن السكنى', a.hs);
+    if (a.xp) h += li('te', a.cad.pN, a.xp);
+    if (a.xn) h += li('te', a.cad.npN, a.xn);
     if (a.fam) h += li('fam', 'التعويضات العائلية', a.fam);
-    h += '<div class="u-li tk"><span class="u-d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span class="u-lt">التعويض التكميلي (صافٍ)</span><span class="u-v">' + fmt(a.takmili) + '</span></div>';
+    if (a.takmili) h += '<div class="u-li tk"><span class="u-d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span class="u-lt">التعويض التكميلي (صافٍ)</span><span class="u-v">' + fmt(a.takmili) + '</span></div>';
     $('u-plus').innerHTML = h;
     h = li('cmr', 'الصندوق المغربي للتقاعد', a.cmr, 1) + li('amo', 'التأمين الإجباري عن المرض', a.amo, 1);
     if (a.mc) h += li('mut', 'التعاضدية: التغطية التكميلية', a.mc, 1);
@@ -154,28 +215,33 @@
     $('u-tp').innerHTML = fmt(a.grossAll + a.takmili); $('u-tm').innerHTML = fmt(a.cmr + a.amo + a.mc + a.md + a.msa + a.ir);
     $('u-yrs').innerHTML = a.years.map(function (x, i) { return '<div' + (i ? '' : ' class="on"') + '><small>' + x.y + '</small><b>' + fmt(x.net) + '</b><i>+' + fmt(x.net - a.net26).slice(1) + '</i></div>'; }).join('');
     $('u-yrs').querySelectorAll('i').forEach(function (e, i) { e.innerHTML = '\u2066+' + fmt(a.years[i].net - a.net26).replace(/[\u2066\u2069]/g, '') + '\u2069'; });
-    $('u-old').innerHTML = 'قبل 2027 كانت أجرتك الصافية ' + fmt(a.net26) + ' درهم. الضريبة على الدخل تنخفض كل سنة حسب قانون المالية 2027.';
+    $('u-old').innerHTML = 'قبل 2027 كانت أجرتك الصافية ' + fmt(a.net26) + ' درهم. الضريبة على الدخل تنخفض كل سنة حسب قانون المالية 2027' + (a.takmili ? '.' : '، والزيادة هنا من التخفيض الضريبي وحده.');
     $('u-res').hidden = false; $('u-form').hidden = true; $('u-back').hidden = false; $('u-home').hidden = true; $('u-title').textContent = 'بيان الأجرة';
-    try { localStorage.setItem('mouin-ujra2', JSON.stringify({ c: $('u-cadre').value, g: o.grade, r: o.rank, reg: $('u-reg').value, p: $('u-prov').value, co: $('u-com').value, m: o.married, k: o.kids, mu: o.mut })); } catch (e) {}
+    try { localStorage.setItem('mouin-ujra2', JSON.stringify({ hs: o.house, f: $('u-fam').value, c: $('u-cadre').value, g: o.grade, r: o.rank, reg: $('u-reg').value, p: $('u-prov').value, co: $('u-com').value, m: o.married, k: o.kids, mu: o.mut })); } catch (e) {}
     if (!quiet) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function init() {
-    if (!$('u-grade')) return;
+    if (!$('u-grade') || !$('u-fam')) return;
     fillRegions();
     var sv = null;
     try { sv = JSON.parse(localStorage.getItem('mouin-ujra2') || 'null'); } catch (e) {}
     if (sv && REG[sv.reg]) {
-      $('u-cadre').value = sv.c; $('u-grade').value = sv.g; fillRanks(); $('u-rank').value = sv.r;
+      var OLD = { 'أستاذ التعليم الابتدائي': 'ens-p', 'أستاذ التعليم الثانوي الإعدادي': 'ens-c', 'مختص تربوي': 'sp-e', 'مختص اجتماعي': 'sp-s' };
+      var ck = CAD[sv.c] ? sv.c : (OLD[sv.c] || 'ens-p');
+      $('u-fam').value = CAD[ck].f; fillCadres(); $('u-cadre').value = ck; fillGrades();
+      if (CAD[ck].g.indexOf(sv.g) >= 0) { $('u-grade').value = sv.g; fillRanks(); if (+sv.r < GRADES[sv.g].ranks.length) $('u-rank').value = sv.r; }
       $('u-reg').value = sv.reg; fillProv(); if (REG[sv.reg][sv.p]) { $('u-prov').value = sv.p; fillCom(); if (sv.co) $('u-com').value = sv.co; }
-      setSeg('u-mar', sv.m ? '1' : '0'); $('u-kids').value = sv.k; $('u-mut').value = sv.mu;
-    } else { fillRanks(); fillProv(); }
+      setSeg('u-mar', sv.m ? '1' : '0'); setSeg('u-hs', sv.hs === false ? '0' : '1'); $('u-hs-row').hidden = !CAD[ck].hs; $('u-kids').value = sv.k; $('u-mut').value = sv.mu;
+    } else { fillCadres(); fillProv(); }
     showZone();
     document.querySelectorAll('.u-seg').forEach(function (sg) {
       sg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; setSeg(sg.id, b.dataset.v); if (!$('u-res').hidden) run(true); });
     });
     $('u-grade').onchange = function () { fillRanks(); if (!$('u-res').hidden) run(true); };
     $('u-reg').onchange = fillProv; $('u-prov').onchange = fillCom; $('u-com').onchange = showZone;
-    ['u-rank', 'u-kids', 'u-mut', 'u-cadre'].forEach(function (i) { $(i).onchange = function () { if (!$('u-res').hidden) run(true); }; });
+    $('u-fam').onchange = function () { fillCadres(); if (!$('u-res').hidden) run(true); };
+    $('u-cadre').onchange = function () { fillGrades(); $('u-hs-row').hidden = !CAD[$('u-cadre').value].hs; if (!$('u-res').hidden) run(true); };
+    ['u-rank', 'u-kids', 'u-mut'].forEach(function (i) { $(i).onchange = function () { if (!$('u-res').hidden) run(true); }; });
     $('u-go').onclick = function () { run(false); };
     var back = function () { $('u-res').hidden = true; $('u-form').hidden = false; $('u-back').hidden = true; $('u-home').hidden = false; $('u-title').textContent = 'حاسبة الأجرة'; window.scrollTo(0, 0); };
     $('u-back').onclick = back; $('u-edit').onclick = back;

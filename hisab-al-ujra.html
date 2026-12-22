@@ -9,7 +9,7 @@
 <link rel="icon" href="./icon-192.png">
 <link rel="stylesheet" href="maqalat.css?v=230">
 <link rel="stylesheet" href="wj.css?v=230">
-<link rel="stylesheet" href="ujra.css?v=230">
+<link rel="stylesheet" href="ujra.css?v=235">
 <link rel="stylesheet" href="tq.css?v=230">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "حاسبة أجرة الأستاذ – معين الأستاذ", "url": "https://mouinoustad.com/hisab-al-ujra", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "ar", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "MAD"}, "description": "احسب أجرتك الصافية كأستاذ(ة) بالتعليم الابتدائي أو الثانوي الإعدادي حسب الدرجة والرتبة والمنطقة والحالة العائلية والتعاضدية، مع سلّم الضريبة الجديد لقانون المالية 2027."}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "لماذا يختلف الصافي عن ورقة أدائي؟", "acceptedAnswer": {"@type": "Answer", "text": "الحاسبة تقديرية: قد تختلف الأجرة الفعلية بسبب المنطقة أو اقتطاعات شخصية أو تعويضات مهام إضافية أو تسويات."}}, {"@type": "Question", "name": "ما الجديد في أجرة يناير 2027؟", "acceptedAnswer": {"@type": "Answer", "text": "ارتفاع الشطر المعفى من الضريبة على الدخل إلى 60 000 درهم سنويًا، والمصاريف المهنية إلى 45% في حدود 35 000 درهم."}}]}]</script>
 <meta property="og:url" content="https://mouinoustad.com/hisab-al-ujra">
@@ -73,7 +73,7 @@
 <div class="u3-top"><a class="u3-b" href="./" id="u-home" aria-label="الرئيسية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="u3-b" id="u-back" hidden aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><h1 id="u-title">حاسبة الأجرة</h1><span class="u3-y">سلّم 2027</span></div>
 <nav class="u3-tabs" aria-label="الحاسبات"><a href="hisab-al-ujra" aria-current="page">الأجرة</a><a href="taqaudi">تقاعدي</a><a href="nuqat-haraka">الحركة</a><a href="tarqiya">الترقية</a></nav><div id="u-form">
 <div class="u3-g">
-<div class="u3-r"><label for="u-cadre">الإطار</label><select id="u-cadre"><option>أستاذ التعليم الابتدائي</option><option>أستاذ التعليم الثانوي الإعدادي</option><option>مختص تربوي</option><option>مختص اجتماعي</option></select></div><div class="u3-r"><label for="u-grade">الدرجة</label><select id="u-grade"><option value="g2" selected>الدرجة الثانية</option><option value="g1">الدرجة الأولى</option><option value="gx">الدرجة الممتازة</option></select></div><div class="u3-r"><label for="u-rank">الرتبة</label><select id="u-rank"></select></div><div class="u3-r"><label for="u-reg">الجهة</label><select id="u-reg"></select></div><div class="u3-r"><label for="u-prov">الإقليم</label><select id="u-prov"></select></div><div class="u3-r" id="u-com-row" hidden><label for="u-com">الجماعة</label><select id="u-com"></select></div>
+<div class="u3-r"><label for="u-fam">الإطار</label><select id="u-fam"><option value="t">أطر التدريس</option><option value="a">المتصرف التربوي</option><option value="i">المفتش التربوي</option><option value="g">الأساتذة المبرزون</option></select></div><div class="u3-r"><label for="u-cadre" id="u-cl">الإطار الخاص</label><select id="u-cadre"></select></div><div class="u3-r" id="u-hs-row" hidden><label>سكن وظيفي</label><div class="u-seg u3-rad" id="u-hs"><button type="button" data-v="1" aria-pressed="true"><i></i>نعم</button><button type="button" data-v="0" aria-pressed="false"><i></i>لا</button></div></div><div class="u3-r"><label for="u-grade">الدرجة</label><select id="u-grade"></select></div><div class="u3-r"><label for="u-rank">الرتبة</label><select id="u-rank"></select></div><div class="u3-r"><label for="u-reg">الجهة</label><select id="u-reg"></select></div><div class="u3-r"><label for="u-prov">الإقليم</label><select id="u-prov"></select></div><div class="u3-r" id="u-com-row" hidden><label for="u-com">الجماعة</label><select id="u-com"></select></div>
 <div class="u3-z" id="u-zone"></div>
 <div class="u3-z s" id="u-south" hidden>لا يشمل الحساب التعويض الخاص بالأقاليم الجنوبية.</div>
 <div class="u3-r"><label>متزوج؟</label><div class="u-seg u3-rad" id="u-mar"><button type="button" data-v="0" aria-pressed="true"><i></i>لا</button><button type="button" data-v="1" aria-pressed="false"><i></i>نعم</button></div></div>
@@ -118,7 +118,7 @@
 <p class="wj-note">الحاسبة تقدير غير رسمي مبني على المعطيات المنشورة: المرتب الأساسي والتعويضات حسب جداول الأجور المتداولة (ومنها salaire.e-tice.com)، وسلّم الضريبة حسب قانوني المالية 2025 و2027. لا تعوّض ورقة الأداء الرسمية، و«معين الأستاذ» ليس موقعًا تابعًا للوزارة.</p>
 </div>
 </main>
-<script src="ujra.js?v=230"></script>
+<script src="ujra.js?v=235"></script>
 <script src="mq.js?v=230"></script>
 <script src="ft.js?v=232"></script>
 <script>(function(){var b=document.getElementById("wj-copy");if(!b)return;b.onclick=function(){var u=location.href.split("#")[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.lastChild.textContent="تم النسخ ✓"},function(){prompt("انسخ الرابط:",u)})}})();</script>

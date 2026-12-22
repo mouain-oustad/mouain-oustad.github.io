@@ -112,19 +112,35 @@
       DSYNC.push(function () { var p = (inp.value || '').split('-'); if (p.length === 3) { yy.value = +p[0]; mm.value = +p[1]; dd.value = +p[2]; } });
     });
   }
+  // ---------- اختيار الإطار (مشترك مع حاسبة الأجرة) ----------
+  var GN = { g2: 'الدرجة الثانية', g1: 'الدرجة الأولى', g1o: 'الدرجة الأولى', gx: 'الدرجة الممتازة' };
+  var FAML = { t: 'الإطار الخاص', a: 'المهمة', i: 'الإطار الخاص', g: 'المؤسسة' };
+  function frames(p, after) {
+    var fam = $(p + '-fam'), cad = $(p + '-cadre');
+    function fill(keep) {
+      var f = fam.value; cad.innerHTML = '';
+      Object.keys(U.CAD).forEach(function (k) { if (U.CAD[k].f === f) opt(cad, k, U.CAD[k].n); });
+      if (keep && U.CAD[keep] && U.CAD[keep].f === f) cad.value = keep;
+      $(p + '-cl').textContent = FAML[f]; after();
+    }
+    fam.onchange = function () { fill(cad.value); }; cad.onchange = after;
+    return { cad: function () { return U.CAD[cad.value]; }, key: function () { return cad.value; },
+      set: function (k) { if (!U.CAD[k]) k = 'ens-p'; fam.value = U.CAD[k].f; fill(k); }, init: function () { fill(); } };
+  }
   function initTaqaud() {
     if (!$('t-birth')) return; initCommon();
     var GR = U.GRADES, g = $('t-grade'), r = $('t-rank');
+    var FR = frames('t', function () { var old = g.value, c = FR.cad(); g.innerHTML = ''; c.g.forEach(function (k) { opt(g, k, GN[k]); }); if (c.g.indexOf(old) >= 0) g.value = old; ranks(); });
     function ranks() { r.innerHTML = ''; GR[g.value].ranks.forEach(function (x, i) { opt(r, i, (typeof x[0] === 'number' ? 'الرتبة ' + x[0] : 'الرتبة الاستثنائية') + ' · الرقم ' + x[1]); }); }
-    g.onchange = ranks; ranks();
-    var sv = load('mouin-taqaud'); if (sv) { $('t-birth').value = sv.b || ''; $('t-hire').value = sv.h || ''; g.value = sv.g || 'g2'; ranks(); r.value = sv.r || 0; $('t-sex').value = sv.s || 'm'; $('t-ref').value = sv.f || ''; }
+    g.onchange = ranks;
+    var sv = load('mouin-taqaud'); FR.set(sv && sv.c); if (sv) { $('t-birth').value = sv.b || ''; $('t-hire').value = sv.h || ''; if (FR.cad().g.indexOf(sv.g) >= 0) g.value = sv.g; ranks(); r.value = sv.r || 0; $('t-sex').value = sv.s || 'm'; $('t-ref').value = sv.f || ''; }
     $('u-go').onclick = function () {
       var b = pd($('t-birth').value), h = pd($('t-hire').value);
       if (!b || !h || h <= b) { alert('أدخل تاريخ الازدياد وتاريخ التوظيف بشكل صحيح.'); return; }
       var female = $('t-sex').value === 'f';
-      var rk = GR[g.value].ranks[+r.value], calc = U.calc({ grade: g.value, rank: +r.value, zone: 'c', kids: 0, married: false, mut: 'none', year: 2027 });
+      var rk = GR[g.value].ranks[+r.value], calc = U.calc({ cadre: FR.key(), grade: g.value, rank: +r.value, zone: 'c', kids: 0, married: false, mut: 'none', year: 2027 });
       var ref = parseFloat(($('t-ref').value || '').replace(',', '.')) || calc.pens;
-      save('mouin-taqaud', { b: $('t-birth').value, h: $('t-hire').value, g: g.value, r: r.value, s: $('t-sex').value, f: $('t-ref').value });
+      save('mouin-taqaud', { c: FR.key(), b: $('t-birth').value, h: $('t-hire').value, g: g.value, r: r.value, s: $('t-sex').value, f: $('t-ref').value });
       var R = retireDate(b), P = pension({ hire: h, end: R.date, ref: ref, mode: 'age' });
       var now = new Date(), left = monthsBetween(now, R.date), dd = Math.max(0, Math.round((R.date - addMonths(now, left)) / 864e5));
       $('t-date').textContent = dAr(R.date);
@@ -171,20 +187,32 @@
   function initTarqiya() {
     if (!$('q-hire')) return; initCommon();
     var GR = U.GRADES, kind = $('q-kind'), r = $('q-rank');
-    function ranks() { var g = kind.value === 'g1' ? 'g2' : 'g1'; r.innerHTML = ''; GR[g].ranks.forEach(function (x, i) { opt(r, i, (typeof x[0] === 'number' ? 'الرتبة ' + x[0] : 'الرتبة الاستثنائية') + ' · الرقم ' + x[1]); }); }
-    kind.onchange = ranks; ranks();
+    function fromG() { var c = FR.cad(); return kind.value === 'g1' ? 'g2' : c.g[c.g.length - 2]; }
+    function toG() { var c = FR.cad(); return kind.value === 'g1' ? c.g[1] : 'gx'; }
+    var FR = frames('q', function () {
+      var c = FR.cad(), old = kind.value; kind.innerHTML = '';
+      if (c.g[0] === 'g2') opt(kind, 'g1', 'من السلم 10 إلى السلم 11');
+      opt(kind, 'gx', c.g[0] === 'g2' ? 'من السلم 11 إلى خارج السلم' : 'إلى الدرجة الممتازة');
+      if ([].some.call(kind.options, function (o) { return o.value === old; })) kind.value = old;
+      var t = c.f === 't';
+      $('q-msec').textContent = t ? 'النقط المهنية على 20: رئيس المؤسسة · المفتش · المدير الإقليمي' : 'النقط المهنية على 20 كما في بطاقة التقييم';
+      $('q-l1').textContent = t ? 'المؤسسة' : 'النقطة 1'; $('q-l2').textContent = t ? 'المفتش' : 'النقطة 2'; $('q-l3').textContent = t ? 'المديرية' : 'النقطة 3';
+      ranks();
+    });
+    function ranks() { var g = fromG(), old = r.value; r.innerHTML = ''; GR[g].ranks.forEach(function (x, i) { opt(r, i, (typeof x[0] === 'number' ? 'الرتبة ' + x[0] : 'الرتبة الاستثنائية') + ' · الرقم ' + x[1]); }); if (old !== '' && +old < r.options.length) r.value = old; }
+    kind.onchange = ranks;
     var Y = $('q-year'), now = new Date(); [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1].forEach(function (y) { opt(Y, y, 'برسم سنة ' + y); }); Y.value = now.getFullYear() - 1;
-    var sv = load('mouin-tarqiya'); if (sv) { kind.value = sv.k; ranks(); ['q-hire', 'q-gdate', 'q-m1', 'q-m2', 'q-m3'].forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; }); r.value = sv.r || 0; if (sv.y) Y.value = sv.y; }
+    var sv = load('mouin-tarqiya'); FR.set(sv && sv.c); if (sv) { if ([].some.call(kind.options, function (o) { return o.value === sv.k; })) kind.value = sv.k; ranks(); ['q-hire', 'q-gdate', 'q-m1', 'q-m2', 'q-m3'].forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; }); r.value = sv.r || 0; if (sv.y) Y.value = sv.y; }
     $('u-go').onclick = function () {
       var h = pd($('q-hire').value), gd = pd($('q-gdate').value);
       if (!h || !gd || gd < h) { alert('أدخل تاريخ التوظيف وتاريخ الولوج إلى الدرجة الحالية بشكل صحيح.'); return; }
       var M = ['q-m1', 'q-m2', 'q-m3'].map(function (k) { var v = parseFloat(($(k).value || '').replace(',', '.')); return isNaN(v) ? 0 : Math.max(0, Math.min(20, v)); });
-      var g = kind.value === 'g1' ? 'g2' : 'g1', ri = +r.value, rk = GR[g].ranks[ri][0];
-      var s = { k: kind.value, r: ri, y: Y.value }; ['q-hire', 'q-gdate', 'q-m1', 'q-m2', 'q-m3'].forEach(function (k) { s[k] = $(k).value; }); save('mouin-tarqiya', s);
+      var g = fromG(), ri = +r.value, rk = GR[g].ranks[ri][0];
+      var s = { c: FR.key(), k: kind.value, r: ri, y: Y.value }; ['q-hire', 'q-gdate', 'q-m1', 'q-m2', 'q-m3'].forEach(function (k) { s[k] = $(k).value; }); save('mouin-tarqiya', s);
       var R = tarqiya({ kind: kind.value, hire: h, gradeDate: gd, rank: typeof rk === 'number' ? rk : 99, year: +Y.value, marks: M });
       var f2 = function (x) { return x.toFixed(2).replace('.', ','); };
       $('q-tot').textContent = f2(R.total);
-      $('q-sub').textContent = (kind.value === 'g1' ? 'من السلم 10 إلى السلم 11' : 'من السلم 11 إلى خارج السلم') + ' · برسم سنة ' + Y.value + ' (إلى 31 دجنبر)';
+      $('q-sub').textContent = kind.selectedOptions[0].textContent + ' · برسم سنة ' + Y.value + ' (إلى 31 دجنبر)';
       var L = '<div class="ln2"><span>الأقدمية العامة: ' + f2(R.ag) + ' سنة × 1</span><b>' + f2(R.ag) + '</b></div>' +
         '<div class="ln2"><span>الأقدمية في الدرجة: ' + f2(R.ad) + ' سنة × 2</span><b>' + f2(2 * R.ad) + '</b></div>' +
         '<div class="ln2"><span>النقط المهنية (' + M.map(f2).join(' + ') + ')</span><b>' + f2(R.mk) + '</b></div>';
@@ -193,10 +221,10 @@
       if (R.tasqif) L += '<div class="ln2"><span>الترقية بالتسقيف (14 سنة في الدرجة)</span><b>' + dAr(R.tasqif) + '</b></div>';
       $('q-lines').innerHTML = L;
       // فرق الأجرة: إعادة الترتيب في الرتبة ذات الرقم الاستدلالي المساوي أو الأعلى مباشرة
-      var ng = kind.value === 'g1' ? 'g1' : 'gx', idx = GR[g].ranks[ri][1], nr = 0;
+      var ng = toG(), idx = GR[g].ranks[ri][1], nr = 0;
       GR[ng].ranks.some(function (x, i) { nr = i; return x[1] >= idx; });
       var base = { zone: 'c', kids: 0, married: false, mut: 'none', year: 2027 };
-      var a = U.calc(Object.assign({ grade: g, rank: ri }, base)), b = U.calc(Object.assign({ grade: ng, rank: nr }, base));
+      var a = U.calc(Object.assign({ cadre: FR.key(), grade: g, rank: ri }, base)), b = U.calc(Object.assign({ cadre: FR.key(), grade: ng, rank: nr }, base));
       var nrk = GR[ng].ranks[nr];
       $('q-pay').innerHTML = '<div class="ln2"><span>أجرتك الصافية الحالية</span><b>' + fmt(a.net) + '</b></div><div class="ln2"><span>بعد الترقية (' + GR[ng].name + '، ' + (typeof nrk[0] === 'number' ? 'الرتبة ' + nrk[0] : 'الرتبة الاستثنائية') + ')</span><b>' + fmt(b.net) + '</b></div><div class="ln2 ok"><span>الزيادة الشهرية التقديرية</span><b>+' + fmt(b.net - a.net) + '</b></div>';
       show($('q-res'));
