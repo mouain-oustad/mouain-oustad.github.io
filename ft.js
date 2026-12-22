@@ -59,3 +59,6 @@ var b=document.getElementById('nw-copy');b.onclick=function(){var x=location.hre
 
 /* v219: خط Rubik للأخبار المنشورة سابقًا */
 (function(){if(document.querySelector('link[href="rubik.css"]'))return;var l=document.createElement('link');l.rel='stylesheet';l.href='rubik.css';document.head.appendChild(l)})();
+
+/* Cloudflare Web Analytics (بلا كوكيز) */
+(function(){if(document.querySelector('script[data-cf-beacon]'))return;var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "290d78c6f4794ff8a8462cbd9508bd1b"}');(document.head||document.documentElement).appendChild(s);})();
