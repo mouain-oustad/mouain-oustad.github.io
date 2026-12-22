@@ -11,9 +11,9 @@ mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8
 shield:'<path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2 2 4-4"/>',
 doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
 share:'<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8 15.7 6.2M8.3 13.2l7.4 4.6"/>',
-chat:'<path d="M4 5h16v11H9l-5 4z"/>'};
+chat:'<path d="M4 5h16v11H9l-5 4z"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>'};
 function ic(k){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+I[k]+'</svg>'}
-var L=[['./','home','التطبيق'],['akhbar','news','أخبار التعليم'],['maqalat','book','مقالات تربوية'],['about','info','من نحن'],['contact','mail','اتصل بنا'],['privacy','shield','سياسة الخصوصية'],['terms','doc','شروط الاستخدام']];
+var L=[['./','home','التطبيق'],['maktaba','book','المكتبة التربوية'],['hisab-al-ujra','calc','مساري المهني'],['akhbar','news','أخبار التعليم'],['about','info','من نحن'],['contact','mail','اتصل بنا'],['privacy','shield','سياسة الخصوصية'],['terms','doc','شروط الاستخدام']];
 /* ألوان كل صفحة */
 var P=APP?{ac:'#2d5fa8',ink:'#1c2a44',mu:'#5b6b86',ln:'#d9cfba'}
      :NEWS?{ac:'#a3241c',ink:'#3b1411',mu:'#7d6660',ln:'#e8cfc6'}
@@ -34,10 +34,14 @@ var st=document.createElement('style');st.textContent=css;document.head.appendCh
 var y=new Date().getFullYear();if(y<2026)y=2026;
 var f=document.createElement('footer');f.className='mft';
 f.innerHTML='<div class="dv"><i></i></div><nav aria-label="روابط الموقع">'+L.map(function(x){return '<a href="'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</nav>'+
-(APP?'<div class="ac"><button type="button" data-x="share">'+ic('share')+'شارك التطبيق</button><button type="button" data-x="rep">'+ic('chat')+'أبلغ عن مشكل أو اقترح</button></div>':'')+
+'<div class="ac"><button type="button" data-x="share">'+ic('share')+(APP?'شارك التطبيق':'شارك الصفحة')+'</button><button type="button" data-x="rep">'+ic('chat')+'أبلغ عن مشكل أو اقترح</button></div>'+
 '<div class="so"><a href="'+FB+'" target="_blank" rel="noopener" aria-label="صفحتنا على فيسبوك"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8z"/></svg></a></div>'+
-'<div class="cp">© '+y+' معين الأستاذ · مبادرة مستقلة، ليست تابعة للوزارة</div>';
-f.addEventListener('click',function(e){var b=e.target.closest('[data-x]');if(!b)return;var t=b.dataset.x=='share'?document.querySelector('.ftr [data-act=share]'):document.querySelector('#ct-app');if(t)t.click()});
+'<div class="cp">© '+y+' معين الأستاذ · مبادرة مستقلة</div>';
+f.addEventListener('click',function(e){var b=e.target.closest('[data-x]');if(!b)return;var t=b.dataset.x=='share'?document.querySelector('.ftr [data-act=share]'):document.querySelector('#ct-app');if(t){t.click();return}
+ if(b.dataset.x=='rep'){location.href='contact';return}
+ var u=location.href.split('#')[0],ti=document.title;
+ if(navigator.share){navigator.share({title:ti,url:u}).catch(function(){})}
+ else{window.open('https://wa.me/?text='+encodeURIComponent(ti+' '+u),'_blank','noopener')}});
 var old=document.querySelector('nav.ft');
 if(old){old.parentNode.insertBefore(f,old);old.remove()}
 else{var m=document.querySelector('main');(m||document.body).appendChild(f)}

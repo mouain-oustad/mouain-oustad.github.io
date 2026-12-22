@@ -7,10 +7,10 @@
 <meta property="og:description" content="احسب أجرتك الصافية كأستاذ(ة) بالتعليم الابتدائي أو الثانوي الإعدادي حسب الدرجة والرتبة والمنطقة والحالة العائلية والتعاضدية، مع سلّم الضريبة الجديد لقانون المالية 2027.">
 <meta property="og:type" content="website">
 <link rel="icon" href="./icon-192.png">
-<link rel="stylesheet" href="maqalat.css">
-<link rel="stylesheet" href="wj.css">
-<link rel="stylesheet" href="ujra.css">
-<link rel="stylesheet" href="tq.css">
+<link rel="stylesheet" href="maqalat.css?v=230">
+<link rel="stylesheet" href="wj.css?v=230">
+<link rel="stylesheet" href="ujra.css?v=230">
+<link rel="stylesheet" href="tq.css?v=230">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "حاسبة أجرة الأستاذ – معين الأستاذ", "url": "https://mouinoustad.com/hisab-al-ujra", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "ar", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "MAD"}, "description": "احسب أجرتك الصافية كأستاذ(ة) بالتعليم الابتدائي أو الثانوي الإعدادي حسب الدرجة والرتبة والمنطقة والحالة العائلية والتعاضدية، مع سلّم الضريبة الجديد لقانون المالية 2027."}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "لماذا يختلف الصافي عن ورقة أدائي؟", "acceptedAnswer": {"@type": "Answer", "text": "الحاسبة تقديرية: قد تختلف الأجرة الفعلية بسبب المنطقة أو اقتطاعات شخصية أو تعويضات مهام إضافية أو تسويات."}}, {"@type": "Question", "name": "ما الجديد في أجرة يناير 2027؟", "acceptedAnswer": {"@type": "Answer", "text": "ارتفاع الشطر المعفى من الضريبة على الدخل إلى 60 000 درهم سنويًا، والمصاريف المهنية إلى 45% في حدود 35 000 درهم."}}]}]</script>
 <meta property="og:url" content="https://mouinoustad.com/hisab-al-ujra">
 <meta property="og:image" content="https://mouinoustad.com/og-mouin.jpg">
@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="معين الأستاذ">
 <meta property="og:locale" content="ar_MA">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="rubik.css">
+<link rel="stylesheet" href="rubik.css?v=230">
 </head>
 <body class="u3-body">
 <main class="wj u3-page">
@@ -82,11 +82,14 @@
 <button type="button" class="u3-go" id="u-go">احسب</button>
 </div>
 <div class="u3-res" id="u-res" hidden>
+<div class="u3-bx yrs"><h3 class="y">أجرتك الصافية مع التخفيض الضريبي</h3><div class="u3-yr" id="u-yrs"></div><div class="u3-tkw"><span class="u3-tk" id="u-up"></span></div><p class="u3-old" id="u-old"></p></div>
 <div class="u3-who"><b id="u-pt"></b><span id="u-ps"></span></div>
-<div class="u3-net"><small>الأجرة الصافية الشهرية ابتداء من يناير 2027</small><b id="u-net"></b><span class="u3-tk" id="u-up"></span></div>
+<b id="u-net" hidden></b>
+
+
 <div class="u3-bx"><h3 class="p">المستحقات الشهرية<span id="u-tp"></span></h3><div id="u-plus"></div></div>
 <div class="u3-bx"><h3 class="m">الاقتطاعات الشهرية<span id="u-tm"></span></h3><div id="u-minus"></div></div>
-<div class="u3-bx yrs"><h3 class="y">أجرتك الصافية مع التخفيض الضريبي</h3><div class="u3-yr" id="u-yrs"></div><p class="u3-old" id="u-old"></p></div>
+
 <button type="button" class="u3-ed" id="u-edit">تعديل المعطيات</button>
 </div>
 <button type="button" class="u3-more" id="u-morebtn" aria-expanded="false" aria-controls="u-more"><span class="u3-arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><span>أفهم تفاصيل أجرتي</span></button>
@@ -115,8 +118,8 @@
 <p class="wj-note">الحاسبة تقدير غير رسمي مبني على المعطيات المنشورة: المرتب الأساسي والتعويضات حسب جداول الأجور المتداولة (ومنها salaire.e-tice.com)، وسلّم الضريبة حسب قانوني المالية 2025 و2027. لا تعوّض ورقة الأداء الرسمية، و«معين الأستاذ» ليس موقعًا تابعًا للوزارة.</p>
 </div>
 </main>
-<script src="ujra.js"></script>
-<script src="mq.js"></script>
-<script src="ft.js"></script>
+<script src="ujra.js?v=230"></script>
+<script src="mq.js?v=230"></script>
+<script src="ft.js?v=230"></script>
 <script>(function(){var b=document.getElementById("wj-copy");if(!b)return;b.onclick=function(){var u=location.href.split("#")[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.lastChild.textContent="تم النسخ ✓"},function(){prompt("انسخ الرابط:",u)})}})();</script>
 </body></html>

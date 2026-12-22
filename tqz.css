@@ -32,3 +32,9 @@
 .ln2.ok{color:#0e7a37;font-weight:800;background:#ecf8f0}.ln2.no{color:#0f7a60;font-weight:800;background:#fdecef}
 .tq-note{margin:12px 4px 0;font-size:12.5px;line-height:1.7;color:#5a4a50;background:rgba(255,255,255,.85);border-radius:14px;padding:10px 12px}
 .tqr .u3-r label{width:96px}
+
+/* خانة التاريخ بثلاث قوائم */
+.tq-ds{flex:1;display:flex;gap:6px;min-width:0;direction:rtl}
+.tq-ds select{flex:1;min-width:0;height:42px;border:1.5px solid rgba(0,0,0,.12);border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M0 0h10L5 7z' fill='%23667'/%3E%3C/svg%3E") no-repeat left 8px center;-webkit-appearance:none;appearance:none;padding:0 4px 0 18px;font-size:15px;font-weight:700;font-family:inherit;color:#14213d;text-align:center;text-align-last:center}
+.tq-ds select:nth-child(2){flex:1.6}
+.tq-ds select:nth-child(3){flex:1.3}

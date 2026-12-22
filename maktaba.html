@@ -14,9 +14,9 @@
 *{box-sizing:border-box}
 html,body{overflow-x:hidden}
 body{margin:0;color:var(--ink);font-family:"Noto Naskh Arabic",Tahoma,serif;font-size:17px;line-height:1.9;background-color:var(--bg);background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}
-body:before{content:"";position:fixed;top:0;bottom:0;right:44px;width:2px;background:var(--margin);pointer-events:none;z-index:0}
-.mk{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:12px 16px 34px}
-.mk-top{display:flex;justify-content:flex-start}
+body:before{content:"";position:fixed;top:0;bottom:0;inset-inline-start:max(14px,calc((100vw - 760px)/2 + 14px));width:2px;background:var(--margin);pointer-events:none;z-index:0}
+.mk{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:12px 32px 34px 16px}
+.mk-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px}.mk-rb{width:52px;height:52px;border-radius:50%;background:rgba(29,42,92,.08);display:flex;align-items:center;justify-content:center;color:var(--ink);border:0;cursor:pointer;text-decoration:none}.mk-rb svg{width:26px;height:26px}.mk-rb.h{width:48px;height:48px;border-radius:16px}
 .mk-home{display:inline-flex;align-items:center;gap:6px;font:700 15px Cairo,Tahoma,sans-serif;color:var(--ink);text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 14px;box-shadow:0 3px 10px rgba(29,58,138,.08)}
 .mk-hero{text-align:center;padding:10px 0 6px}
 .mk-ic{width:76px;height:76px;margin:0 auto;border-radius:22px;background:linear-gradient(135deg,#0f766e,#1d3a8a);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(29,58,138,.22)}
@@ -50,16 +50,17 @@ body:before{content:"";position:fixed;top:0;bottom:0;right:44px;width:2px;backgr
 <meta property="og:locale" content="ar_MA">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "المكتبة التربوية", "url": "https://mouinoustad.com/maktaba", "hasPart": [{"@type": "CollectionPage", "name": "مقالات تربوية", "url": "https://mouinoustad.com/maqalat"}, {"@type": "CollectionPage", "name": "وثائق جاهزة للتحميل", "url": "https://mouinoustad.com/wathaiq-jahiza"}]}</script>
-<link rel="stylesheet" href="rubik.css">
+<link rel="stylesheet" href="rubik.css?v=230">
 </head>
 <body>
 <main class="mk">
-<div class="mk-top"><a class="mk-home" href="./">→ الرئيسية</a></div>
+<div class="mk-top"><button type="button" class="mk-rb" aria-label="رجوع" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1)history.back();else location.href='./'"><svg viewBox="0 0 24 24" fill="none" stroke="#2d5fa8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a class="mk-rb h" href="./" aria-label="الرئيسية"><svg viewBox="0 0 24 24" fill="none" stroke="#2d5fa8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg></a></div>
 <div class="mk-hero"><div class="mk-ic"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kha1" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9eefb"/></linearGradient><linearGradient id="kha2" x1="0" x2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#f0b84a"/></linearGradient></defs><rect x="11" y="14" width="11" height="38" rx="2.5" fill="url(#kha1)"/><rect x="11" y="19" width="11" height="3" fill="#0f766e"/><rect x="11" y="44" width="11" height="3" fill="#0f766e"/><rect x="24" y="10" width="12" height="42" rx="2.5" fill="url(#kha2)"/><rect x="24" y="16" width="12" height="3" fill="#9a6a12"/><rect x="24" y="45" width="12" height="3" fill="#9a6a12"/><circle cx="30" cy="31" r="2.6" fill="#9a6a12"/><g transform="rotate(14 46 32)"><rect x="39" y="13" width="11" height="39" rx="2.5" fill="url(#kha1)"/><rect x="39" y="19" width="11" height="3" fill="#1d3a8a"/><rect x="39" y="44" width="11" height="3" fill="#1d3a8a"/></g><rect x="8" y="52" width="48" height="3.2" rx="1.6" fill="#ffd57a"/></svg></div>
 <h1>المكتبة التربوية</h1><p>شروحات تفهم بها، ووثائق تحمّلها</p></div>
 <div class="mk-q">ماذا تبحث عنه اليوم؟</div>
 <a class="mk-c" href="maqalat" style="--c:#0f766e;--g:linear-gradient(135deg,#0f766e,#1d3a8a)"><span class="mk-ai"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kab1" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9eefb"/></linearGradient></defs><path d="M32 19c-7-5-15-6-23-4v31c8-2 16-1 23 4z" fill="url(#kab1)"/><path d="M32 19c7-5 15-6 23-4v31c-8-2-16-1-23 4z" fill="#fff"/><path d="M32 19v31" stroke="#ffd57a" stroke-width="2.4"/><g stroke="#9fb6d8" stroke-width="2" stroke-linecap="round"><path d="M14 24c4-.7 8-.5 12 .7M14 30c4-.7 8-.5 12 .7M14 36c4-.7 8-.5 12 .7M38 24.7c4-1.2 8-1.4 12-.7M38 30.7c4-1.2 8-1.4 12-.7"/></g><path d="M44 34v14l3-2.4 3 2.4V34z" fill="#f0b84a"/><path d="M50 6l1.8 4.4L56 12l-4.2 1.6L50 18l-1.8-4.4L44 12l4.2-1.6z" fill="#ffd57a"/></svg></span><span class="mk-t"><b>مقالات تربوية<i class="mk-n">16</i></b><span>شروحات ونصائح عملية لتحضيرك وتدريسك</span></span><span class="mk-ch">‹</span></a>
 <a class="mk-c" href="wathaiq-jahiza" style="--c:#c9921f;--g:linear-gradient(135deg,#c08a26,#dba63c)"><span class="mk-ai"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8h20l10 10v36a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" fill="#fff"/><path d="M40 8v8a2 2 0 0 0 2 2h8z" fill="#f5e3b3"/><g stroke="#e4d6b4" stroke-width="2" stroke-linecap="round"><path d="M24 20h10M24 25h18"/></g><circle cx="34" cy="40" r="10" fill="#b8862a"/><path d="M34 34v10M30 40.5l4 4 4-4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mk-t"><b>وثائق جاهزة للتحميل<i class="mk-n">43</i></b><span>Word وPDF وExcel، تملؤها بيدك أو في الحاسوب</span></span><span class="mk-ch">‹</span></a>
-<nav class="mk-ft"><a href="./">التطبيق</a><a href="akhbar">أخبار التعليم</a><a href="about">من نحن</a><a href="contact">اتصل بنا</a><a href="privacy">سياسة الخصوصية</a></nav>
+<nav class="ft"></nav>
 </main>
+<script src="ft.js?v=230"></script>
 </body></html>

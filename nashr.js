@@ -16,12 +16,12 @@ window.KH_PAGE=function(n){
  return '<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'+
  '<title>'+esc(n.title)+' – معين الأستاذ</title>\n<meta name="description" content="'+esc(n.sum)+'">\n<link rel="canonical" href="'+u+'">\n'+
  '<meta property="og:title" content="'+esc(n.title)+'">\n<meta property="og:description" content="'+esc(n.sum)+'">\n'+(n.img?'<meta property="og:image" content="https://mouinoustad.com/'+esc(n.img)+'">\n':'')+'<meta property="og:type" content="article">\n'+
- '<link rel="icon" href="./icon-192.png">\n<meta name="theme-color" content="#a3241c">\n<link rel="stylesheet" href="akhbar.css">\n<link rel="stylesheet" href="rubik.css">\n<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'<\/script>\n</head>\n<body class="nw">\n'+
+ '<link rel="icon" href="./icon-192.png">\n<meta name="theme-color" content="#a3241c">\n<link rel="stylesheet" href="akhbar.css?v=222">\n<link rel="stylesheet" href="rubik.css?v=222">\n<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'<\/script>\n</head>\n<body class="nw">\n'+
  '<header class="nwh"><div class="r"><a class="hm" href="./" aria-label="الرئيسية">'+HOME+'</a><a class="tt" href="akhbar">أخبار التعليم</a><button class="bm" type="button" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button></div></header>\n'+
  '<main class="nwm"><article class="nwa">\n<h1>'+esc(n.title)+'</h1>\n<div class="meta">'+dAr(n.date)+(n.upd&&n.upd.slice(0,10)!=n.date.slice(0,10)?' · حُدّث في '+dAr(n.upd):'')+(n.cat?'<span class="cg">'+esc(n.cat)+'</span>':'')+'</div>\n'+
  '<p class="lead">'+esc(n.sum)+'</p>\n'+atHtml(n)+img+'\n'+body(n.txt)+'\n'+src+'\n</article>\n'+
  '<a class="nwcta" href="./">جهّز وثائقك في موقع معين الأستاذ<small>جذاذات، مذكرات، فروض، شبكات وتقارير</small></a>\n'+
- '<a class="nwback" href="akhbar">› كل أخبار التعليم</a>\n<nav class="ft"></nav>\n</main>\n<script src="mq.js"><\/script><script src="ft.js"><\/script>\n</body></html>\n'};
+ '<a class="nwback" href="akhbar">› كل أخبار التعليم</a>\n<nav class="ft"></nav>\n</main>\n<script src="mq.js?v=222"><\/script><script src="ft.js?v=222"><\/script>\n</body></html>\n'};
 /* الملفات والروابط */
 function attOf(n){var a=(n&&n.att||[]).map(function(x){return Object.assign({},x)});if(n&&n.pdf&&!a.length)a.push({t:n.pdfL||'تحميل الملف (PDF)',pdf:n.pdf,sz:n.pdfS||0});return a}
 function atRow(x){var d=document.createElement('div');d.className='ati';x=x||{};var isPdf=x.pdf?true:(x.url?false:true);

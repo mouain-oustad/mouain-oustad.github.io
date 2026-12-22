@@ -97,3 +97,8 @@ body.u3-body *{font-family:inherit;box-sizing:border-box}
 .u3-more[aria-expanded=true] .u3-arw{transform:rotate(180deg)}
 .tqr .u3-arw{background:rgba(90,16,41,.1)}
 .u3-more{direction:rtl}
+/* إطار السنوات أولًا */
+.u3-bx.yrs{margin-top:4px}
+.u3-res .u3-who{margin-top:10px}
+.u3-tkw{text-align:center;padding:0 12px 10px}
+.u3-tkw .u3-tk{display:inline-block;background:#ffd57a;color:#3a2600;border-radius:10px;padding:4px 12px;font-size:13px;font-weight:800}

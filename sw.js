@@ -1,5 +1,5 @@
 /* يعمل التطبيق دون إنترنت مع تحديث موثوق للنسخة المخزنة */
-const CACHE = 'mouin-v221';
+const CACHE = 'mouin-v230';
 const REM_CACHE = 'mouin-rem';
 const CORE = ['./', './manifest.webmanifest', './privacy', './about', './contact', './terms', './ft.js', './ministry-logo.jpg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const APP_URL = new URL('./index.html', self.registration.scope).href;
@@ -36,30 +36,32 @@ self.addEventListener('fetch', event => {
   if (/\/(akhbar\.json|nashr\.html|nashr\.js)$/.test(url.pathname)) return;
 
   if (req.mode === 'navigate' && url.origin === self.location.origin) {
-    const cachePromise = caches.open(CACHE);
-    const updatePromise = cachePromise.then(cache => refreshNavigation(req, cache));
-    /* التحديث يعمل في الخلفية؛ لا نربطه بزمن استجابة الصفحة المخزنة. */
-    event.waitUntil(updatePromise.then(() => undefined).catch(() => undefined));
+    /* الشبكة أولًا (حتى 3 ثوانٍ) ليرى الأستاذ آخر نسخة فورًا، ثم النسخة المخزنة عند انقطاع الاتصال */
     event.respondWith((async () => {
-      const cache = await cachePromise;
-      const cached = await cache.match(req)
-        || ((url.pathname === ROOT_PATH || url.pathname === APP_PATH) ? await cache.match(APP_URL) : null)
-        || ((url.pathname === ROOT_PATH || url.pathname === APP_PATH) ? await cache.match(new URL('./', self.registration.scope).href) : null);
-      if (cached) return cached.redirected ? clean(cached) : cached;
+      const cache = await caches.open(CACHE);
+      const net = refreshNavigation(req, cache);
       try {
-        return await updatePromise;
-      } catch (e) {
-        const fallback = (url.pathname === ROOT_PATH || url.pathname === APP_PATH) ? (await cache.match(APP_URL) || await cache.match(new URL('./', self.registration.scope).href)) : null;
-        if (fallback) return fallback;
-        return new Response('التطبيق غير متاح حالياً. اتصل بالإنترنت وافتح معين الأستاذ مرة أخرى.', {
-          status: 503,
-          headers: {'Content-Type': 'text/plain; charset=utf-8'}
-        });
+        const r = await Promise.race([net, new Promise((_, j) => setTimeout(() => j(new Error('slow')), 3000))]);
+        if (r && r.ok) return r;
+      } catch (e) {}
+      event.waitUntil(net.then(() => undefined).catch(() => undefined));
+      const cached = await cache.match(req)
+        || ((url.pathname === ROOT_PATH || url.pathname === APP_PATH) ? (await cache.match(APP_URL) || await cache.match(new URL('./', self.registration.scope).href)) : null);
+      if (cached) return cached.redirected ? clean(cached) : cached;
+      try { return await net; } catch (e) {
+        return new Response('التطبيق غير متاح حالياً. اتصل بالإنترنت وافتح معين الأستاذ مرة أخرى.', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
       }
     })());
     return;
   }
 
+  if (url.origin === self.location.origin && /\.(js|css|json)$/.test(url.pathname)) {
+    event.respondWith((async () => {
+      try { const r = await fetch(req, {cache: 'no-cache'}); if (r && r.ok) { try { (await caches.open(CACHE)).put(req, r.clone()); } catch (e) {} } return r; }
+      catch (e) { const hit = await caches.match(req); if (hit) return hit; throw e; }
+    })());
+    return;
+  }
   event.respondWith((async () => {
     const hit = await caches.match(req);
     if (hit) return hit;

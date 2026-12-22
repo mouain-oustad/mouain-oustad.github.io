@@ -87,6 +87,31 @@
     $('u-back').onclick = back; document.querySelectorAll('.u3-ed').forEach(function (b) { b.onclick = back; });
     var mb = $('u-morebtn'); if (mb) mb.onclick = function () { var m = $('u-more'), o = m.hidden; m.hidden = !o; this.setAttribute('aria-expanded', o); if (o) m.scrollIntoView({ behavior: 'smooth' }); };
   }
+
+  // ---------- خانة التاريخ: ثلاث قوائم (اليوم، الشهر، السنة) بدل تقويم المتصفح ----------
+  var DSYNC = [];
+  function dateSelects() {
+    var MO2 = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
+    var Y = new Date().getFullYear();
+    [].forEach.call(document.querySelectorAll('input[type=date]'), function (inp) {
+      var y0 = inp.id === 't-birth' ? 1950 : 1975, y1 = inp.id === 't-birth' ? Y - 18 : Y + 1;
+      var w = document.createElement('div'); w.className = 'tq-ds';
+      var dd = document.createElement('select'), mm = document.createElement('select'), yy = document.createElement('select');
+      dd.setAttribute('aria-label', 'اليوم'); mm.setAttribute('aria-label', 'الشهر'); yy.setAttribute('aria-label', 'السنة');
+      opt(dd, '', 'يوم'); for (var d = 1; d <= 31; d++) opt(dd, d, d);
+      opt(mm, '', 'شهر'); MO2.forEach(function (n, i) { opt(mm, i + 1, n); });
+      opt(yy, '', 'سنة'); for (var y = y1; y >= y0; y--) opt(yy, y, y);
+      w.appendChild(dd); w.appendChild(mm); w.appendChild(yy);
+      inp.type = 'hidden'; inp.parentNode.insertBefore(w, inp);
+      function out() {
+        var d = +dd.value, m = +mm.value, y = +yy.value;
+        if (d && m && y) { var last = new Date(y, m, 0).getDate(); if (d > last) { d = last; dd.value = d; } inp.value = y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); }
+        else inp.value = '';
+      }
+      dd.onchange = mm.onchange = yy.onchange = out;
+      DSYNC.push(function () { var p = (inp.value || '').split('-'); if (p.length === 3) { yy.value = +p[0]; mm.value = +p[1]; dd.value = +p[2]; } });
+    });
+  }
   function initTaqaud() {
     if (!$('t-birth')) return; initCommon();
     var GR = U.GRADES, g = $('t-grade'), r = $('t-rank');
@@ -177,5 +202,6 @@
       show($('q-res'));
     };
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initTaqaud(); initHaraka(); initTarqiya(); }); else { initTaqaud(); initHaraka(); initTarqiya(); }
+  function boot() { dateSelects(); initTaqaud(); initHaraka(); initTarqiya(); DSYNC.forEach(function (f) { f(); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })(typeof window !== 'undefined' ? window : this);
