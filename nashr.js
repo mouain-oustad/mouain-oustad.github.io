@@ -55,7 +55,7 @@ function errTxt(e){var m=String(e&&e.message||e);if(m.indexOf('ATT:')==0)return 
 function msg(t,k){var m=$('msg');m.textContent=t;m.className=k||''}
 var BASE=["", "akhbar", "maqalat", "terms", "khatatat-dhihniya", "jadhaza", "mudhakkira-yawmiya", "mulakhasat", "wathaiq-tarbawiya", "durus-riyada", "furud-imtihanat", "daam-muaalaja", "nuqat-dawra", "shabakat-kifayat", "taqarir-nataij", "taqarir-anshita", "laihat-talamidh", "malaf-ghiyab", "malaf-ustadh-sanawi", "tarl", "about", "contact", "privacy"];
 function smap(L){var d=new Date().toISOString().slice(0,10),u=BASE.map(function(p){return [p,d]}).concat(L.map(function(x){return [x.file.replace(/\.html$/,''),(x.upd||x.date).slice(0,10)]}));return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.map(function(x){return '<url><loc>https://mouinoustad.com/'+x[0]+'</loc><lastmod>'+x[1]+'</lastmod></url>'}).join('\n')+'\n</urlset>\n'}
-async function putMap(o,L){try{var g=await ghGet(o,'sitemap.xml');await ghPut(o,'sitemap.xml',b64t(smap(L)),g&&g.sha,'تحديث خريطة الموقع')}catch(e){}}
+async function putMap(o,L){/* خريطة الموقع يولّدها worker.js تلقائياً */}
 /* القائمة */
 var LIST=[];
 async function loadList(){try{var o=cfg();if(o.token){var g=await ghGet(o,'akhbar.json');LIST=g?JSON.parse(unb64(g.b64)):[]}else{var r=await fetch('akhbar.json?t='+Date.now(),{cache:'no-store'});LIST=r.ok?await r.json():[]}}catch(e){LIST=LIST||[]}draw()}
