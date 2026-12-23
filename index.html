@@ -2743,6 +2743,13 @@ function objNP(sub,c,t){var q=String(t||'').replace(/^م\s*\d\s*[:：]\s*/,'').r
   return 'أن يتحكم المتعلم في '+T+' وينفذه بشكل سليم مع احترام قواعد السلامة'}
  if(sub=='النشاط العلمي')return /[؟?]$/.test(q)?'أن يبحث المتعلم بالملاحظة والتجريب للإجابة عن: '+cut(q,70):pk(['أن يتعرف المتعلم '+T+' عن طريق الملاحظة والتجريب ويستنتج خصائصه','أن يتقصى المتعلم '+T+' ويصوغ فرضيات ويتحقق منها']);
  return ''}
+function phaseObj(y,L){y=String(y||'').trim();if(!/^(افتتاح الدرس|افتتاح الحصة|نمذجة|ممارسة موجهة|ممارسة مستقلة|اختتام)/.test(y))return '';
+  var d=(L||[]).filter(function(t){return /^درس اليوم\s*:/.test(t)})[0];d=d?'«'+String(d).replace(/^درس اليوم\s*:\s*/,'').trim()+'»':'درس اليوم';
+  if(/^افتتاح/.test(y))return 'تصحيح الواجب المنزلي وأنشطة تمهيدية تهيئ لـ'+d;
+  if(/^نمذجة/.test(y))return 'أن يلاحظ المتعلم خطوات '+d+' كما ينمذجها الأستاذ';
+  if(/^ممارسة موجهة/.test(y))return 'أن ينجز المتعلم أنشطة '+d+' بتوجيه من الأستاذ';
+  if(/^ممارسة مستقلة/.test(y))return 'أن يوظف المتعلم بمفرده ما تعلمه في '+d;
+  return 'أن يستحضر المتعلم ما تعلمه ويتعرف واجبه المنزلي'}
 function objFor(sub,c,t){t=String(t||'').replace(/^(درس اليوم|الدرس \d+)\s*[:：]\s*/,'').replace(/\s*\(\d\)$/,'').trim();if(/طلاق/.test((c||'')+' '+t)&&/نشاط اعتيادي|افتتاح|طلاق/.test(c||''))return 'أن يقرأ المتعلم فقرة بطلاقة واسترسال';if(/نشاط اعتيادي|افتتاح/.test(c||'')&&/^الطلاقة/.test(t))return 'أن يقرأ المتعلم فقرة بطلاقة واسترسال';var _n=objNP(sub,c,t);if(_n)return _n;var _v=objVar(sub,c,t);if(_v)return _v;
   if(!t||/^[….\s]+$/.test(t)||/^(نشاط اعتيادي|افتتاح)/.test(c||'')||/الدعم والتقوية|TaRL|^لا توجد حصة مستوردة/.test(t))return '';
   var k=(c||'')+' '+sub;
@@ -2782,7 +2789,7 @@ function memo(){var day=+$('m-day').value,slots=TT.days[day-1]||[];
       var LVN=['الأول','الثاني','الثالث','الرابع','الخامس','السادس'],tag='',mg=[],seenR=[];
       parts.forEach(function(x){var R=x.R;R.__pi=R.__pi||0;R.__nP=R.__nP||parts.filter(function(y){return y.R===R&&!y.lv}).length;x.oi=x.lv?-1:R.__pi++;x.nR=R.__nP;
         if(x.lv){var sm=String(x.t).match(/^.*حصة القسم المشترك\s+(.+?)\s*$/);if(sm)tag='قسم مشترك: '+sm[1].replace(/[:：]$/,'');else{var mm=String(x.t).match(/(الأول|الثاني|الثالث|الرابع|الخامس|السادس)/);tag=mm?'م '+(LVN.indexOf(mm[1])+1):''}return}
-        var tg=(R.s=='الدعم'||x.c=='الدعم')?'':tag,h=x.t.map(function(y,yi){var o=R.fr?'':sessObj(R,x)||'';if(!o)o=R.fr?'':objFor(R.s,x.c,y);return '<div>'+(tg?'<b>'+tg+':</b> ':'')+esc(y)+(o?'<div class="ob" style="font-size:.86em;color:#355;margin:1px 0 4px">◂ الهدف: '+esc(o)+'</div>':'')+'</div>'}).join('');
+        var tg=(R.s=='الدعم'||x.c=='الدعم')?'':tag,h=x.t.map(function(y,yi){var o=R.fr?'':sessObj(R,x)||'';if(!o)o=R.fr?'':phaseObj(y,x.t)||objFor(R.s,x.c,y);return '<div>'+(tg?'<b>'+tg+':</b> ':'')+esc(y)+(o?'<div class="ob" style="font-size:.86em;color:#355;margin:1px 0 4px">◂ الهدف: '+esc(o)+'</div>':'')+'</div>'}).join('');
         var k=R.s+'|'+x.c,ex=tg?mg.filter(function(m){return m.k==k})[0]:null;
         if(ex){ex.h+=h;return}
         mg.push({k:k,R:R,c:x.c,d:x.d,h:h,first:seenR.indexOf(R)<0});if(seenR.indexOf(R)<0)seenR.push(R)});
@@ -10848,7 +10855,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='250',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='251',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
@@ -10917,7 +10924,8 @@ function build(mm){
   var fm=foot&&txt(foot).match(/(\d+)\s*(دقيقة|min)/);if(fm)D=+fm[1];
   var n=arms.length,openT=D>=60?10:5,closeT=5,mid=Math.max(1,n-2),rest=Math.max(5,D-openT-closeT),each=Math.floor(rest/mid),extra=rest-each*mid;
   var U=fr?' min':' د';
-  var OBJ=flow?[].map.call(flow.querySelectorAll('li'),function(l){return txt(l)}).filter(function(x){return x.replace(/[:：]$/,'').length>2}):[];
+  var OBJ=[];[].forEach.call(mm.querySelectorAll(':scope > .flow'),function(f){[].forEach.call(f.querySelectorAll('li'),function(l){var x=txt(l);if(x.replace(/[:：]$/,'').length>2)OBJ.push(x)})});
+  var LT=(function(){var f=[].filter.call(mm.querySelectorAll(':scope > .flow'),function(x){return /درس اليوم/.test(txt(x))})[0];return f?txt(f).replace(/^.*?درس اليوم\s*[:：]\s*/,''):''})();
   function ioOf(a){var R=[];[].forEach.call(a.querySelectorAll('.io'),function(io){var sp=io.querySelector('span'),lb=txt(sp).replace(/[:：؟?]\s*$/,'');var L=[].map.call(io.querySelectorAll('li'),txt);if(!L.length){var c=io.cloneNode(true);var s2=c.querySelector('span');if(s2)s2.remove();var x=txt(c);if(x)L=[x]}R.push({l:lb,a:L})});return R}
   function pick(R,re){var o=[];R.forEach(function(r){if(re.test(r.l))o=o.concat(r.a)});return o}
   function cut2(t,m){t=String(t||'').trim();return t.length>m?t.slice(0,m-1).replace(/\s+\S*$/,'')+'…':t}
@@ -10949,10 +10957,16 @@ function build(mm){
       if(isClose){st.push('Rappel rapide de ce qui a été appris pendant la séance');if(!ev.length)ev=['estimer le taux de maîtrise à partir de la pratique autonome.'];st.push('Évaluation : '+ev[0])}
       if(pg)st.push(pg);
     }else{
-      if(isOpen)title='افتتاح الحصة وتحدي الطلاقة';
+      var isAr=/العربية/.test(subj);
+      if(isOpen&&isAr)title='افتتاح الحصة وتحدي الطلاقة';
       else if(sub&&title.indexOf(sub)<0&&sub.length<70&&!isClose)title+=': '+sub;
       var rd=pick(R,/نص الطلاقة|نص/),te=pick(R,/أنا أفعل/),we=pick(R,/نحن نفعل/),yo=pick(R,/أنت تفعل/),q=pick(R,/أسئلة/),ex=pick(R,/تمارين/),ln=pick(R,/ماذا تعلم/),hw=pick(R,/الواجب/);
-      if(isOpen){
+      if(isOpen&&!isAr){
+        goal='يصحح المتعلمون الواجب المنزلي وينجزون أنشطة تمهيدية تهيئهم لدرس اليوم.';
+        st.push('يرحب الأستاذ بالمتعلمين ويقدم موضوع درس اليوم');
+        if(sub)st.push('الأنشطة: '+cut2(sub,110));
+        te.concat(we,yo).slice(0,3).forEach(function(x){var y=res(x);if(y)st.push(y)});
+      }else if(isOpen){
         var o0=OBJ.length?(function(){for(var j=0;j<OBJ.length;j++)if(/طلاق/.test(OBJ[j])){used[j]=1;return 1}return 0})():0;
         goal='يقرأ المتعلمون فقرة بطلاقة ودقة، ويشاركون في تحدي الطلاقة.';
         st.push('يرحب الأستاذ بالمتعلمين، ويذكّر بشروط الحصول على نجمة السلوك الجيد');
@@ -10967,7 +10981,9 @@ function build(mm){
         st.push('يقدّر الأستاذ نسبة التحكم في هدف الدرس انطلاقا من الممارسة المستقلة، ويسجلها في صفحة اليوم من المذكرة');
       }else{
         var ob=bestObj(title+' '+sub,i);
-        goal=ob?objV(ob):(sub?'يشتغل المتعلمون على: '+sub+'.':'');
+        goal=ob?objV(ob):'';
+        if(!goal&&!isAr&&LT){var Q='«'+LT+'»';if(/نمذجة/.test(title))goal='يلاحظ المتعلمون الأستاذ وهو ينمذج خطوات '+Q+' ويتعرفونها.';else if(/موجهة/.test(title))goal='ينجز المتعلمون أنشطة '+Q+' بتوجيه من الأستاذ مع تصحيح جماعي.';else if(/مستقلة/.test(title))goal='يوظف كل متعلم بمفرده ما تعلمه في '+Q+'.'}
+        if(!goal)goal=sub?'يشتغل المتعلمون على: '+sub+'.':'';
         te.slice(0,2).concat(we.slice(0,2),yo.slice(0,2)).forEach(function(x){var y=res(x);if(y&&st.indexOf(y)<0)st.push(y)});
         if(q.length)st.push('يجيب المتعلمون عن الأسئلة: '+cut2(q.slice(0,3).join(' '),120));
         if(ex.length)st.push('ينجز المتعلمون التمارين'+(pg?' '+pg.replace(/[()]/g,''):'')+': '+cut2(ex.slice(0,4).join(' – '),110));
