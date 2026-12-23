@@ -4,7 +4,7 @@ const ASSETLINKS = [{
   target: {
     namespace: "android_app",
     package_name: "com.mouinoustad.app",
-    sha256_cert_fingerprints: ["39:82:FD:DC:EF:B1:A5:33:E8:E1:EA:38:A8:EC:FE:44:34:FD:5A:0C:80:91:F7:DE:7A:87:E8:C3:5F:7A:EE:35"]
+    sha256_cert_fingerprints: ["39:82:FD:DC:EF:B1:A5:33:E8:E1:EA:38:A8:EC:FE:44:34:FD:5A:0C:80:91:F7:DE:7A:87:E8:C3:5F:7A:EE:35","64:60:51:55:43:89:7C:D4:69:67:8F:94:37:E1:EE:1D:4F:69:DD:7B:A9:2B:E2:E5:1F:B1:B1:11:FB:A8:67:2D"]
   }
 }];
 
