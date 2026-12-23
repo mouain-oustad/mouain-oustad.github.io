@@ -15,13 +15,14 @@ var I={
   nws:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 16h3"/>',
   back:'<path d="M9 6l6 6-6 6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};function ic(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(I[k]||'')+'</svg>'}
 var P=location.pathname.replace(/^\/|\.html$/g,'')||'index',B=document.body;
-var LIB={maqalat:'مقالات تربوية','wathaiq-jahiza':'وثائق جاهزة للتحميل',furudi:'فروضي'},CAR={'hisab-al-ujra':'حاسبة الأجرة',taqaudi:'تقاعدي','nuqat-haraka':'نقط الحركة',tarqiya:'نقط الترقية'};
+var LIB={maqalat:'مقالات تربوية','wathaiq-jahiza':'وثائق جاهزة للتحميل',furudi:'فروضي',mulakhasati:'ملخصاتي'},CAR={'hisab-al-ujra':'حاسبة الأجرة',taqaudi:'تقاعدي','nuqat-haraka':'نقط الحركة',tarqiya:'نقط الترقية'};
 var grp='',sub='';
 if(P=='akhbar'||/^khabar/.test(P))grp='nws';
 else if(CAR[P]){grp='car';sub=P}
 else if(P=='maktaba')grp='lib';
 else if(P=='maqalat'||B.classList.contains('mza')){grp='lib';sub='maqalat'}
 else if(P=='furudi'||/^fard-/.test(P)){grp='lib';sub='furudi'}
+else if(P=='mulakhasati'||/^mulakhas-/.test(P)){grp='lib';sub='mulakhasati'}
 else if(P=='wathaiq-jahiza'||/^tahmil-/.test(P)||document.querySelector('main.wj')){grp='lib';sub='wathaiq-jahiza'}
 if(!document.querySelector('main'))B.classList.add('pl');
 var SC={p:[['prep','التحضير'],['eval','التقويم والدعم'],['rep','النتائج والتقارير'],['tarl','بوابة TaRL'],['cls','قسمي']],n:[['prep','التحضير'],['eval','التقويم والدعم'],['rep','النتائج والتقارير'],['cls','قسمي']]};
