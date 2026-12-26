@@ -2538,7 +2538,10 @@ Object.keys(FD).forEach(function(k){var lv=LV[k],one=k=='L1'||k=='L2',C=one?['Or
 var TEACH=['اللغة العربية','اللغة الفرنسية','الرياضيات','النشاط العلمي','التربية الإسلامية','التاريخ','الجغرافيا','التربية المدنية','التربية الفنية','التربية البدنية','اللغة الأمازيغية'],TT_SUBJ=TEACH.concat(['استراحة','الدعم','أخرى']);
 function subjMap(s){return ['التاريخ','الجغرافيا','التربية المدنية'].indexOf(s)>-1?{s:'الاجتماعيات',c:s}:{s:s}}
 var TT={days:[[],[],[],[],[],[]],info:{},classes:[{n:'',lv:'الرابع ابتدائي'}],subs:TEACH.slice()};try{var _t=JSON.parse(localStorage.getItem('muh.tt')||'null');if(_t&&_t.days){TT=_t;TT.classes=TT.classes||[{n:TT.info['class']||'',lv:TT.info['m-lv']||'الرابع ابتدائي'}];TT.subs=TT.subs||TEACH.slice();var mig=function(L){var i=L.indexOf('الاجتماعيات');if(i>-1)L.splice(i,1,'التاريخ','الجغرافيا','التربية المدنية');return L};TT.subs=mig(TT.subs);TT.days.forEach(function(D){D.forEach(function(r){if(r.s=='الاجتماعيات')r.s='التاريخ'})})}}catch(e){}
-function ttSave(){try{localStorage.setItem('muh.tt',JSON.stringify(TT))}catch(e){}}window.T12TT=function(){return TT};
+function ntm(t){var m=/^(\d{1,2}):(\d{2})/.exec(t||'');if(!m)return t;var h=+m[1];if(h>=1&&h<=7)h+=12;return (h<10?'0':'')+h+':'+m[2]}
+function ttNorm(){try{(TT.days||[]).forEach(function(d){(d||[]).forEach(function(r){if(r){r.f=ntm(r.f);r.t=ntm(r.t)}})});(TT.periods||[]).forEach(function(p){if(p){p.f=ntm(p.f);p.t=ntm(p.t)}})}catch(e){}}
+document.addEventListener('change',function(e){var x=e.target;if(x&&x.type=='time'&&x.value){var v=ntm(x.value);if(v!==x.value)x.value=v}},true);
+function ttSave(){ttNorm();try{localStorage.setItem('muh.tt',JSON.stringify(TT))}catch(e){}}window.T12TT=function(){return TT};
 /* التبويب والواجهة */
 $('tabs').insertAdjacentHTML('beforeend','<button role="tab" aria-selected="false" data-t="m" id="tab-m" style="display:none">المذكرة اليومية</button>');
 document.querySelector('.bar').insertAdjacentHTML('beforebegin','<section class="panel" id="p-m"><div class="form">'+
@@ -2622,9 +2625,9 @@ function memoData(day){var K=function(r){return (+r.c||0)+'|'+r.s},cnt={},tot={}
   TT.days.forEach(function(D){D.forEach(function(r){if(r.s!='استراحة')tot[K(r)]=(tot[K(r)]||0)+1})});
   for(var d=0;d<day-1;d++)TT.days[d].forEach(function(r){cnt[K(r)]=(cnt[K(r)]||0)+1});
   var P=+$('m-ph').value,w=+$('m-wk').value,miss=[],blocks=[],bk=null,nosh=[];
-  var skip=[];(TT.days[day-1]||[]).slice().sort(function(a,b){return (a.f||'').localeCompare(b.f||'')}).filter(function(r){if(r.s=='التربية البدنية')return false;var ok=memoOK(r.s);if(!ok&&skip.indexOf(r.s)<0)skip.push(r.s);return ok}).forEach(function(r){
+  var skip=[];(ttNorm(),TT.days[day-1]||[]).slice().sort(function(a,b){return tm(ntm(a.f))-tm(ntm(b.f))}).filter(function(r){if(r.s=='التربية البدنية')return false;var ok=memoOK(r.s);if(!ok&&skip.indexOf(r.s)<0)skip.push(r.s);return ok}).forEach(function(r){
     if(r.s=='استراحة'){blocks.push({brk:1,f:r.f,t:r.t,d:tmins(r.f,r.t)});bk=null;return}
-    var c=+r.c||0;if(!bk||bk.c!==c){bk={c:c,rows:[],f:r.f,t:r.t};blocks.push(bk)}bk.t=r.t;
+    var c=+r.c||0,pi=pIdx(r.f);if(!bk||bk.c!==c||bk.pi!==pi||tm(r.f)>tm(bk.t)){bk={c:c,pi:pi,rows:[],f:r.f,t:r.t};blocks.push(bk)}bk.t=r.t;
     var kk=K(r);cnt[kk]=(cnt[kk]||0)+1;var k=cnt[kk],cl=TT.classes[c]||TT.classes[0],baseSub=subjMap(r.s).s;
     /* ملفات الوزارة مفهرسة باليوم الفعلي (1..6)، لا بعدد مرات ظهور المادة في جدول الأستاذ. */
     var official=SESS[sKey(baseSub,cl.lv,P,w,day)]||null;
@@ -2991,8 +2994,9 @@ var _dmF=dailyMap;dailyMap=function(){_dmF.apply(this,arguments);try{frFix()}cat
 /* ===== أوقات الفترات (بداية ونهاية كل فترة كما تعتمدها المؤسسة) ===== */
 function tm(t){if(!t)return -1;var x=t.split(':');return +x[0]*60+ +x[1]}
 function defPeriods(){return [{f:'08:00',t:'10:05'},{f:'10:15',t:'12:20'},{f:'',t:''},{f:'',t:''}]}
+function pIdx(t){var x=tm(ntm(t)),P=TT.periods||[];for(var i=0;i<P.length;i++){var p=P[i];if(p&&p.f&&p.t&&x>=tm(p.f)-5&&x<tm(p.t))return i}return -1}
 function snapPeriods(blocks){var PR=(TT.periods||[]).filter(function(p){return p.f&&p.t});if(!PR.length)return blocks;
-  var out=[];blocks.forEach(function(B){if(B.brk)return;var b=tm(B.f),best=null,bd=46;PR.forEach(function(p){var d=Math.abs(tm(p.f)-b);if(d<bd){bd=d;best=p}});if(best){B.f=best.f;B.t=best.t}
+  var out=[];blocks.forEach(function(B){if(B.brk)return;var b=tm(B.f),best=null,bd=46;PR.forEach(function(p){var d=Math.abs(tm(p.f)-b);if(d<bd){bd=d;best=p}});if(best&&Math.abs(tm(best.t)-tm(B.t))<=10){B.f=best.f;B.t=best.t}
     var prev=out.length?out[out.length-1]:null;if(prev&&tm(B.f)>tm(prev.t)){var gap=tm(B.f)-tm(prev.t);if(gap<=20)out.push({brk:1,f:prev.t,t:B.f,d:gap})}out.push(B)});
   return out}
 (function(){var box=$('bk-box')||document.querySelector('.tt-imp');if(!box)return;
@@ -4489,7 +4493,7 @@ try{ttRender()}catch(e){}
 /* 3) المذكرة: درس المكوّن من التوزيع */
 var _sc=slotContent,queue=null;
 function reg(){return typeof mode!='undefined'&&mode!='p'}
-function rowsOf(day){return (TT.days[day-1]||[]).slice().sort(function(a,b){return (a.f||'').localeCompare(b.f||'')}).filter(function(r){return r.s!='التربية البدنية'&&r.s!='استراحة'&&memoOK(r.s)})}
+function rowsOf(day){return (ttNorm(),TT.days[day-1]||[]).slice().sort(function(a,b){return tm(ntm(a.f))-tm(ntm(b.f))}).filter(function(r){return r.s!='التربية البدنية'&&r.s!='استراحة'&&memoOK(r.s)})}
 slotContent=function(s0,lv,P,w,k,n){var r=queue&&queue.length?queue.shift():null;
  if(!reg()||!r||!r.k||!CAT[s0])return _sc.apply(this,arguments);
  var wn=+$('m-wn').value,day=+$('m-day').value,cnt=0,tot=0,same=function(x){return x.s==r.s&&(+x.c||0)==(+r.c||0)&&x.k==r.k};
@@ -4527,8 +4531,7 @@ function FRAME(h,t){return '<div style="border:2px solid #555;border-radius:12px
 /* جدول ربط: صف علوي وصف سفلي مع نقط للربط */
 function LINK(top,bot,fs){var n=Math.max(top.length,bot.length),w=Math.floor(100/n);
  return '<table class="plain" style="width:100%;border:0;margin:6px 0;table-layout:fixed"><tr>'+top.map(function(x){return '<td style="border:0;text-align:center;width:'+w+'%;font-size:'+(fs||22)+'px">'+x+'<div style="font-size:18px;color:#c0392b">•</div></td>'}).join('')+'</tr><tr><td colspan="'+n+'" style="border:0;height:30px"></td></tr><tr>'+bot.map(function(x){return '<td style="border:0;text-align:center"><div style="font-size:18px;color:#c0392b">•</div>'+x+'</td>'}).join('')+'</tr></table>'}
-function TF(items,fr){return '<div style="font-size:15px">'+items.map(function(x,i){return '<div style="margin:6px 0;line-height:1.9">'+(i+1)+'. '+E(x)+' &nbsp;<span style="white-space:nowrap">'+(items.join('').length%2?'⬜ صحيح &nbsp; ⬜ خطأ':'(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)')+'</span></div>'}).join('')+'</div>'}
-function STRIP(s){return String(s).replace(/[ً-ْٰـ]/g,'')}
+function TF(items,fr){var lab=fr===1?'⬜ Vrai &nbsp; ⬜ Faux':fr===0?'⬜ صحيح &nbsp; ⬜ خطأ':'(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)';return '<div style="font-size:15px"'+(fr===1?' dir="ltr"':'')+'>'+items.map(function(x,i){return '<div style="margin:6px 0;line-height:1.9">'+(i+1)+'. '+E(x)+' &nbsp;<span style="white-space:nowrap">'+lab+'</span></div>'}).join('')+'</div>'} function STRIP(s){return String(s).replace(/[ً-ْٰـ]/g,'')}
 function lessonsUpTo(A,L){var mx=0;L.forEach(function(x){var w=parseInt(x.w,10)||0;if(w>mx)mx=w});return A.filter(function(x){return (parseInt(x.w,10)||0)<=mx})}
 function has(L,re){return L.some(function(x){return re.test((x.t||'')+' '+(x.c||'')+' '+(x.u||''))})}
 /* ---------- رسوم بسيطة للتلوين والتزيين (SVG) ---------- */
@@ -5945,7 +5948,7 @@ function arT56(c){var lv=c.lv,v5=lv==L5,r=RNG(c.seed),key=[],h='',n=0,TT=(arExtr
  n++;h+=EX(n,'أَخْتارُ الْعُنْوانَ الْمُناسِبَ لِلنَّصِّ وَأُحيطُهُ بِدائِرَةٍ',1,CHIPS(TO));key.push('التمرين '+n+': «'+STRIP(T.t)+'».');
  n++;h+=EX(n,'أُجيبُ عَنِ السُّؤالَيْنِ',4,T.q.map(function(x,i){return '<div style="margin:4px 0;font-size:16px">'+(i+1)+'. '+x[0]+'</div>'+DOTS(1,26)}).join(''));key.push('التمرين '+n+': '+T.q.map(function(x){return STRIP(x[0])+' ← '+x[1]}).join(' | ')+' (نقطتان لكل جواب).');
  if(v5){var sy=T.syn[Math.floor(r()*T.syn.length)];n++;h+=EX(n,'أُحيطُ بِدائِرَةٍ مُرادِفَ الْكَلِمَةِ',1,'<div style="font-size:16px"><b>'+sy[0]+'</b> = '+CHIPS(SH(r,sy.slice(1)))+'</div>');key.push('التمرين '+n+': '+STRIP(sy[0])+' = '+STRIP(sy[1])+'.')}
- else{var tf=SH(r,T.tf);n++;h+=EX(n,'أُجيبُ بِـ«صَحيحٍ» أَوْ «خَطَإٍ»',1.5,TF(tf.map(function(x){return x[0]})));key.push('التمرين '+n+': '+tf.map(function(x){return STRIP(x[0])+' ← '+(x[1]?'صحيح':'خطأ')}).join(' | ')+' (0,5 لكل جواب).')}
+ else{var tf=SH(r,T.tf);n++;h+=EX(n,'أُجيبُ بِـ«صَحيحٍ» أَوْ «خَطَإٍ»',1.5,TF(tf.map(function(x){return x[0]}),0));key.push('التمرين '+n+': '+tf.map(function(x){return STRIP(x[0])+' ← '+(x[1]?'صحيح':'خطأ')}).join(' | ')+' (0,5 لكل جواب).')}
  var an=SH(r,T.ant).slice(0,2);n++;h+=EX(n,'آتي بِضِدِّ الْكَلِمَتَيْنِ التّالِيَتَيْنِ',2,'<div style="font-size:17px">'+an.map(function(x){return x[0]+' ≠ ……………'}).join(' &nbsp;&nbsp;&nbsp; ')+'</div>');key.push('التمرين '+n+': '+an.map(function(x){return STRIP(x[0])+' ≠ '+x[1]}).join(' | ')+'.');
  if(v5){var sp=SH(r,T.sp).slice(0,2);n++;h+=EX(n,'آتي بِمُفْرَدِ الْكَلِمَتَيْنِ التّالِيَتَيْنِ',2,'<div style="font-size:17px">'+sp.map(function(x){return x[0]+': ……………'}).join(' &nbsp;&nbsp;&nbsp; ')+'</div>');key.push('التمرين '+n+': '+sp.map(function(x){return STRIP(x[0])+' ← '+x[1]}).join(' | ')+'.')}
  else{n++;h+=EX(n,'أَسْتَخْرِجُ مِنَ النَّصِّ مُرادِفَ الْكَلِماتِ التّالِيَةِ',1.5,'<div style="font-size:17px">'+T.s6.map(function(x){return x[0]+' = ……………'}).join(' &nbsp;&nbsp;&nbsp; ')+'</div>');key.push('التمرين '+n+': '+T.s6.map(function(x){return STRIP(x[0])+' = '+x[1]}).join(' | ')+' (0,5 لكل كلمة).')}
@@ -10856,7 +10859,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='253',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='254',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
@@ -11742,13 +11745,13 @@ FT['التربية الفنية|الخامس ابتدائي']=a56;FT['الترب
   var w=document.createElement('div');w.id='dsk-gate';w.innerHTML=h;
   var gb=main.querySelector('.gate-box');main.insertBefore(w,gb||main.firstChild);
   w.querySelectorAll('.hs').forEach(function(b){b.onclick=function(){var c=document.querySelector('.choice[data-m="'+b.dataset.m+'"]');if(c)c.click();window.scrollTo(0,0)}});
-  try{fetch('akhbar.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).then(function(L){
+  try{fetch('akhbar.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(L){
    L=(L||[]).slice().sort(function(a,b){return new Date(b.date)-new Date(a.date)});
    if(L[0]&&Date.now()-new Date(L[0].date)<3*864e5){var nb=document.getElementById('dg-new');if(nb)nb.hidden=false}
    var box=document.getElementById('dg-news');if(!box)return;
    box.innerHTML=L.slice(0,3).map(function(n){var href=String(n.file||'').replace(/\.html$/,'');
     return '<a class="n" href="'+esc(href)+'"><span class="th">'+(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy" onerror="this.remove()">':'')+S('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>','#fff')+'</span><span><span class="cat">'+esc(n.cat&&n.cat!='أخرى'?n.cat:'مستجدات')+'</span><b>'+esc(n.title)+'</b><small>'+ago(n.date)+'</small></span></a>'}).join('')||'<p style="color:#8f97ab">لا توجد أخبار حالياً.</p>'
-  }).catch(function(){})}catch(e){}
+  }).catch(function(){var box=document.getElementById('dg-news');if(box)box.innerHTML='<p style="color:#7a4b00;background:#fff4e5;border-radius:12px;padding:12px 14px;font-weight:700">📡 لا يوجد اتصال بالإنترنت. تعذّر تحميل الأخبار.</p>'})}catch(e){}
  }
  // بطاقة التطبيق في الشريط الجانبي
  function rapp(){var r=document.getElementById('dsk-rail');if(!r||r.querySelector('.rapp'))return;var f=r.querySelector('.rf');if(!f)return;
