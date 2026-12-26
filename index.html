@@ -10859,7 +10859,7 @@ var L=document.querySelectorAll('#ct-app');if(!L.length)return;
 [].forEach.call(L,function(a){a.style.display='';a.setAttribute('aria-label','أبلغ عن مشكل أو اقترح');
 a.lastChild&&a.lastChild.nodeType==3&&a.lastChild.textContent.trim()&&(a.lastChild.textContent='أبلغ عن مشكل أو اقترح');if(!/أبلغ/.test(a.textContent.replace('أبلغ عن مشكل أو اقترح','')) &&!/أبلغ/.test(a.textContent)){a.appendChild(document.createTextNode('أبلغ عن مشكل أو اقترح'))}});
 function go(){
- var m='',v='255',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
+ var m='',v='256',ua=navigator.userAgent,dv=/iPhone|iPad/.test(ua)?'آيفون':/Android/.test(ua)?'أندرويد':'حاسوب';
  try{m=localStorage.getItem('muh.mode')==='p'?'المدرسة الرائدة':'العادي'}catch(e){}
  var t='السلام عليكم،\nأريد الإبلاغ عن مشكل / اقتراح في «معين الأستاذ»:\n\n\n\n(النسخة '+v+' – الوضع: '+m+' – الجهاز: '+dv+')';
  [].forEach.call(L,function(a){a.href='https://wa.me/212666434909?text='+encodeURIComponent(t)})}
@@ -11883,5 +11883,143 @@ FT['التربية الفنية|الخامس ابتدائي']=a56;FT['الترب
 
 
 
+<script id="cov256">
+/* v256: ضمان تغطية كل الدروس المختارة في الفروض (العربية، الفرنسية، الإسلامية، العلمي، الاجتماعيات، الفنية) */
+(function(){
+var FT=window.FTPL;if(!FT)return;
+var SUBJ=['اللغة العربية','اللغة الفرنسية','التربية الإسلامية','النشاط العلمي','الاجتماعيات','التربية الفنية'];
+var SKIP=/^(القراءة|قراءة|Lecture|التعبير|الكتابة|الخط|Écriture|Production|Graphisme|Récitation|Poésie|Communication|Oral|التواصل|الاستماع|المحفوظات|الإنتاج)/i;
+var GEN=/تطبيقات|دعم|تصفية|مشروع|تقويم|استثمار|مراجعة|Révision|Évaluation|Projet|Soutien/i;
+function nrm(t){return String(t||'').replace(/<[^>]+>/g,' ').replace(/[\u064B-\u0652\u0670ـ]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase()}
+function core(x){var t=String(x.t||'').replace(/\s*\(أ\d+\)$/,'');return t}
+function words(t){return nrm(t).split(/[\s،,:;–\-()«»"'’./]+/).filter(function(w){return w.length>3&&!/^(الدرس|درس|اسبوع|الاسبوع|les|des|une|dans|avec|pour)$/.test(w)})}
+function covered(t,T){var w=words(t);if(!w.length)return null;return w.some(function(x){return T.indexOf(x)>-1})}
+function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function D(n){var o='';for(var i=0;i<(n||1);i++)o+='<div style="border-bottom:1px dotted #777;height:26px"></div>';return o}
+function pick(a,s){return a[Math.abs(s)%a.length]}
+/* ===== بنك الظواهر اللغوية (العربية) ===== */
+var AR=[
+[/الشمسية والقمرية/,'أصنف الكلمات حسب نوع «ال»: الشمس – القمر – النهر – الباب – السماء – الكتاب.<br>الشمسية: ……………… القمرية: ………………','الشمسية: الشمس، النهر، السماء | القمرية: القمر، الباب، الكتاب'],
+[/لام التعريف بعد لام/,'أدخل لام الجر على الكلمات وأكتبها: الليل ← ……… &nbsp; اللعب ← ……… &nbsp; المدرسة ← ………','لليل | للعب | للمدرسة'],
+[/الفعل والفاعل/,'أستخرج الفعل والفاعل: «قرأ التلميذ الدرس». الفعل: ……… الفاعل: ………','الفعل: قرأ | الفاعل: التلميذ'],
+[/أقسام الكلمة/,'أصنف الكلمات: كتب – قلم – في – يلعب – بيت – على.<br>اسم: ……… فعل: ……… حرف: ………','اسم: قلم، بيت | فعل: كتب، يلعب | حرف: في، على'],
+[/المفرد المذكر والمؤنث|هذا،? ?هذه|الجنس والعدد|المذكر والمؤنث/,'أضع «هذا» أو «هذه»: ……… بنت مجتهدة. ……… ولد نشيط. ……… شجرة عالية.','هذه | هذا | هذه'],
+[/المثنى/,'أحول إلى المثنى: هذا تلميذ ← ………………… &nbsp; هذه وردة ← …………………','هذان تلميذان | هاتان وردتان'],
+[/الجمع|جمع التكسير|المفرد والجمع/,'أكتب الجمع: كتاب ← ……… &nbsp; معلم ← ……… &nbsp; معلمة ← ………','كتب | معلمون | معلمات'],
+[/الجملة الفعلية/,'أحول الجملة الاسمية إلى جملة فعلية: «الطفل يلعب في الحديقة» ← …………………………','يلعب الطفل في الحديقة'],
+[/الجملة الاسمية|المبتدأ والخبر/,'أعين المبتدأ والخبر: «الجو جميل». المبتدأ: ……… الخبر: ………','المبتدأ: الجو | الخبر: جميل'],
+[/النعت/,'أكمل بنعت مناسب: رأيت حديقة ……… &nbsp; اشتريت كتابا ………','جميلة | مفيدا (تقبل الإجابات المناسبة)'],
+[/التعجب/,'أتعجب من جمال الحديقة: …………………………','ما أجمل الحديقة!'],
+[/الاستفهام/,'أكون سؤالا مناسبا للجواب: «ذهبت إلى السوق صباحا» ← …………………………؟','متى ذهبت إلى السوق؟'],
+[/النفي|المنفية/,'أنفي الجملة: «يلعب أحمد بالكرة» ← …………………………','لا يلعب أحمد بالكرة'],
+[/الضمائر|ضمائر/,'أضع الضمير المناسب (هو – هي – هم): ……… يدرس. ……… تكتب. ……… يلعبون.','هو | هي | هم'],
+[/الفعل وأزمنته|الماضي|المضارع|الأمر/,'أصرف الفعل «كتب» في: الماضي ……… المضارع ……… الأمر ………','كتب | يكتب | اكتب'],
+[/اللازم والفعل المتعدي|اللازم والمتعدي/,'أميز الفعل اللازم من المتعدي: «نام الطفل» ……… «قرأ الطفل القصة» ………','نام: لازم | قرأ: متعد'],
+[/النواسخ الحرفية|إن وأخواتها/,'أدخل «إن» على الجملة وأغير ما يلزم: «الجو بارد» ← …………………………','إن الجو بارد'],
+[/كان وأخواتها|النواسخ الفعلية/,'أدخل «كان» على الجملة وأغير ما يلزم: «الجو بارد» ← …………………………','كان الجو باردا'],
+[/النكرة والمعرفة/,'أعرف الكلمات بـ«ال»: كتاب ← ……… &nbsp; ولد ← ……… ثم أعرف «قلم» بالإضافة: ………','الكتاب | الولد | قلم أحمد'],
+[/الأسماء الموصولة|الاسم الموصول/,'أكمل باسم موصول مناسب (الذي – التي – الذين): جاء التلميذ ……… نجح. هذه البنت ……… فازت. هؤلاء ……… حضروا.','الذي | التي | الذين'],
+[/العطف/,'أكمل بحرف عطف مناسب (و – ف – ثم): دخل المعلم ……… التلاميذ. أكلت ……… شربت.','و/ف/ثم حسب المعنى'],
+[/المجرد والمزيد/,'أميز المجرد من المزيد: كتب – استخرج – جلس – تعلم.<br>مجرد: ……… مزيد: ………','مجرد: كتب، جلس | مزيد: استخرج، تعلم'],
+[/الصحيح والمعتل/,'أصنف الأفعال: كتب – قال – دعا – جلس.<br>صحيح: ……… معتل: ………','صحيح: كتب، جلس | معتل: قال، دعا'],
+[/الناقص/,'أصرف الفعل «دعا» مع: أنا ……… هم ……… أنت ………','دعوت | دعوا | دعوت'],
+[/همزتا الوصل والقطع|همزة الوصل|همزة القطع/,'أصنف الكلمات: أحمد – اسم – أكل – استمع.<br>همزة قطع: ……… همزة وصل: ………','قطع: أحمد، أكل | وصل: اسم، استمع'],
+[/الميزان الصرفي/,'أزن الكلمات: كتب ← ……… &nbsp; يلعب ← ……… &nbsp; مكتوب ← ………','فعل | يفعل | مفعول'],
+[/الأسماء الخمسة/,'أضبط آخر «أبو» حسب موقعها: جاء أب… أحمد. رأيت أب… أحمد. سلمت على أب… أحمد.','أبو | أبا | أبي'],
+[/التاء المربوطة|التاء المبسوطة|التاء/,'أكمل بالتاء المناسبة (ة/ت): مدرس… – بن… – شجر… – ذهب…','مدرسة – بنت – شجرة – ذهبت'],
+[/الألف اللينة|الألف/,'أكمل بالألف المناسبة (ا/ى): عص… – مش… – سع… – هد…','عصا – مشى – سعى – هدى'],
+[/الهمزة المتوسطة|الهمزة المتطرفة|الهمزة/,'أكتب الهمزة في مكانها المناسب: س…ال – ب…ر – م…من','سؤال – بئر – مؤمن'],
+[/المد/,'أكتب كلمتين فيهما مد بالألف وكلمتين فيهما مد بالواو: ……………………','مثال: باب، نار | نور، سور'],
+[/التنوين/,'أنون آخر الكلمات: كتاب… – ولد… – شجرة…','كتابٌ/كتابًا – ولدٌ – شجرةٌ'],
+[/الشدة/,'أضع الشدة في مكانها: علم المعلم التلميذ – الشمس – السماء','علّم – المعلّم – الشّمس – السّماء'],
+[/[اأ-ي] ?- ?[اأ-ي]|الحرفين|رسم الحرف/,'أكتب كلمتين تبدآن بكل حرف من حرفي الدرس: ……………………','تقبل الكلمات الصحيحة'],
+[/حروف الجر|الجار والمجرور/,'أستخرج الجار والمجرور: «ذهبت إلى المدرسة صباحا» ← …………………','إلى المدرسة'],
+[/المفعول به/,'أعين المفعول به: «شرب الطفل الحليب» ← ………','الحليب'],
+[/الحال/,'أكمل بحال مناسبة: جاء التلميذ ……… &nbsp; رجع الفلاح ………','مسرعا | متعبا (تقبل الإجابات المناسبة)'],
+[/الظرف|ظرف الزمان|ظرف المكان/,'أستخرج الظرف ونوعه: «جلست تحت الشجرة صباحا» ← ………','تحت: ظرف مكان | صباحا: ظرف زمان'],
+[/أسماء الإشارة|اسم الإشارة/,'أكمل باسم إشارة مناسب: ……… كتاب. ……… حديقة. ……… تلاميذ.','هذا | هذه | هؤلاء']
+];
+/* ===== Banque de langue (français) ===== */
+var FRB=[
+[/GNS|GV|groupe nominal sujet/i,'Je souligne le GNS et j’entoure le GV : « Le petit chat boit du lait. »','GNS : Le petit chat | GV : boit du lait'],
+[/infinitif|3 groupes|groupes/i,'Je classe les verbes selon leur groupe : chanter – finir – prendre – jouer.<br>1er : ……… 2e : ……… 3e : ………','1er : chanter, jouer | 2e : finir | 3e : prendre'],
+[/où \/ ou|ou \/ où/i,'Je complète par « où » ou « ou » : Tu veux du thé ……… du lait ? ……… habites-tu ?','ou | Où'],
+[/a \/ à|à \/ a/i,'Je complète par « a » ou « à » : Il ……… un vélo. Je vais ……… l’école.','a | à'],
+[/et \/ est|est \/ et/i,'Je complète par « et » ou « est » : Le ciel ……… bleu ……… beau.','est | et'],
+[/noms et les déterminants|déterminants/i,'Je souligne les déterminants : « Le garçon mange une pomme et des dattes. »','Le – une – des'],
+[/impératif/i,'Je conjugue à l’impératif (2e personne du singulier) : faire ← ……… ; prendre ← ……… ; venir ← ………','fais | prends | viens'],
+[/ga, go, gu|ge, gi|gy/i,'Je complète par « g » ou « gu » : une ……itare ; un ……âteau ; une ……irafe','guitare | gâteau | girafe'],
+[/ca, co, cu|ce, ci|ç/i,'Je complète par « c » ou « ç » : un gar……on ; une le……on ; un ……inéma','garçon | leçon | cinéma'],
+[/possessifs/i,'Je complète par un adjectif possessif : C’est le livre de Ali : c’est ……… livre. Ce sont mes crayons : ce sont ……… crayons.','son | mes'],
+[/démonstratifs/i,'Je complète par ce, cet, cette ou ces : ……… arbre ; ……… fille ; ……… livres','cet | cette | ces'],
+[/ordre alphabétique/i,'Je range dans l’ordre alphabétique : soleil – arbre – maison – fleur.','arbre – fleur – maison – soleil'],
+[/accents/i,'Je mets l’accent qui convient : un elève ; la fenetre ; une regle','un élève ; la fenêtre ; une règle'],
+[/article du dictionnaire|dictionnaire/i,'Dans un dictionnaire, je cherche le mot « école ». J’écris sa nature et une définition : ………………','nom féminin ; établissement où l’on apprend'],
+[/conjonctions de coordination/i,'Je complète par une conjonction de coordination (mais, ou, et, donc, car) : Il pleut, ……… je prends mon parapluie.','donc'],
+[/suffixes/i,'Je forme un mot avec un suffixe : jardin ← ……… ; laver ← ………','jardinier | lavage'],
+[/préfixes/i,'Je forme le contraire avec un préfixe : possible ← ……… ; content ← ………','impossible | mécontent'],
+[/pronoms démonstratifs/i,'Je remplace le groupe souligné par un pronom démonstratif : « Je préfère <u>ce livre</u>. » ← ………','celui-ci / celui-là'],
+[/pronoms personnels/i,'Je remplace par un pronom personnel : « Sara et Ali jouent. » ← ……… jouent.','Ils'],
+[/homonymes/i,'Je complète par l’homonyme qui convient (mer / mère) : La ……… prépare le repas. Nous nageons dans la ……….','mère | mer'],
+[/synonymes/i,'J’écris un synonyme : content ← ……… ; rapide ← ………','heureux | vite/prompt'],
+[/antonymes|contraires/i,'J’écris le contraire : grand ← ……… ; ouvrir ← ………','petit | fermer'],
+[/épithète|attribut/i,'Je souligne l’adjectif et je dis s’il est épithète ou attribut : « La maison blanche est grande. »','blanche : épithète | grande : attribut'],
+[/accord de l’adjectif|accord de l'adjectif|adjectif qualificatif/i,'J’accorde l’adjectif : une robe (joli) ……… ; des garçons (gentil) ………','jolie | gentils'],
+[/gentilés/i,'J’écris le gentilé : Maroc ← ……… ; Rabat ← ……… ; France ← ………','Marocain | Rabatais/Rbati | Français'],
+[/peu, peux|peux et peut/i,'Je complète par peu, peux ou peut : Je ……… venir. Il ……… nager. Il mange ……….','peux | peut | peu'],
+[/comparaison|comparatif/i,'Je complète la comparaison : Le lion est ……… fort ……… le chat.','plus … que'],
+[/voix active|voix passive/i,'Je mets à la voix passive : « Le chat mange la souris. » ← ………','La souris est mangée par le chat.'],
+[/passé composé/i,'Je conjugue au passé composé : jouer (nous) ← ……… ; aller (elle) ← ………','nous avons joué | elle est allée'],
+[/futur/i,'Je conjugue au futur : finir (tu) ← ……… ; être (ils) ← ………','tu finiras | ils seront'],
+[/imparfait/i,'Je conjugue à l’imparfait : chanter (je) ← ……… ; avoir (nous) ← ………','je chantais | nous avions'],
+[/présent/i,'Je conjugue au présent : aller (je) ← ……… ; faire (vous) ← ………','je vais | vous faites'],
+[/singulier|pluriel/i,'J’écris au pluriel : un cheval ← ……… ; un journal ← ……… ; un bijou ← ………','des chevaux | des journaux | des bijoux'],
+[/genre et le nombre|masculin|féminin/i,'J’écris au féminin : un acteur ← ……… ; un voisin ← ………','une actrice | une voisine'],
+[/phrase interrogative|interrogative/i,'Je transforme en phrase interrogative : « Tu aimes le sport. » ← ………','Aimes-tu le sport ? / Est-ce que tu aimes le sport ?'],
+[/phrase négative|négative|négation/i,'Je mets à la forme négative : « Il mange une pomme. » ← ………','Il ne mange pas de pomme.'],
+[/types de phrases|ponctuation/i,'Je mets la ponctuation qui convient : Quel beau jardin ___ Où vas-tu ___ Je lis ___','! | ? | .'],
+[/complément|COD|COI/i,'Je souligne le complément d’objet : « Sami lit un conte. »','un conte'],
+[/adverbe/i,'Je forme l’adverbe : lent ← ……… ; rapide ← ………','lentement | rapidement']
+];
+function langItem(bank,t){for(var i=0;i<bank.length;i++)if(bank[i][0].test(t))return {q:bank[i][1],k:bank[i][2]};return null}
+/* ===== أسئلة من ملخصات الدروس (الإسلامية، العلمي، الاجتماعيات) ===== */
+function sumItem(sb,lv,t,seed){var A=(window.SUM||{})[sb+'|'+lv]||[],K=window.SUMK||{},T=nrm(t);
+ for(var i=0;i<A.length;i++){var x=A[i];if(nrm(x.t)==T||nrm(x.t).indexOf(T)>-1||T.indexOf(nrm(x.t))>-1){var kd=K[sb+'|'+lv+'#'+i];
+  if(kd&&kd.length){var p=kd[Math.abs(seed)%kd.length];return {q:'أشرح بأسلوبي ما يلي من درس «'+E(x.t)+'»: <b>'+E(p[0])+'</b>'+D(1),k:p[0]+': '+p[1]}}
+  var b=(x.b||[]).map(function(s){return String(s).replace(/^[-–•]\s*/,'')}).filter(function(s){return s.length>15});
+  if(b.length)return {q:'أذكر فكرة أساسية من درس «'+E(x.t)+'».'+D(1),k:b[0]}}}
+ return null}
+function artItem(t){var c=(t.split(':')[0]||'').trim(),n=E(t.split(':').slice(1).join(':').replace(/\s*\(أ\d+\)$/,'').trim());
+ if(/التشكيل/.test(c))return {q:'في درس التشكيل «'+n+'»: أذكر الأدوات والمواد التي استعملتها، وأصف عملي الفني في جملتين.'+D(2),k:'تقبل الإجابات المرتبطة بالأدوات والألوان والتقنية المستعملة'};
+ if(/الموسيقي|الموسيقى/.test(c))return {q:'أذكر موضوع أنشودة / درس «'+n+'» وما تعلمته منه في الإيقاع أو الأداء.'+D(1),k:'تقبل الإجابات المرتبطة بموضوع الدرس والإيقاع'};
+ if(/المسرح/.test(c))return {q:'في درس المسرح «'+n+'»: أذكر ما قمت به (الدور، الحركة، الصوت) وما تعلمته.'+D(1),k:'تقبل الإجابات المرتبطة بالأداء المسرحي'};
+ return {q:'أذكر ما تعلمته في درس «'+n+'».'+D(1),k:'تقبل الإجابات المرتبطة بالدرس'}}
+function itemFor(c,x,seed){var t=core(x),sb=c.s,full=(x.c?x.c+': ':'')+t;
+ if(sb=='اللغة العربية')return langItem(AR,full);
+ if(sb=='اللغة الفرنسية'){var o=langItem(FRB,full);return o?{q:o.q,k:o.k,fr:1}:null}
+ if(sb=='التربية الفنية')return artItem(full);
+ return sumItem(sb,c.lv,t,seed)||{q:'أذكر فكرة أساسية تعلمتها في درس «'+E(t)+'».'+D(1),k:'تقبل الإجابات المرتبطة بمضمون الدرس'}}
+/* ===== إعادة توزيع النقط ===== */
+var RX=/(<span style="font-weight:400;font-size:13px">\()([^<]+?)(\)<\/span><\/h3>)/g;
+function pv(s){s=String(s).trim();if(s=='نقطة واحدة')return 1;if(s=='نقطتان')return 2;var m=/([\d]+(?:[.,]\d+)?)/.exec(s);return m?+m[1].replace(',','.'):NaN}
+function NQ(p,fr){if(fr)return String(p).replace('.',',')+(p==1?' pt':' pts');return p==1?'نقطة واحدة':p==2?'نقطتان':String(p).replace('.',',')+' نقط'}
+function rescale(html,P,fr){var ps=[];html.replace(RX,function(a,b,c){ps.push(pv(c));return a});if(!ps.length||ps.some(isNaN))return null;
+ var tot=ps.reduce(function(a,b){return a+b},0),tgt=tot-P;if(tgt<ps.length*0.5)return null;var f=tgt/tot,np=ps.map(function(p){return Math.max(0.5,Math.round(p*f*2)/2)}),s=np.reduce(function(a,b){return a+b},0),i=np.indexOf(Math.max.apply(0,np));np[i]=Math.round((np[i]+tgt-s)*2)/2;
+ var k=0;return html.replace(RX,function(a,b,c,d){return b+NQ(np[k++],fr)+d})}
+function wrap(sb,lv){var key=sb+'|'+lv,orig=FT[key];if(!orig||orig.__cov)return;
+ var w=function(c){var R=orig.apply(this,arguments);try{if(!R||!R.html||!c||!c.L)return R;var T=nrm(R.html+' '+(R.key||[]).join(' ')),miss=[];
+  c.L.forEach(function(x){var t=core(x),full=(x.c?x.c+': ':'')+t;if(SKIP.test(full.trim())||SKIP.test((x.c||'').trim())||GEN.test(t))return;var cv=covered(t,T);if(cv===false||(cv===null&&(sb=='اللغة العربية'||sb=='اللغة الفرنسية')))miss.push(x)});
+  if(!miss.length)return R;var its=[],dbg=[],seed=(c.seed||1);miss.forEach(function(x,i){var o=itemFor(c,x,seed+i*7);if(o){var lb=E(core(x).split(':').pop().replace(/\s*\(أ\d+\)$/,'').trim());if(o.q.indexOf('«')<0)o.q='<span style="font-size:12px;color:#666">['+lb+']</span> '+o.q;its.push(o)}else dbg.push('noitem:'+core(x))});
+  if(!its.length){window.__covdbg=dbg;return R}its=its.slice(0,16);var fr=!!R.fr||sb=='اللغة الفرنسية',P=Math.min(3,Math.max(1.5,Math.round(its.length*0.75*2)/2)),nh=rescale(R.html,P,fr);if(nh==null){window.__covdbg=dbg.concat(['rescale-fail']);return R}window.__covdbg=dbg;
+  var n=(nh.match(RX)||[]).length+1,body=its.map(function(o,i){return '<div style="font-size:16px;line-height:2;margin:5px 0"'+(fr?' dir="ltr"':'')+'><b>'+(i+1)+'.</b> '+o.q+'</div>'}).join('');
+  var hd=fr?'Exercice '+n+' : Je réponds':'التمرين '+n+': أجيب عن الأسئلة المرتبطة بالدروس المقوَّمة';
+  R.html=nh+'<div class="exblk" style="break-inside:avoid;page-break-inside:avoid"><h3 class="rph3" style="break-after:avoid;page-break-after:avoid">'+hd+' <span style="font-weight:400;font-size:13px">('+NQ(P,fr)+')</span></h3>'+body+'</div>';
+  R.key=(R.key||[]).concat([(fr?'Ex. '+n+' : ':'التمرين '+n+': ')+its.map(function(o,i){return (i+1)+') '+o.k}).join(' – ')+'.']);
+ }catch(e){try{console.error(e)}catch(x){}}return R};w.__cov=1;FT[key]=w}
+function all(){['الأول ابتدائي','الثاني ابتدائي','الثالث ابتدائي','الرابع ابتدائي','الخامس ابتدائي','السادس ابتدائي'].forEach(function(lv){SUBJ.forEach(function(sb){wrap(sb,lv)})})}
+all();setTimeout(all,0);window.addEventListener('load',all);
+window.T12COV={covered:covered,nrm:nrm,AR:AR,FRB:FRB};
+})();
+</script>
 </body>
 </html>
