@@ -147,3 +147,15 @@ body.thn.cu{--c1:#1d2a4a;--c2:#f3efe4;--h1:#c9a34a;--h2:#f1d58a}
 @media print{main.tu{min-height:0!important;height:auto!important;padding:0!important}html,body{margin:0!important;padding:0!important;min-height:0!important}}
 .td-gr th,.td-gr td{height:50px}.tp .th-st td{height:36mm}
 .td-inf .tip{background:#fff8e6;border:1px solid #f0dfae;border-radius:10px;padding:8px 12px;margin-top:10px}
+@media(min-width:1100px){
+ body.thn main.tu{max-width:1240px!important;margin:0 auto!important;padding:0 32px 60px!important}
+ .tu-hero{margin:8px 0 18px;padding:40px 50px!important}.thn .tu-hero h1{font-size:46px}
+ .tu-cy,.tu-mk,.tu-rd,.tu-list,.tu-ex,.tu-chips,.tu-sec,.tu-br,.tu-faq,.tu-x,.tu-tabs{margin-left:0!important;margin-right:0!important}
+ .tu-mk{grid-template-columns:repeat(3,1fr)}.tu-rd{grid-template-columns:repeat(6,1fr)}.tu-cy{grid-template-columns:1fr 1fr}
+ .tu-c{padding:28px 26px;min-height:170px}.tu-c b{font-size:30px}
+ .tu-h2{margin:30px 0 14px}.tu-cat{margin:18px 0 8px}
+ #thn-app,#thd-app{margin:14px 0!important}
+ body.thn #thd-app{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+ body.thn #thd-app .td-ready{position:sticky;top:96px;margin:0}
+ body.thn #thd-app .th-prev{grid-column:2;grid-row:1}
+}

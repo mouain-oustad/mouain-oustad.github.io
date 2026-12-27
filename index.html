@@ -11678,7 +11678,7 @@ FT['التربية الفنية|الخامس ابتدائي']=a56;FT['الترب
  #dsk-rail .g1.nw .ic{background:#d63a2f}
 }
 @media (min-width:1100px) and (max-width:1280px){.dsk-ph svg.il{width:240px}}
-</style>
+\n #dsk-rail .g1 .ic.pg{color:#fff}#dsk-rail .g1 .ic.thw{background:linear-gradient(135deg,#c9a34a,#f1d58a)}#dsk-rail .g1 .ic.hyt{background:linear-gradient(135deg,#0b6b4f,#2bc48a)}#dsk-rail .g1 .ic.idr{background:linear-gradient(135deg,#14306b,#3b6fd8);box-shadow:0 0 0 1px rgba(255,255,255,.2)}\n #dsk-rail .g1 .nb.gd{background:#c9a34a;color:#1b1405}\n</style>
 <script>
 (function(){
  var ORD=['prep','eval','rep','tarl','cls'],last='';
@@ -11693,7 +11693,7 @@ FT['التربية الفنية|الخامس ابتدائي']=a56;FT['الترب
   lib:'<path d="M4 19V5a2 2 0 0 1 2-2h3v18H6a2 2 0 0 1-2-2z"/><path d="M9 3h4v18H9z"/><path d="m14 4 3.5-1 3 16-3.5 1z"/>',
   car:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v6"/>',
   nws:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 16h3"/>',
-  back:'<path d="M9 6l6 6-6 6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+  back:'<path d="M9 6l6 6-6 6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',hyt:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 4l3 4 3-4 3 4 3-4 3 4 3-4"/><path d="M8 17v4M16 17v4"/>',idr:'<path d="M12 3 3 8v2h18V8z"/><path d="M5 12v6M10 12v6M14 12v6M19 12v6M3 21h18"/>',thw:'<path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5"/><path d="M22 9v6"/>'};
  function ic(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(I[k]||'')+'</svg>'}
  function q(x){return document.querySelector(x)}
  function M(){var b=document.body;if(b.classList.contains('gate'))return '';return (typeof mode!='undefined'&&mode)||(b.classList.contains('pio')?'p':'n')}
@@ -11720,9 +11720,10 @@ FT['التربية الفنية|الخامس ابتدائي']=a56;FT['الترب
    if(op){h+='<div class="rsub">';secs(x[0]).forEach(function(s){var on=sec==s.id;h+='<button type="button" class="g2'+(on?' on':'')+'" data-m="'+x[0]+'" data-s="'+s.id+'"><span class="ic">'+ic(s.id)+'</span>'+esc(s.t)+'</button>';
     if(on)tl.forEach(function(t,i){h+='<button type="button" class="g3'+(t===sel?' on':'')+'" data-i="'+i+'">'+esc(t.textContent.trim())+'</button>'})});h+='</div>'}
    h+='</div>'});
+  h+='<hr><div class="lab">البوابات</div>';h+='<div class="g"><a class="g1'+(false?' on':'')+'" href="thanawi"><span class="ic pg thw">'+ic('thw')+'</span>الثانوي<span class="nb gd">جديد</span></a><div class="rsub"><a class="g3" href="thanawi-idadi">الثانوي الإعدادي</a><a class="g3" href="thanawi-taahili">الثانوي التأهيلي</a><a class="g3" href="thanawi#ready">وثائق الثانوي الجاهزة</a></div></div>';h+='<div class="g"><a class="g1'+(false?' on':'')+'" href="hayat-madrasiya"><span class="ic pg hyt">'+ic('hyt')+'</span>الحياة المدرسية</a></div>';h+='<div class="g"><a class="g1'+(false?' on':'')+'" href="wathaiq-idariya"><span class="ic pg idr">'+ic('idr')+'</span>الوثائق الإدارية</a></div>';
   h+='<hr><div class="lab">الموارد</div>';
   h+='<div class="g"><a class="g1 nw" href="akhbar"><span class="ic">'+ic('nws')+'</span>أخبار التعليم<span class="nb">جديد</span></a></div>';
-  h+='<div class="g"><a class="g1" href="maktaba"><span class="ic">'+ic('lib')+'</span>المكتبة التربوية</a><div class="rsub"><a class="g3" href="maqalat">مقالات تربوية</a><a class="g3" href="wathaiq-jahiza">وثائق جاهزة للتحميل</a><a class="g3" href="hayat-madrasiya">الحياة المدرسية</a><a class="g3" href="furudi">فروضي</a><a class="g3" href="mulakhasati">ملخصاتي</a></div></div>';
+  h+='<div class="g"><a class="g1" href="maktaba"><span class="ic">'+ic('lib')+'</span>المكتبة التربوية</a><div class="rsub"><a class="g3" href="maqalat">مقالات تربوية</a><a class="g3" href="wathaiq-jahiza">وثائق جاهزة للتحميل</a><a class="g3" href="furudi">فروضي</a><a class="g3" href="mulakhasati">ملخصاتي</a></div></div>';
   h+='<div class="g"><a class="g1" href="hisab-al-ujra"><span class="ic">'+ic('car')+'</span>مساري المهني</a><div class="rsub"><a class="g3" href="hisab-al-ujra">حاسبة الأجرة</a><a class="g3" href="taqaudi">تقاعدي</a><a class="g3" href="nuqat-haraka">نقط الحركة</a><a class="g3" href="tarqiya">نقط الترقية</a></div></div>';
   h+='</div><div class="rf"><span>مبادرة مستقلة</span><span><a href="contact">اتصل بنا</a> · <a href="about">من نحن</a></span></div>';
   r.innerHTML=h;
@@ -11849,6 +11850,30 @@ FT['التربية الفنية|الخامس ابتدائي']=a56;FT['الترب
  #dsk-gate .doc small{color:var(--mute,#5e6a85);font:600 13px Cairo,sans-serif}
  #dsk-gate .gap{height:30px}
 }
+
+/* v264: بينتو أزرق وذهبي */
+@media (min-width:1100px){
+ #dsk-gate .hx{background:none!important;box-shadow:none!important;padding:0!important;display:grid;grid-template-columns:1.55fr 1fr;grid-template-areas:"hh bv" "hh gs" "sch sch" "res res";gap:18px;border-radius:0!important;overflow:visible!important;color:#14203d}
+ #dsk-gate .hx::before{display:none}
+ #dsk-gate .hh{grid-area:hh;background:#fff;border:1px solid #ebe6d9;border-radius:28px;padding:38px 40px;flex-direction:column;align-items:flex-start;justify-content:center;box-shadow:0 20px 40px -30px rgba(15,42,95,.35)}
+ #dsk-gate .hh h1{color:#111827!important;font-size:42px!important;line-height:1.35!important}#dsk-gate .hh h1 em{background:linear-gradient(90deg,#1d4ed8,#c9a34a);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-style:normal}
+ #dsk-gate .hh .lead{color:#4b5563!important}
+ #dsk-gate .hh .pill{background:#fff8e6!important;color:#8a6a12!important;border:1px solid #f0dfae!important}#dsk-gate .hh .pill b{background:#c9a34a!important;color:#1b1405!important}
+ #dsk-gate .today{background:#f6f3ea!important;color:#14203d!important;border:1px solid #ebe3cc!important}#dsk-gate .today small,#dsk-gate .today strong{color:#14203d!important}#dsk-gate .today .d{background:linear-gradient(135deg,#c9a34a,#e9c46a)!important}
+ #dsk-gate .bv{grid-area:bv;position:relative;min-height:250px;border-radius:28px;overflow:hidden;background:linear-gradient(135deg,#0f2a5f,#1d4ed8)}
+ #dsk-gate .bv:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:-60px;bottom:-110px;background:radial-gradient(rgba(201,163,74,.45),transparent 65%)}
+ #dsk-gate .bv .pp{position:absolute;width:140px;height:190px;background:#fff;border-radius:8px;box-shadow:0 20px 30px -14px rgba(0,0,0,.5);padding:12px;display:flex;flex-direction:column;gap:7px}
+ #dsk-gate .bv .pp i{height:6px;border-radius:3px;background:#ece8de}#dsk-gate .bv .pp i.h{height:11px;width:60%;margin:0 auto 4px;background:#0f2a5f}#dsk-gate .bv .pp i.t{height:62px;background:repeating-linear-gradient(180deg,#fff 0 12px,#e6e1d4 12px 13px);border:1px solid #e6e1d4}
+ #dsk-gate .bv .p1{right:34px;top:34px;transform:rotate(6deg)}#dsk-gate .bv .p2{right:150px;top:56px;transform:rotate(-5deg)}
+ #dsk-gate .bv .ph{position:absolute;left:36px;top:26px;width:118px;height:236px;border-radius:22px;background:#0b1530;padding:6px;transform:rotate(-6deg);box-shadow:0 24px 34px -16px rgba(0,0,0,.6)}#dsk-gate .bv .ph span{display:block;height:100%;border-radius:17px;background:linear-gradient(180deg,#c9a34a 0 20%,#fbfaf6 20%)}
+ #dsk-gate .gs{grid-area:gs;border-radius:28px;background:linear-gradient(135deg,#c9a34a,#e9c46a);color:#1b1405;padding:26px 30px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;box-shadow:0 18px 30px -20px rgba(160,124,34,.8);transition:transform .2s}
+ #dsk-gate .gs:hover{transform:translateY(-2px)}#dsk-gate .gs b{font:800 25px Cairo,sans-serif}#dsk-gate .gs small{font:700 14px Cairo,sans-serif;opacity:.8;margin-top:4px}
+ #dsk-gate .sch{grid-area:sch;margin-top:0!important;background:linear-gradient(135deg,#0f2a5f,#132f6b);border-radius:28px;padding:22px}
+ #dsk-gate .res{grid-area:res;margin-top:0!important}
+ #dsk-gate .res .rc{border-top:3px solid #c9a34a!important}
+ #dsk-gate>section.hx{margin:26px 36px 0!important}#dsk-gate .res{padding:0}
+ #dsk-gate .bv .ph{top:40px;height:220px}
+}
 </style>
 <script>
 (function(){
@@ -11865,6 +11890,7 @@ FT['التربية الفنية|الخامس ابتدائي']=a56;FT['الترب
    '<a class="pill" href="mulakhasati"><b>جديد</b>ملخصاتي: ملخصات جاهزة لكل المستويات والمواد</a>'+
    '<h1>'+gr+' أستاذ، <em>ماذا نحضّر اليوم؟</em></h1><p class="lead">اختر نوع مؤسستك لتظهر لك الأدوات المناسبة.</p></div>'+
    '<div class="today"><div class="d"><i>'+MO[now.getMonth()]+'</i><b>'+now.getDate()+'</b></div><div><small>اليوم</small><strong>'+DY[now.getDay()]+' '+now.getDate()+' '+MO[now.getMonth()]+'</strong><small>حصص جديدة تصل كل أسبوع</small></div></div></div>'+
+   '<div class="bv" aria-hidden="true"><span class="pp p1"><i class="h"></i><i></i><i></i><i class="t"></i><i></i></span><span class="pp p2"><i class="h"></i><i></i><i class="t"></i><i></i><i></i></span><span class="ph"><span></span></span></div>'+'<a class="gs" href="thanawi"><b>⚡ أنشئ وثيقتك في 10 ثوانٍ</b><small>من ملف مسار أو بمعلوماتك · PDF وWord</small></a>'+
    '<div class="sch">'+
    '<button type="button" class="hs p" data-m="p"><span class="gl"></span><span class="ico">'+S('<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M5 9l2 2M19 9l-2 2"/>','#ffd877')+'</span><span class="tx"><h3>المدرسة الرائدة</h3><p>خطاطات ذهنية وجذاذات وفق التدريس الصريح</p><span class="chips"><span>خطاطات ذهنية</span><span>التقويم والدعم</span></span></span><span class="arw">'+S(AR,'#16306b')+'</span></button>'+
    '<button type="button" class="hs n" data-m="n"><span class="gl"></span><span class="ico">'+S('<path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zm0 0v14"/>','#fff')+'</span><span class="tx"><h3>المدرسة العادية</h3><p>جذاذات بمراحل الحصة المعتادة ومذكرة يومية</p><span class="chips"><span>جذاذات</span><span>المذكرة اليومية</span><span>التوزيع</span></span></span><span class="arw">'+S(AR,'#2447a8')+'</span></button></div>'+
@@ -11872,6 +11898,9 @@ FT['التربية الفنية|الخامس ابتدائي']=a56;FT['الترب
    '<a class="rc" href="maktaba"><span class="ic" style="background:linear-gradient(135deg,#1b6f86,#14866d)">'+S('<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15-3.5 1z"/>','#fff')+'</span><span><b>المكتبة التربوية</b><small>مقالات · وثائق · فروضي · ملخصاتي</small></span></a>'+
    '<a class="rc" href="hisab-al-ujra"><span class="ic" style="background:linear-gradient(135deg,#14866d,#2bb38f)">'+S('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2"/>','#fff')+'</span><span><b>مساري المهني</b><small>الأجرة · التقاعد · الحركة · الترقية</small></span></a>'+
    '<a class="rc" href="akhbar"><span class="ic" style="background:linear-gradient(135deg,#d2463a,#ef6b5d)">'+S('<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>','#fff')+'</span><span><b>أخبار التعليم<i id="dg-new" hidden>جديد</i></b><small>آخر المذكرات والمستجدات</small></span></a>'+
+   '<a class="rc" href="thanawi"><span class="ic" style="background:linear-gradient(135deg,#a07c22,#e9c46a)">'+S('<path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5"/>','#fff')+'</span><span><b>الثانوي</b><small>الإعدادي · التأهيلي · وثائق جاهزة</small></span></a>'+
+   '<a class="rc" href="hayat-madrasiya"><span class="ic" style="background:linear-gradient(135deg,#0b6b4f,#2bc48a)">'+S('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 4l3 4 3-4 3 4 3-4 3 4 3-4M8 17v4M16 17v4"/>','#fff')+'</span><span><b>الحياة المدرسية</b><small>الأندية · التعاونية · المجلة · التزيين</small></span></a>'+
+   '<a class="rc" href="wathaiq-idariya"><span class="ic" style="background:linear-gradient(135deg,#14306b,#3b6fd8)">'+S('<path d="M12 3 3 8v2h18V8z"/><path d="M5 12v6M10 12v6M14 12v6M19 12v6M3 21h18"/>','#fff')+'</span><span><b>الوثائق الإدارية</b><small>الرخص · الشهادات · المحاضر</small></span></a>'+
    '</div></section>';
   h+='<div class="sec"><div class="duo"><div class="pn"><div class="ph"><h3>أخبار التعليم <span class="live">مباشر</span></h3><a class="more" href="akhbar">كل الأخبار ←</a></div><div class="nl" id="dg-news"></div></div>'+
    '<div class="pn"><div class="ph"><h3>مساري المهني</h3><a class="more" href="hisab-al-ujra">الحاسبات ←</a></div>'+
