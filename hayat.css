@@ -292,3 +292,22 @@ body .hm-pg h1,body .hm-pg h2,body .hm-pg h3{border-width:0!important;border-sty
 .tw-off .lg{width:32mm;height:auto}.tw-off .lg img{width:100%}
 .tw-off .lg{width:25mm}.tw-top{margin-top:-6mm}.tw-a3 div{min-height:19mm}.tw-sig i{height:10mm}.tw-sig i.st{width:13mm;height:13mm}.tw-org{gap:2mm;padding:3mm}
 .hm-lgo{width:calc(22*var(--u,1mm))}
+/* الوثائق الإدارية */
+.idr{padding:13mm 17mm!important;font-size:12.3pt;color:#1b1b1b;position:relative;height:296mm;min-height:0!important;overflow:hidden}
+.idr::before{content:"";position:absolute;inset:5mm;border:.4mm solid #2fb36e;border-radius:3mm;pointer-events:none}
+.id-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm}
+.id-snd,.id-adm{line-height:1.85;font-size:11.3pt}.id-snd b,.id-adm{color:#0f7a4f}.id-adm div{color:#1b1b1b}
+.id-lgw{display:flex;flex-direction:column;align-items:center}.id-lg{width:30mm;height:auto}
+.id-dt{margin-top:3mm;font-size:11.3pt;text-align:left}
+.id-to{margin:9mm 0 5mm;text-align:center;font-weight:800;font-size:13.2pt;line-height:1.9}.id-to small{display:block;font-weight:600;font-size:11.3pt;color:#444}
+.id-obj{margin:5mm 0 2mm;background:#eefaf3;border-right:2mm solid #2fb36e;padding:2.5mm 4mm;border-radius:2mm}.id-obj b{color:#0f7a4f}
+.id-ref{font-size:10.8pt;color:#555;margin:0 0 4mm;padding-right:4mm}
+.id-bd{line-height:2.1;text-align:justify}.id-bd p{margin:0 0 2.5mm;text-indent:10mm}
+.idr .u{border-bottom:1px dotted #777;padding:0 1.5mm;font-weight:700}.idr .e2{color:#999}
+.id-att{margin-top:4mm;font-size:11pt}.id-att b{color:#0f7a4f}
+.id-title{text-align:center;font-size:22pt;font-weight:800;color:#0f7a4f;margin:8mm 0 6mm}
+.id-tb{width:100%;border-collapse:collapse;margin:3mm 0 5mm;font-size:12pt}.id-tb th{background:#2fb36e;color:#fff;padding:2.5mm;width:38%;border:.3mm solid #2fb36e;font-weight:700}.id-tb td{border:.3mm solid #2fb36e;padding:2.5mm}
+.id-sec{margin:3mm 0}.id-sec h4{margin:0 0 1.5mm;color:#0f7a4f;font-size:12pt;border:0!important}.id-sec div{border:.3mm solid #cfe9db;border-radius:2mm;min-height:19mm;padding:2mm 3mm;line-height:1.9}
+.id-sg{display:flex;justify-content:space-between;margin-top:12mm;font-weight:800;color:#0f7a4f;font-size:11.5pt}.id-sg span{width:44%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2mm}
+.id-sg i{width:100%;height:18mm;border-bottom:1px dotted #999;font-style:normal}.id-sg i.st{width:20mm;height:20mm;border:.3mm dashed #bbb;border-radius:50%;display:grid;place-items:center;font-size:8pt;color:#aaa}
+.id-ft{position:absolute;bottom:8mm;left:17mm;right:17mm;font-size:8pt;color:#999;display:flex;justify-content:space-between;border-top:.3mm solid #f0a020;padding-top:1mm}

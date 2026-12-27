@@ -1,0 +1,19 @@
+/* بوابة الوثائق الإدارية: طابع رسمي */
+body.idp{background:#f4f6f9}
+body.idp .wp-h{background:#fff!important;color:#14306b;border:1px solid #d9e1ec;border-top:5px solid #14306b;border-radius:14px;box-shadow:0 6px 18px rgba(20,48,107,.08);text-align:center;padding:22px 18px 18px!important;overflow:hidden}
+body.idp .wp-h .wp-stk,body.idp .wp-h .hs-cf{display:none}
+body.idp .wp-h .id-em{display:block;width:96px;margin:0 auto 6px}
+body.idp .wp-h .wp-k{background:#eef2f8!important;color:#14306b!important;-webkit-text-fill-color:#14306b;border:1px solid #d3dcea;font-weight:700}
+body.idp .wp-h h1{color:#14306b!important;font-size:27px}body.idp .wp-h h1 span{color:#b08900!important}
+body.idp .wp-h p{color:#45526b!important}
+body.idp .wp-h .id-rule{display:block;width:120px;height:3px;margin:10px auto 0;background:linear-gradient(90deg,#14306b 0 45%,#b08900 45% 55%,#14306b 55%);border-radius:2px}
+body.idp .hs-kit.hk2{gap:10px}
+body.idp .hs-k{background:#fff!important;color:#14213d!important;border:1px solid #d9e1ec;border-right:6px solid var(--ic,#14306b);border-radius:12px;box-shadow:0 3px 10px rgba(20,48,107,.06);padding:12px 14px!important;min-height:0}
+body.idp .hs-k b{color:#14306b!important;font-size:17px}body.idp .hs-k span span{color:#55627a!important}
+body.idp .hs-k em{background:#f1f4f9!important;color:#14306b!important;border:1px solid #d3dcea}
+body.idp .hs-k .st{filter:none;opacity:1}body.idp .hs-k .st img{box-shadow:0 2px 6px rgba(0,0,0,.12);border:1px solid #e3e8f0}
+body.idp .hs-k::before,body.idp .hs-k::after{display:none!important}
+body.idp .hs-h2,body.idp .wp-sec{color:#14306b!important}
+body.idp .wp-c{border:1px solid #d9e1ec;border-top:4px solid var(--a);border-radius:12px;background:#fff}
+body.idp .hs-faq details{border-color:#d9e1ec}
+body.idp .wp-h h1,body.idp .wp-h p{text-align:center!important;margin-left:auto!important;margin-right:auto!important;max-width:none!important;width:auto!important}body.idp .wp-h{display:flex!important;flex-direction:column;align-items:center}
