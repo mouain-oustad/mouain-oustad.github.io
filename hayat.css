@@ -228,7 +228,7 @@ body.hs .mqh .bar .bt:before{display:none}
 /* بطاقات الأيام */
 .dz-day{flex:1;display:flex;align-items:center;gap:calc(8*var(--u));padding:calc(14*var(--u));background:radial-gradient(circle at 25% 50%,color-mix(in srgb,var(--c) 30%,#fff) 0 35%,#fff 36%);border:calc(3*var(--u)) solid var(--c);border-radius:calc(14*var(--u));margin:calc(8*var(--u))}
 .dz-day .ch{flex:none;width:calc(110*var(--u))}.dz-day .ch svg{width:100%;height:auto}
-.dz-day .nm{flex:1;display:flex;justify-content:center}.dz-day .nm span{background:#fff;border:calc(2.4*var(--u)) solid #1c4fb0;border-radius:calc(14*var(--u));padding:calc(8*var(--u)) calc(14*var(--u));font-size:calc(34*var(--u));font-weight:800;color:#1c4fb0;box-shadow:0 calc(2*var(--u)) 0 #1c4fb0}
+.dz-day .nm{flex:1;display:flex;justify-content:center}.dz-day .nm span{background:#fff;border:calc(2.4*var(--u)) solid #1c4fb0;border-radius:calc(14*var(--u));padding:calc(8*var(--u)) calc(10*var(--u));font-size:calc(28*var(--u));font-weight:800;color:#1c4fb0;white-space:nowrap;box-shadow:0 calc(2*var(--u)) 0 #1c4fb0}
 /* بطاقات الشهور */
 .dz-mc2{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:calc(8*var(--u));padding:calc(10*var(--u))}
 .dz-mc2 .mcd{position:relative;border-radius:calc(14*var(--u));background:color-mix(in srgb,var(--c) 22%,#fff);border:calc(2.4*var(--u)) solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(4*var(--u))}
@@ -248,3 +248,9 @@ body.hs .mqh .bar .bt:before{display:none}
 /* شخصيات */
 .dz-chs{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:calc(10*var(--u))}
 .dz-chs div{width:calc(120*var(--u));border:calc(.5*var(--u)) dashed #bbb;border-radius:50%;padding:calc(6*var(--u))}.dz-chs svg{width:100%;height:auto}
+.hm-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.hm-bar button{font:inherit;font-weight:700;font-size:14px;border:1.5px solid #d5ebe0;background:#fff;color:#0b3d2e;border-radius:14px;padding:10px 16px;cursor:pointer}
+.hm-bar .b1{background:#13a26f;border-color:#13a26f;color:#fff}.hm-bar .b2{background:#2b5bd7;border-color:#2b5bd7;color:#fff}
+.hm-edit{text-align:center}
+#hm-out:focus{outline:none}#hm-out:fullscreen{background:#e3efe8;overflow:auto;padding:20px}
+body .hm-pg h1,body .hm-pg h2,body .hm-pg h3{border-width:0!important;border-style:none!important;padding:0!important;box-shadow:none!important}
