@@ -1,5 +1,5 @@
 /* يعمل التطبيق دون إنترنت مع تحديث موثوق للنسخة المخزنة */
-const CACHE = 'mouin-v266';
+const CACHE = 'mouin-v267';
 const REM_CACHE = 'mouin-rem';
 const CORE = ['./', './manifest.webmanifest', './privacy', './about', './contact', './terms', './ft.js', './ministry-logo.jpg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const APP_URL = new URL('./index.html', self.registration.scope).href;
@@ -46,7 +46,7 @@ self.addEventListener('fetch', event => {
       } catch (e) {}
       event.waitUntil(net.then(() => undefined).catch(() => undefined));
       const cached = await cache.match(req)
-        || ((url.pathname === ROOT_PATH || url.pathname === APP_PATH) ? (await cache.match(APP_URL) || await cache.match(new URL('./', self.registration.scope).href)) : null);
+        || ((url.pathname === ROOT_PATH || url.pathname === APP_PATH || /^\/(raida|adiya)\/[a-z-]+\/?$/.test(url.pathname)) ? (await cache.match(APP_URL) || await cache.match(new URL('./', self.registration.scope).href)) : null);
       if (cached) return cached.redirected ? clean(cached) : cached;
       try { return await net; } catch (e) {
         return new Response('التطبيق غير متاح حالياً. اتصل بالإنترنت وافتح معين الأستاذ مرة أخرى.', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
