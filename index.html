@@ -10063,7 +10063,7 @@ window.show=function(id,html){var r=o.apply(this,arguments);try{
 (function(){
 if(!window.ROSTER||!window.TPROF||!window.XL||!document.getElementById('tab-rp'))return;
 var $=function(i){return document.getElementById(i)},E=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')};
-var NU=10,LV=['','غير متحكم','في طور التحكم','متحكم'],LC=['#eee','#e5a3a3','#f2cd8a','#9fd3a4'],LS=['—','غ','ط','م'],STK='muh.unl';
+var NU=6,LV=['','غير متحكم','في طور التحكم','متحكم'],LC=['#eee','#e5a3a3','#f2cd8a','#9fd3a4'],LS=['—','غ','ط','م'],STK='muh.unl';
 function ld(){try{return JSON.parse(localStorage.getItem(STK))||{}}catch(e){return {}}}
 function sv(o){try{localStorage.setItem(STK,JSON.stringify(o))}catch(e){}}
 function sid(x){return window.SCORES?SCORES.sid(x):String(x.id||x.n)}
@@ -10075,14 +10075,32 @@ document.querySelector('#bar').insertAdjacentHTML('beforebegin','<section class=
 '<label>الدورة<select id="un-ses"><option>الدورة الأولى</option><option>الدورة الثانية</option></select></label>'+
 '<label id="un-nl">الوحدة<select id="un-n"></select></label>'+
 '<div class="full" id="un-subs"></div></div><div id="un-pio" style="display:none;border:1px solid #2a8fa0;border-radius:12px;padding:8px 12px;margin:8px 0;background:#eef8fa"></div>'+
-'<div class="note" style="margin:6px 0">المستويات: <b style="background:#e5a3a3;padding:1px 8px;border-radius:6px">غ</b> غير متحكم &nbsp; <b style="background:#f2cd8a;padding:1px 8px;border-radius:6px">ط</b> في طور التحكم &nbsp; <b style="background:#9fd3a4;padding:1px 8px;border-radius:6px">م</b> متحكم. اضغط على الخانة لتغيير المستوى.</div>'+
+'<div class="note" style="margin:6px 0">المستويات: <b style="background:#e5a3a3;padding:1px 8px;border-radius:6px">غ</b> غير متحكم &nbsp; <b style="background:#f2cd8a;padding:1px 8px;border-radius:6px">ط</b> في طور التحكم &nbsp; <b style="background:#9fd3a4;padding:1px 8px;border-radius:6px">م</b> متحكم. اضغط على الخانة: متحكم ← في طور التحكم ← غير متحكم.</div>'+
 '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="go" id="un-dl" type="button">📥 تنزيل قالب Excel</button><button class="go" id="un-up" type="button" style="background:#2d6a4f">📤 رفع القالب بعد ملئه</button></div><input type="file" id="un-file" accept=".xlsx" style="display:none">'+
 '<div id="un-msg" class="note" style="margin:8px 0"></div><div class="scroll"><table class="sheet" id="un-tab" style="width:100%"></table></div>'+
 '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="go" id="un-rep" type="button">📊 تقرير هذه الوحدة</button><button class="go" id="un-clr" type="button" style="background:#7a2a2a">مسح تقويم هذه الوحدة</button></div></section>');
 var tb=document.createElement('button');tb.setAttribute('role','tab');tb.setAttribute('aria-selected','false');tb.dataset.t='un';tb.id='tab-un';tb.style.cssText='--tb:#dff0e3;--tt:#1f5a2e';tb.textContent='تقرير الوحدة';tb.id='tab-un';
 $('tab-rp').parentNode.insertBefore(tb,$('tab-rp'));
 tb.onclick=function(){cur='un';document.querySelectorAll('#tabs button').forEach(function(x){x.setAttribute('aria-selected',x===tb?'true':'false')});document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('p-un').classList.add('on');$('bar').classList.remove('on');draw()};window.UNDRAW=function(){try{relabel()}catch(e){}draw()};
-var USK='muh.usubs';function subs(){try{var a=JSON.parse(localStorage.getItem(USK));if(Array.isArray(a)&&a.length)return a}catch(e){}return (window.SUBS8||[]).filter(function(n){return n!='التربية البدنية'})}
+
+/* المدرسة العادية: أعمدة حسب المادة ومكونات الوحدة ودروسها من التوزيع */
+var NSUB=['اللغة العربية','التربية الإسلامية','الرياضيات','النشاط العلمي','اللغة الفرنسية','الاجتماعيات','التربية الفنية'];
+var UWK={1:[2,3,4,5],2:[7,8,9,10],3:[12,13,14,15],4:[18,19,20,21],5:[23,24,25,26],6:[28,29,30,31]};
+var CMAP={'القراءة':'فهم المقروء','التواصل الشفهي':'التواصل الشفهي'};
+var SKIP=/التواصل الشفهي|المحفوظات|مشروع|تثبيت|تصفية|دعم وتقويم|^تقويم|أنشطة متنوعة/;
+function nget(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
+function nset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function nsub(){return nget('muh.unsub','اللغة العربية')}
+function nlv(){var c=ROSTER.cur();return (c&&c.lv)||'الرابع ابتدائي'}
+function nbooks(){var lv=nlv(),sb=nsub(),B={};Object.keys(window.LES||{}).forEach(function(k){var p=k.split('|');if(p[0]==sb&&p[1]==lv){var v=LES[k];if(v&&!Array.isArray(v))Object.keys(v).forEach(function(b){if(!/الريادة|المرحلي/.test(b))B[b]=1})}});return Object.keys(B)}
+function nbook(){var L=nbooks(),b=nget('muh.unbook|'+nsub()+'|'+nlv(),'');return L.indexOf(b)>-1?b:(L[0]||'')}
+function inU(w,u){var W=UWK[u]||[];return String(w).split('-').some(function(x){return W.indexOf(+x)>-1})}
+function ncols(){var lv=nlv(),sb=nsub(),bk=nbook(),u=+$('un-n').value||1,r=[],sh=sb.replace('اللغة ','');
+ Object.keys(window.LES||{}).forEach(function(k){var p=k.split('|');if(p[0]!=sb||p[1]!=lv)return;var v=LES[k],L=Array.isArray(v)?v:(v&&v[bk]);if(!L)return;var cm=CMAP[p[2]]||p[2];if(sb=='النشاط العلمي'||sb=='الرياضيات'&&0)cm='';
+  if(p[2]=='القراءة'){if(L.some(function(x){return inU(x[1],u)}))r.unshift({k:sh+' · فهم المقروء',c:'فهم المقروء',l:'(النصوص)'});return}
+  L.forEach(function(x){if(inU(x[1],u)&&!SKIP.test(x[0])&&!SKIP.test(p[2]))r.push({k:sh+' · '+(cm?cm+': ':'')+x[0],c:cm,l:x[0]})})});
+ var seen={};return r.filter(function(x){if(seen[x.k])return false;seen[x.k]=1;return true})}
+var USK='muh.usubs';function subs(){if(!PIO())return ncols().map(function(x){return x.k});try{var a=JSON.parse(localStorage.getItem(USK));if(Array.isArray(a)&&a.length)return a}catch(e){}return (window.SUBS8||[]).filter(function(n){return n!='التربية البدنية'})}
 function relabel(){var p=PIO(),w=U(),sel=$('un-n'),cv=sel.value||'1',N=p?5:NU;
  if(sel.options.length!=N||sel.options[0].textContent.indexOf(w)!=0){sel.innerHTML=Array.apply(null,Array(N)).map(function(_,i){return '<option value="'+(i+1)+'">'+w+' '+(i+1)+'</option>'}).join('');sel.value=(+cv<=N?cv:'1')}
  $('un-nl').firstChild.nodeValue=w;tb.textContent='تقرير '+w;$('un-rep').textContent='📊 إنشاء تقرير '+w;$('un-clr').textContent='مسح مستويات هذه '+w;
@@ -10109,17 +10127,23 @@ function loadPio(){var c=ROSTER.cur(),B=SCORES.of(c),ks=[].map.call(document.que
   ks.forEach(function(kk){var t=B[kk];if(!t)return;Object.keys(t.subs).forEach(function(sn){if(eqs(sn,n)){var r=t.subs[sn],e=r.d[id];if(e&&e.s!=null&&e.s!==''&&isFinite(e.s)){a.push(+e.s*10/(r.max||10))}}})});
   if(a.length){S[id]=lvl(a.reduce(function(p,z){return p+z},0)/a.length);cnt++}})});
  sv(o);draw0();$('un-msg').innerHTML='<b>تم تحميل '+cnt+' مستوى</b> من الكفايات والفروض. يمكنك تعديل أي خانة يدوياً ثم إنشاء التقرير.'}
-function draw(){relabel();var cs=subs();$('un-subs').innerHTML='<b>المواد (كل المواد ما عدا التربية البدنية)</b><div>'+(window.SUBS8||cs).map(function(n){return '<label style="display:inline-block;margin:3px 0 3px 14px"><input type="checkbox" class="us-c" value="'+E(n)+'"'+(cs.indexOf(n)>-1?' checked':'')+'> '+E(n)+'</label>'}).join('')+'</div>';draw0()}
+function draw(){relabel();if(!PIO()){drawN();draw0();return}var cs=subs();$('un-subs').innerHTML='<b>المواد (كل المواد ما عدا التربية البدنية)</b><div>'+(window.SUBS8||cs).map(function(n){return '<label style="display:inline-block;margin:3px 0 3px 14px"><input type="checkbox" class="us-c" value="'+E(n)+'"'+(cs.indexOf(n)>-1?' checked':'')+'> '+E(n)+'</label>'}).join('')+'</div>';draw0()}
+
+function drawN(){var bs=nbooks(),bk=nbook(),c=ROSTER.cur();
+ $('un-subs').innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label>المادة<select id="un-sb">'+NSUB.map(function(n){return '<option'+(n==nsub()?' selected':'')+'>'+E(n)+'</option>'}).join('')+'</select></label>'+(bs.length>1?'<label>الكتاب<select id="un-bk">'+bs.map(function(b){return '<option'+(b==bk?' selected':'')+'>'+E(b)+'</option>'}).join('')+'</select></label>':'')+'<span class="note">المستوى: <b>'+E(nlv())+'</b> · الأعمدة: مكونات الوحدة ودروسها من التوزيع السنوي.</span></div>'+
+ '<details style="margin-top:8px"'+((c&&c.st.length)?'':' open')+'><summary style="cursor:pointer;font-weight:700">✍️ إدخال التلاميذ يدويًا</summary><textarea id="un-names" rows="4" style="width:100%;margin-top:6px" placeholder="اكتب اسمًا في كل سطر"></textarea><button class="go" id="un-addn" type="button" style="margin-top:6px">➕ إضافة إلى القسم</button></details>'}
+$('un-subs').addEventListener('change',function(e){if(e.target.id=='un-sb'){nset('muh.unsub',e.target.value);drawN();draw0()}else if(e.target.id=='un-bk'){nset('muh.unbook|'+nsub()+'|'+nlv(),e.target.value);draw0()}});
+$('un-subs').addEventListener('click',function(e){if(e.target.id!='un-addn')return;var L=$('un-names').value.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);if(!L.length)return;var c=ROSTER.cur(),t=Date.now();L.forEach(function(n,i){c.st.push({id:t+i,n:n})});ROSTER.save();(ROSTER.onChange||[]).forEach(function(f){try{f()}catch(x){}});$('un-names').value='';drawN();draw0()});
 $('un-subs').addEventListener('change',function(e){if(!e.target.classList.contains('us-c'))return;var v=[].map.call($('un-subs').querySelectorAll('.us-c:checked'),function(x){return x.value});try{localStorage.setItem(USK,JSON.stringify(v))}catch(x){}draw0()});
 function draw0(){var c=ROSTER.cur(),sb=subs(),T=(ld()[c.id]||{})[key()]||{},m=$('un-msg'),tab=$('un-tab');
  if(!c.st.length){m.innerHTML='لا يوجد تلاميذ في هذا القسم بعد. أضفهم من «قسمي» أو ارفع ملف مسار أولاً.';tab.innerHTML='';return}
  m.innerHTML='القسم: <b>'+E(ROSTER_LABEL(ROSTER.get().cur))+'</b> — '+c.st.length+' تلميذ(ة). يُحفظ كل تغيير تلقائياً.';
- var h='<tr><th>#</th><th>الاسم</th>'+sb.map(function(n){return '<th>'+E(n.replace('اللغة ',''))+'<br><button type="button" class="ufill" data-n="'+E(n)+'" style="font:700 11px Cairo,Tahoma,sans-serif;border:1px solid #999;border-radius:8px;background:#fff;padding:1px 6px;margin-top:3px">الكل م</button></th>'}).join('')+'</tr>';
+ var h='<tr><th>#</th><th>الاسم</th>'+sb.map(function(n){var hn=n.indexOf(': ')>-1?E(n.split(' · ')[1]).replace(': ',':<br><small style="font-weight:400">')+'</small>':n.indexOf(' · ')>-1?E(n.split(' · ')[1]):E(n.replace('اللغة ',''));return '<th style="min-width:70px;font-size:12px">'+hn+'<br><button type="button" class="ufill" data-n="'+E(n)+'" style="font:700 11px Cairo,Tahoma,sans-serif;border:1px solid #999;border-radius:8px;background:#fff;padding:1px 6px;margin-top:3px">الكل م</button></th>'}).join('')+'</tr>';
  c.st.forEach(function(x,i){var id=sid(x);h+='<tr><td>'+(i+1)+'</td><td style="text-align:right">'+E(x.n)+'</td>'+sb.map(function(n){var v=(T[n]&&T[n][id])||0;return '<td><button type="button" class="ulv" data-i="'+i+'" data-n="'+E(n)+'" data-v="'+v+'" style="width:44px;height:36px;border:1px solid #999;border-radius:10px;font:800 16px Cairo,Tahoma,sans-serif;background:'+LC[v]+';color:#222">'+LS[v]+'</button></td>'}).join('')+'</tr>'});
  tab.innerHTML=h}
 function setv(c,n,id,v){var o=ld(),B=o[c.id]=o[c.id]||{},k=key(),T=B[k]=B[k]||{},S=T[n]=T[n]||{};if(v)S[id]=v;else delete S[id];sv(o)}
 $('un-tab').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var c=ROSTER.cur();
- if(b.classList.contains('ulv')){var v=((+b.dataset.v)+1)%4,x=c.st[+b.dataset.i];b.dataset.v=v;b.textContent=LS[v];b.style.background=LC[v];setv(c,b.dataset.n,sid(x),v)}
+ if(b.classList.contains('ulv')){var v=({0:3,3:2,2:1,1:3})[+b.dataset.v],x=c.st[+b.dataset.i];b.dataset.v=v;b.textContent=LS[v];b.style.background=LC[v];setv(c,b.dataset.n,sid(x),v)}
  else if(b.classList.contains('ufill')){c.st.forEach(function(x){setv(c,b.dataset.n,sid(x),3)});draw0()}});
 $('un-ses').onchange=function(){relabel();draw0()};$('un-n').onchange=function(){relabel();draw0()};
 $('un-clr').onclick=function(){var c=ROSTER.cur(),o=ld();if(!o[c.id]||!o[c.id][key()]){alert('لا يوجد تقويم لهذه الوحدة. ما العمل؟ أدخل مستويات التحكم للتلاميذ في هذه الوحدة أولًا.');return}if(!confirm('هل أنت متأكد؟ سيتم مسح تقويم هذه الوحدة لهذا القسم.'))return;delete o[c.id][key()];sv(o);draw0()};

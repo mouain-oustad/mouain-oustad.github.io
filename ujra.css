@@ -103,3 +103,17 @@ body.u3-body *{font-family:inherit;box-sizing:border-box}
 .u3-tkw{text-align:center;padding:0 12px 10px}
 .u3-tkw .u3-tk{display:inline-block;background:#ffd57a;color:#3a2600;border-radius:10px;padding:4px 12px;font-size:13px;font-weight:800}
 #u-hs-row label{white-space:nowrap}
+/* أصغر قليلًا ليظهر «احسب» مع كل المكونات في شاشة واحدة */
+.u3-r{min-height:42px;padding:0 12px}
+.u3-r label{font-size:14px;width:78px}
+.u3-r select{height:42px;font-size:14px}
+.u3-z{padding:6px 12px;font-size:12.5px}
+.u3-top{padding:10px 14px 6px}
+.u3-rad{font-size:14px}
+.u3-go{font-size:30px!important;height:62px!important;margin-top:10px!important}
+.u3-body .u3-g .u3-r{min-height:40px}
+.u3-body .u3-g .u3-r select,.u3-body .u3-g .u3-r input{height:38px;font-size:14px}
+.u3-body .u3-g .u3-r label{font-size:14px}
+.u3-body .tq-ck{padding:7px 12px;font-size:13.5px;line-height:1.4}
+.u3-body .tq-ck i{width:20px;height:20px}
+.u3-body .u3-g [class*="dp"] select,.u3-body .u3-g .u3-r>div select{height:36px}
