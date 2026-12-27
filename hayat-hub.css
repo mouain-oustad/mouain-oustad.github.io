@@ -97,3 +97,27 @@ body.hsx{background:#f3fbf6}
 .dc .sz em{font-style:normal;font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;background:#e4f8ee;color:#0b6b4f}
 .dc .sz em+em{background:#fff1c7;color:#8a5a00}
 .hsx .dc,.hsx .mz-wrap{max-width:980px;margin-left:auto;margin-right:auto}
+/* v3: سلاسة وجمالية بوابة الحياة المدرسية */
+body.hsx:not(.idp) .wp-h{display:grid!important;grid-template-columns:1fr;gap:6px;padding:18px 18px 22px!important;border-radius:0 0 28px 28px}
+body.hsx:not(.idp) .wp-h::before,body.hsx:not(.idp) .wp-h::after{opacity:.35}
+body.hsx:not(.idp) .wp-h .hs-cf{display:none}
+body.hsx:not(.idp) .wp-h .wp-stk{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;right:auto!important;height:150px;width:220px;margin:0 auto 4px;transform:none!important;order:-1}
+body.hsx:not(.idp) .wp-h .wp-k{justify-self:start}
+body.hsx:not(.idp) .wp-h h1{font-size:34px!important;line-height:1.25!important;margin:4px 0 2px!important;max-width:none!important}
+body.hsx:not(.idp) .wp-h p{max-width:none!important;font-size:15.5px!important;line-height:1.8!important;margin:0!important;opacity:.95}
+@media(min-width:760px){body.hsx:not(.idp) .wp-h{grid-template-columns:1fr 260px;align-items:center;padding:26px 30px!important;border-radius:24px}body.hsx:not(.idp) .wp-h .wp-stk{order:2;grid-row:1/5;grid-column:2}}
+body.hsx:not(.idp) .hs-kit.hk2{gap:12px;margin-top:18px}
+body.hsx:not(.idp) .hs-k{min-height:118px;align-items:center;border-radius:20px!important;box-shadow:0 8px 20px -10px rgba(0,0,0,.35)!important;position:relative;overflow:hidden}
+body.hsx:not(.idp) .hs-k::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 60%);pointer-events:none}
+body.hsx:not(.idp) .hs-k b{font-size:19px!important;letter-spacing:0}
+body.hsx:not(.idp) .hs-k span span{font-size:13.5px!important;line-height:1.6;opacity:.95}
+body.hsx:not(.idp) .hs-k em{font-size:12.5px!important;padding:2px 10px!important}
+body.hsx:not(.idp) .hs-k .st img{border-radius:5px;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+body.hsx:not(.idp) .hs-h2{margin-top:26px}
+body.hsx:not(.idp) .wp-h::before,body.hsx:not(.idp) .wp-h::after{display:none!important}body.hsx:not(.idp) .wp-h .wp-stk{margin-bottom:16px;height:140px}
+body.hsx:not(.idp) .wp-h .wp-k{margin-top:20px}body.hsx:not(.idp):not([style]) .wp-h{background:linear-gradient(135deg,#0b6b4f,#14a06d 55%,#2bc48a)!important}
+body.hsx:not(.idp) .wp-h .wp-k{order:-2;margin-top:0;justify-self:center}
+body.hsx:not(.idp) .wp-h .wp-stk{margin-bottom:46px!important}
+body.hsx:not(.idp) .wp-h .wp-stk{margin-bottom:84px!important;margin-top:4px}
+body.hsx:not(.idp) .wp-h h1,body.hsx:not(.idp) .wp-h p{text-align:center!important}@media(min-width:760px){body.hsx:not(.idp) .wp-h h1,body.hsx:not(.idp) .wp-h p{text-align:right!important}body.hsx:not(.idp) .wp-h .wp-stk{margin-bottom:0!important}}
+body.hsx:not(.idp) .wp-h{border-radius:0!important}
