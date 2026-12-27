@@ -52,6 +52,7 @@ async function fromPack(request, env, name) {
   });
   if (ext !== "jpg" && ext !== "png") {
     h.set("content-disposition", `attachment; filename="${name}"`);
+    h.set("x-robots-tag", "noindex, nofollow");
   }
   return new Response(body, { status: 200, headers: h });
 }

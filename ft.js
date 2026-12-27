@@ -63,3 +63,23 @@ var b=document.getElementById('nw-copy');b.onclick=function(){var x=location.hre
 
 /* Cloudflare Web Analytics (بلا كوكيز) */
 (function(){if(document.querySelector('script[data-cf-beacon]'))return;var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "290d78c6f4794ff8a8462cbd9508bd1b"}');(document.head||document.documentElement).appendChild(s);})();
+
+/* أسماء واضحة للملفات المحمّلة */
+(function(){
+var SB={ar:'اللغة العربية',fr:'اللغة الفرنسية',ma:'الرياضيات',sc:'النشاط العلمي',is:'التربية الإسلامية',ij:'الاجتماعيات',fn:'التربية الفنية',bd:'التربية البدنية',am:'اللغة الأمازيغية',en:'اللغة الإنجليزية'};
+var LV=['','المستوى الأول','المستوى الثاني','المستوى الثالث','المستوى الرابع','المستوى الخامس','المستوى السادس'];
+function cl(t){return String(t||'').replace(/\s+/g,' ').replace(/^[⬇\s]+/,'').replace(/^(تحميل|حمّل|حمل)\s+/,'').replace(/\s*\((جميع المواد|كل المواد)\)/g,'').replace(/\s+جاهز(ة)? (بصيغ|للتحميل|بصيغة).*$/,'').replace(/\s+(Word|PDF|Excel)(\s*(و|،)\s*(Word|PDF|Excel))*\s*$/,'').replace(/[\\/:*?"<>|]+/g,'-').trim()}
+function txt(el){if(!el)return '';var c=el.cloneNode(true);[].forEach.call(c.querySelectorAll('small,svg,em,i,.nb,.p,.w'),function(x){x.remove()});return cl(c.textContent)}
+function nameFor(a){var href=a.getAttribute('href')||'',f=href.split('?')[0].split('/').pop(),ext=(f.split('.').pop()||'').toLowerCase();if(!/^(pdf|docx?|xlsx?|pptx?)$/.test(ext))return '';
+ var parts=[],m=f.match(/^tw-(\d)-([a-z]+)-(\d+)\./);
+ if(m){parts=['التوزيع السنوي',SB[m[2]]||m[2],LV[+m[1]]||('المستوى '+m[1])];if(+m[3]>1)parts.push('النسخة '+m[3])}
+ else{var tr=a.closest('tr'),row=tr?txt(tr.querySelector('td b,td:first-child,th:first-child')):'';
+  var card=a.closest('.wd-card,.wp-c,.tu-d,.th-card,.hm-ready,.card,article,li');var ct=card?txt(card.querySelector('b,h3,h2')):'';
+  var sec=a.closest('section');var st=sec?txt(sec.querySelector('h2')):'';var h1=txt(document.querySelector('main h1,h1'));
+  [row,ct,st||h1].forEach(function(x){if(x&&x.length<90&&parts.indexOf(x)<0)parts.push(x)});
+  if(!parts.length)parts.push(cl(document.title.split('–')[0].split('|')[0]));
+  var lt=txt(a);if(/الإجابة/.test(lt))parts.push('عناصر الإجابة')}
+ parts.push('معين الأستاذ');return parts.filter(Boolean).join(' – ')+'.'+ext}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[download]');if(!a)return;var d=a.getAttribute('download');if(d&&/[\u0600-\u06FF]/.test(d))return;var n=nameFor(a);if(n)a.setAttribute('download',n)},true);
+window.MUIN_DLNAME=nameFor;
+})();

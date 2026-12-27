@@ -51,7 +51,7 @@ function sheetHTML(c){var S=stats(c),PER=22,out='',np=Math.max(1,Math.ceil(c.st.
   S.L.slice(p*PER,(p+1)*PER).forEach(function(x,k0){var k=p*PER+k0,s=c.st[k];h+='<tr><td>'+(k+1)+'</td><td>'+E(s.m||'')+'</td><td class="nm">'+E(s.n)+'</td>';for(var i=1;i<=c.nf;i++)h+='<td>'+E(s['f'+i]||'')+'</td>';if(c.act)h+='<td>'+E(s.act||'')+'</td>';h+='<td><b>'+f2(x.a)+'</b></td></tr>'});
   h+='</table>';if(p==np-1)h+='<p class="th-sm2">معدل القسم: <b>'+(S.mean==null?'—':f2(S.mean))+'</b> · الحاصلون على 10 فأكثر: <b>'+S.ok+'/'+S.ev+'</b></p><div class="th-sg"><span>توقيع الأستاذ(ة)</span><span>توقيع السيد(ة) المدير(ة)</span></div>';out+=h+foot()+'</div>'}return out}
 function xls(c){var h='<table border="1"><tr><th>#</th><th>رمز مسار</th><th>الاسم</th>';for(var i=1;i<=c.nf;i++)h+='<th>الفرض '+i+'</th>';if(c.act)h+='<th>الأنشطة</th>';h+='<th>المعدل</th></tr>';c.st.forEach(function(s,k){h+='<tr><td>'+(k+1)+'</td><td>'+E(s.m||'')+'</td><td>'+E(s.n)+'</td>';for(var i=1;i<=c.nf;i++)h+='<td>'+E(s['f'+i]||'')+'</td>';if(c.act)h+='<td>'+E(s.act||'')+'</td>';h+='<td>'+f2(avg(s,c))+'</td></tr>'});h+='</table>';
- var b=new Blob(['\ufeff<html><head><meta charset="utf-8"></head><body dir="rtl">'+h+'</body></html>'],{type:'application/vnd.ms-excel'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='نقط-'+c.name.replace(/[\\/:*?"<>|]+/g,'-')+'.xls';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)}
+ var b=new Blob(['\ufeff<html><head><meta charset="utf-8"></head><body dir="rtl">'+h+'</body></html>'],{type:'application/vnd.ms-excel'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='نقط المراقبة المستمرة – '+c.name.replace(/[\\/:*?"<>|]+/g,'-')+' – معين الأستاذ.xls';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)}
 
 /* ===== استيراد Excel / مسار ===== */
 function parseSheet(rows){var hi=-1,cN=-1,cM=-1,notes=[];
@@ -126,7 +126,7 @@ function outTz(){if(!$('th-out')||$('th-pv').hidden)return;var t=TZ(),c=cfg(),ha
 var R={nuqat:[nuqat,function(){var c=curC();return 'نقط-'+(c?c.name:'')}],majlis:[majlis,function(){var c=curC();return 'تقرير-مجلس-القسم-'+(c?c.name:'')}],furud:[furud,function(){return 'فرض-'+FD().no+'-'+cfg().sub}],jadhadha:[jadhadha,function(){return 'جذاذة-'+(JD().dars||cfg().sub)}],tawzi:[tawzi,function(){return 'التوزيع-السنوي-'+cfg().sub}]};
 function render(){(R[TOOL]||R.nuqat)[0]();fit()}
 window.THR=function(){var f={majlis:outMaj,furud:outFrd,jadhadha:outJd,tawzi:outTz}[TOOL];if(f){f();fit()}else if(TOOL=='nuqat'&&$('th-pv')&&!$('th-pv').hidden&&curC()){$('th-out').innerHTML=sheetHTML(curC());fit()}};
-doBar(function(){return (R[TOOL]||R.nuqat)[1]().replace(/\s+/g,'-')});
+doBar(function(){return (R[TOOL]||R.nuqat)[1]().replace(/-/g,' ').replace(/\s+/g,' ').trim()+' – '+cfg().lv+' – معين الأستاذ'});
 W.addEventListener('change',function(e){var t=e.target,c;
  if(t.id=='th-file'){if(t.files[0])importFile(t.files[0]);t.value='';return}
  if(t.id=='th-ss'){scfg({ses:t.value});THR();return}
