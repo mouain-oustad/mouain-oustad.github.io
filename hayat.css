@@ -211,3 +211,40 @@ body.hs .mqh .bar .bt:before{display:none}
 .hm-me summary::-webkit-details-marker{display:none}.hm-me summary small{flex:1;color:#8a6a2a;font-size:12px}.hm-me summary i{font-style:normal}
 .hm-me[open] summary{border-style:solid;margin-bottom:8px}.hm-me[open] summary i{transform:rotate(180deg)}
 .hm-me .hm-g2{background:#fffbea;border:1px solid #f3e2a6;border-radius:12px;padding:10px}
+/* v3: شواهد مبدعة */
+.hm-cert2{background:#fffdf6;padding:0}
+.hm-cert2 .cbg{position:absolute;inset:0;width:100%;height:100%}
+.hm-cert2 .cfr{position:absolute;inset:8mm;border:1.2mm solid var(--ca);border-radius:6mm;box-shadow:inset 0 0 0 2mm #fffdf6,inset 0 0 0 2.8mm var(--cb)}
+.hm-cert2 .cch{position:absolute;top:13mm;right:16mm;width:58mm}.hm-cert2 .cch svg{width:100%;height:auto}
+.hm-cert2 .cseal{position:absolute;bottom:12mm;left:16mm;width:30mm}
+.hm-cert2 .cs{position:absolute;width:4mm;height:4mm;background:var(--cb);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.hm-cert2 .s1{top:22mm;left:30mm}.hm-cert2 .s2{bottom:24mm;right:40mm;width:6mm;height:6mm}.hm-cert2 .s3{top:40mm;left:60mm;background:var(--ca);opacity:.5}
+.hm-cert2 .cin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 58mm}
+.hm-cert2 .ctp{font-size:11pt;color:var(--ca);font-weight:700}
+.hm-cert2 h2{font-size:38pt;margin:1mm 0 2mm;color:#1d2b24}.hm-cert2 h2 span{color:var(--ca)}
+.hm-cert2 p{font-size:13.5pt;margin:1.5mm 0;color:#3c4a44}
+.hm-cert2 .cnm{font-size:30pt;font-weight:800;color:var(--ca);padding:0 10mm 1mm;margin:2mm 0;border-bottom:.7mm dashed var(--cb);min-width:110mm}
+.hm-cert2 .csg{display:flex;gap:14mm;margin-top:8mm;font-size:11pt;color:#556}
+/* بطاقات الأيام */
+.dz-day{flex:1;display:flex;align-items:center;gap:calc(8*var(--u));padding:calc(14*var(--u));background:radial-gradient(circle at 25% 50%,color-mix(in srgb,var(--c) 30%,#fff) 0 35%,#fff 36%);border:calc(3*var(--u)) solid var(--c);border-radius:calc(14*var(--u));margin:calc(8*var(--u))}
+.dz-day .ch{flex:none;width:calc(110*var(--u))}.dz-day .ch svg{width:100%;height:auto}
+.dz-day .nm{flex:1;display:flex;justify-content:center}.dz-day .nm span{background:#fff;border:calc(2.4*var(--u)) solid #1c4fb0;border-radius:calc(14*var(--u));padding:calc(8*var(--u)) calc(14*var(--u));font-size:calc(34*var(--u));font-weight:800;color:#1c4fb0;box-shadow:0 calc(2*var(--u)) 0 #1c4fb0}
+/* بطاقات الشهور */
+.dz-mc2{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:calc(8*var(--u));padding:calc(10*var(--u))}
+.dz-mc2 .mcd{position:relative;border-radius:calc(14*var(--u));background:color-mix(in srgb,var(--c) 22%,#fff);border:calc(2.4*var(--u)) solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(4*var(--u))}
+.dz-mc2 .ch{width:calc(70*var(--u))}.dz-mc2 .ch svg{width:100%;height:auto}
+.dz-mc2 b{font-size:calc(22*var(--u));font-weight:800;color:#222;background:#fff;border-radius:calc(10*var(--u));padding:calc(2*var(--u)) calc(12*var(--u))}
+.dz-mc2 em{position:absolute;top:calc(6*var(--u));right:calc(6*var(--u));font-style:normal;width:calc(14*var(--u));height:calc(14*var(--u));border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:calc(7*var(--u));font-weight:800}
+/* الشهور الهجرية: إطار زخرفي */
+.dz-hj{flex:1;display:flex;flex-direction:column;gap:calc(4*var(--u));padding:calc(6*var(--u));background:#14306b}
+.dz-hj .hj{flex:1;padding:calc(5*var(--u));background:repeating-conic-gradient(from 45deg,#1c4fb0 0 25%,#e7eefc 0 50%) 0 0/calc(10*var(--u)) calc(10*var(--u));border-radius:calc(4*var(--u))}
+.dz-hj .in{height:100%;background:#f7f3ea;border:calc(1.2*var(--u)) solid #c9a227;border-radius:calc(3*var(--u));display:grid;place-items:center;box-shadow:inset 0 0 0 calc(2*var(--u)) #f7f3ea,inset 0 0 0 calc(2.6*var(--u)) #c9a227}
+.dz-hj b{font-size:calc(30*var(--u));color:#14306b;font-weight:800}
+/* بطاقة تعليمية */
+.dz-edu{flex:1;position:relative;margin:calc(8*var(--u));border-radius:calc(12*var(--u));background:#fff;border:calc(5*var(--u)) solid;border-image:linear-gradient(90deg,#ff6b6b,#ffd43b,#69db7c,#4dabf7,#b197fc) 1;display:flex;align-items:center;padding:calc(10*var(--u))}
+.dz-edu .fr{flex:1;text-align:center}.dz-edu .tt{font-size:calc(34*var(--u));font-weight:800;color:#13a26f}.dz-edu .ex{font-size:calc(22*var(--u));font-weight:800;color:#1c4fb0;margin-top:calc(8*var(--u));line-height:1.6}
+.dz-edu .ch{width:calc(70*var(--u));flex:none}.dz-edu .ch svg{width:100%;height:auto}
+.dz-edu i{position:absolute;width:calc(10*var(--u));height:calc(10*var(--u));border-radius:50%}.dz-edu .d1{background:#ffd43b;top:calc(6*var(--u));right:calc(8*var(--u))}.dz-edu .d2{background:#ff6b9d;bottom:calc(8*var(--u));left:calc(10*var(--u))}.dz-edu .d3{background:#4dabf7;top:calc(10*var(--u));left:calc(40*var(--u));width:calc(6*var(--u));height:calc(6*var(--u))}.dz-edu .d4{background:#69db7c;bottom:calc(12*var(--u));right:calc(60*var(--u));width:calc(6*var(--u));height:calc(6*var(--u))}
+/* شخصيات */
+.dz-chs{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:calc(10*var(--u))}
+.dz-chs div{width:calc(120*var(--u));border:calc(.5*var(--u)) dashed #bbb;border-radius:50%;padding:calc(6*var(--u))}.dz-chs svg{width:100%;height:auto}

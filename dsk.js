@@ -20,7 +20,7 @@ var grp='',sub='';
 if(P=='akhbar'||/^khabar/.test(P))grp='nws';
 else if(CAR[P]){grp='car';sub=P}
 else if(P=='maktaba')grp='lib';
-else if(P=='hayat-madrasiya'||/^hm-/.test(P)){grp='lib';sub='hayat-madrasiya'}
+else if(P=='hayat-madrasiya'||/^(hm|hayat)-/.test(P)){grp='lib';sub='hayat-madrasiya'}
 else if(P=='maqalat'||B.classList.contains('mza')){grp='lib';sub='maqalat'}
 else if(P=='furudi'||/^fard-/.test(P)){grp='lib';sub='furudi'}
 else if(P=='mulakhasati'||/^mulakhas-/.test(P)){grp='lib';sub='mulakhasati'}
