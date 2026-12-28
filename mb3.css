@@ -89,3 +89,26 @@ body.rd .mb-qz{margin:0 12px 20px}
 @media (min-width:1100px){body.rd .rd-nav{left:auto;width:min(760px,100%);right:50%;transform:translateX(50%)}body.rd .ix .u-cd.cur .bd,body.rd .rd-hd{max-width:760px;margin:0 auto}}
 .mb-cd .h{flex-wrap:wrap;justify-content:center}.mb-cd .h small{width:100%;text-align:center}
 body.rd .u-prac .mb-start{display:none}body.rd .u-prac{display:block!important}
+/* قراءة مريحة v3.1 */
+body.rd .ix .u-cd.cur .bd{font-size:16.5px;line-height:2.15;padding:4px 22px 120px;color:#2b3040}
+body.rd .bd p{margin:0 0 18px}
+body.rd .bd h4{font-family:Messiri,sans-serif;font-size:19px;color:#0f1f3d;margin:30px 0 10px}
+body.rd .bd b{font-weight:600;color:#0f1f3d}
+.ls-intro{background:#faf5e8;border-radius:16px;padding:16px 18px;margin:10px 0 22px}
+.ls-intro>b,.ls-ex>b,.ls-sum>b{display:block;font-family:Messiri,sans-serif;font-size:17px;color:#8a6a1f;margin-bottom:6px}
+.ls-intro p,.ls-sum p{margin:0!important}
+.ls-steps{list-style:none;padding:0;margin:0 0 18px}
+.ls-steps li{position:relative;padding:0 18px 0 0;margin-bottom:14px}
+.ls-steps li:before{content:"";position:absolute;right:0;top:.85em;width:7px;height:7px;border-radius:50%;background:#c8962e}
+.ls-ex{border:1px solid #f0e2bd;border-radius:16px;padding:16px 18px;margin:26px 0 18px}
+.ls-ex p{margin:0 0 14px!important}
+.ls-sum{background:#0f1f3d;color:#e9edf5;border-radius:16px;padding:16px 18px;margin:0 0 18px}
+.ls-sum>b{color:#f3dc9c}
+body.rd .u-trap{font-size:15px;line-height:2;padding:14px 16px}
+body.rd .u-tbl{font-size:14.5px;line-height:1.9}
+body.rd .u-tbl td,body.rd .u-tbl th{padding:10px 12px}
+.mb-box p,.mb-box li{line-height:2;font-size:15px}
+.mb-box li{margin-bottom:8px}
+.mb-t td,.mb-t th{padding:11px 12px;line-height:1.8}
+body.rd .mb-w{background:#fff!important;padding:0!important;margin:0 auto!important;border-radius:0!important;box-shadow:none!important}
+body.rd .bd .ls-sum b{color:#f3dc9c}body.rd .bd .ls-intro>b,body.rd .bd .ls-ex>b{color:#8a6a1f}
