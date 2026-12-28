@@ -40,7 +40,7 @@ function quiz(root){var T=window.MB_TESTS&&MB_TESTS[root.dataset.test];if(!T)ret
   var h='<div class="mb-q'+(ans[k]!==undefined?' done':'')+'"'+(S.ltr?' dir="ltr"':'')+'><div class="qh"><b>Q'+(k+1)+'</b><span>'+(pts(q)==1?'نقطة واحدة':pts(q)==2?'نقطتان':pts(q)+' نقط')+'</span></div>';
   if(q.v)h+='<div class="vg">'+q.v+'</div>';
   h+='<p class="qq">'+q.q+'</p>';
-  opts.forEach(function(o,j){var c='';if(ans[k]!==undefined){if(j===q.a)c=' ok';else if(j===ans[k])c=' no'}h+='<button class="o'+c+'" data-j="'+j+'"><i>'+L[j]+'</i><span>'+o+'</span></button>'});
+  opts.forEach(function(o,j){var c='';if(ans[k]!==undefined){if(j===q.a)c=' ok';else if(j===ans[k])c=' no'}h+='<button class="o'+c+'" data-j="'+j+'"><i>'+L[j]+'</i><span dir="auto">'+o+'</span></button>'});
   h+='<div class="ex"><b>'+(S.ltr?'✔ Réponse '+L[q.a]+'.':'✔ الجواب '+L[q.a]+'.')+'</b> '+(q.e||'')+'</div>';
   if(q.d)h+='<div class="tag">المجال: '+q.d+'</div>';
   h+='</div><div class="mb-nav"><button class="pv"'+(i?'':' disabled')+'>→ السابق</button>'+(i<Q.length-1?'<button class="nx g">التالي ←</button>':'<button class="fn g">إنهاء الاختبار</button>')+'</div>';
