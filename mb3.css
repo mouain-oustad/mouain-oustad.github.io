@@ -112,3 +112,4 @@ body.rd .u-tbl td,body.rd .u-tbl th{padding:10px 12px}
 .mb-t td,.mb-t th{padding:11px 12px;line-height:1.8}
 body.rd .mb-w{background:#fff!important;padding:0!important;margin:0 auto!important;border-radius:0!important;box-shadow:none!important}
 body.rd .bd .ls-sum b{color:#f3dc9c}body.rd .bd .ls-intro>b,body.rd .bd .ls-ex>b{color:#8a6a1f}
+body.mb #dsk-top{display:none!important}
