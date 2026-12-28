@@ -113,3 +113,18 @@ body.rd .u-tbl td,body.rd .u-tbl th{padding:10px 12px}
 body.rd .mb-w{background:#fff!important;padding:0!important;margin:0 auto!important;border-radius:0!important;box-shadow:none!important}
 body.rd .bd .ls-sum b{color:#f3dc9c}body.rd .bd .ls-intro>b,body.rd .bd .ls-ex>b{color:#8a6a1f}
 body.mb #dsk-top{display:none!important}
+.ls-fig{margin:14px 0 20px;text-align:center}.ls-fig .sv{width:100%;max-width:300px;height:auto}
+.ls-fig figcaption{font-size:13px;color:#8a8f99;margin-top:4px}
+.sv .t{font:700 15px Rubik,sans-serif;fill:#0f1f3d}.sv .m{font:500 12.5px Rubik,sans-serif;fill:#5a6070}.sv .g{fill:#b8862b;font-weight:700}
+.ls-exo{border:1.5px solid #e2b85c;border-radius:16px;padding:16px 18px;margin:0 0 18px;background:#fffdf7}
+.ls-exo>b{display:block;font-family:Messiri,sans-serif;font-size:17px;color:#8a6a1f;margin-bottom:8px}
+.ls-exo .ex{border-top:1px dashed #f0e2bd;padding-top:12px;margin-top:12px}.ls-exo .ex:first-of-type{border-top:none;margin-top:0;padding-top:0}
+.ls-exo .ex p{margin:0 0 8px!important}
+.ls-exo summary{cursor:pointer;display:inline-block;background:#0f1f3d;color:#f3dc9c;border-radius:10px;padding:5px 14px;font-size:13px;list-style:none}
+.ls-exo summary::-webkit-details-marker{display:none}
+.ls-exo details[open] summary{background:#c8962e;color:#fff}
+.ls-exo .sol{background:#f4f8f2;border-right:3px solid #2f9e63;border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15px}
+body.rd .bd .ls-exo>b{color:#8a6a1f}
+.ls-fig .sv{direction:ltr}.ls-exo .sol{display:block}
+[dir=ltr] .ls-steps li{padding:0 0 0 18px}[dir=ltr] .ls-steps li:before{right:auto;left:0}
+[dir=ltr] .ls-exo .sol{border-right:none;border-left:3px solid #2f9e63}
