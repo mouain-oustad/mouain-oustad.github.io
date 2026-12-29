@@ -128,3 +128,9 @@ body.rd .bd .ls-exo>b{color:#8a6a1f}
 .ls-fig .sv{direction:ltr}.ls-exo .sol{display:block}
 [dir=ltr] .ls-steps li{padding:0 0 0 18px}[dir=ltr] .ls-steps li:before{right:auto;left:0}
 [dir=ltr] .ls-exo .sol{border-right:none;border-left:3px solid #2f9e63}
+.mb-pane>.ix .u-cd{border:1px solid #f0e2bd;border-radius:16px;box-shadow:0 2px 10px #8a6a1f0d;margin-bottom:10px;background:#fff;overflow:hidden}
+.mb-pane>.ix .u-cd .h{display:flex;align-items:center;gap:12px;background:#fff;color:#0f1f3d;text-decoration:none;padding:13px 14px}
+.mb-pane>.ix .u-cd .h i{flex:none;display:grid;place-items:center;font-style:normal;font-weight:700;background:#0f1f3d;color:#f3dc9c;width:36px;height:36px;border-radius:11px;font-size:15px}
+.mb-pane>.ix .u-cd .h div{flex:1}.mb-pane>.ix .u-cd .h b{display:block;font-family:Messiri,sans-serif;font-size:16.5px;line-height:1.5}.mb-pane>.ix .u-cd .h small{color:#8a8f99;font-size:12px}
+.mb-pane>.ix .u-cd .h em{color:#c8962e;font-style:normal}
+.mb-pane>.mb-sec-t{margin-top:6px}

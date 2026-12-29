@@ -25,7 +25,13 @@ function fw(){$$('[data-fw]').forEach(function(b){b.onclick=function(){var el=do
  $$('[data-pdf]').forEach(function(b){b.onclick=function(){var el=document.getElementById(b.dataset.pdf);if(!el)return;var was=el.classList.contains('on');el.classList.add('on');var doc=$('.mb-doc',el)||el;var nm=(b.dataset.name||document.title.split('–')[0].trim())+' – معين الأستاذ';
   var t=b.textContent;b.textContent='… جارٍ التحضير';
   function done(){b.textContent=t;if(!was)el.classList.remove('on')}
-  if(window.PDFKIT&&PDFKIT.save){Promise.resolve(PDFKIT.save([doc],nm)).then(done,function(){done();print()})}else{done();print()}}})}
+  if(window.PDFKIT&&PDFKIT.save){var pp=pages(doc);Promise.resolve(PDFKIT.save(pp.list,nm)).then(function(){pp.rm();done()},function(){pp.rm();done();print()})}else{done();print()}}})}
+/* تقسيم الإطار إلى صفحات A4 حقيقية قبل التحويل إلى PDF */
+function pages(doc){var W=794,H=1123,host=document.createElement('div');host.className='mb-fw on';host.dir='rtl';host.style.cssText='position:absolute;left:-10000px;top:0;width:'+W+'px;display:block';document.body.appendChild(host);
+ var list=[];function np(){var p=document.createElement('div');p.className=doc.className;p.style.cssText='width:'+W+'px;height:'+H+'px;box-sizing:border-box;padding:38px 42px;overflow:hidden;background:#fff;font-size:14.5px;line-height:1.9;margin:0';host.appendChild(p);list.push(p);return p}
+ var pg=np(),kids=[].slice.call(doc.children);function put(c){pg.appendChild(c);if(pg.scrollHeight>H&&pg.children.length>1){pg.removeChild(c);pg=np();pg.appendChild(c)}}
+ kids.forEach(function(k){if(k.tagName=='TABLE'||k.querySelector&&k.querySelector('table')&&k.tagName!='DIV'){var t=k.tagName=='TABLE'?k:k.querySelector('table');var rows=[].slice.call(t.rows),hd=rows.shift();function nt(){var x=t.cloneNode(false);if(hd)x.appendChild(hd.cloneNode(true));return x}var cur=nt();put(cur);rows.forEach(function(r){var rc=r.cloneNode(true);cur.appendChild(rc);if(pg.scrollHeight>H){cur.removeChild(rc);pg=np();cur=nt();pg.appendChild(cur);cur.appendChild(rc)}})}else put(k.cloneNode(true))});
+ return{list:list,rm:function(){host.remove()}}}
 /* ---------- محرك الاختبار ---------- */
 var L='ABCDE',EOPT='جميع الأجوبة المقترحة أعلاه خاطئة',PEN=0.25;
 function flat(T){var out=[];T.s.forEach(function(s,si){s.q.forEach(function(q){out.push({q:q,si:si})})});return out}

@@ -5,6 +5,8 @@ A.forEach(function(c){var o=c.querySelector('[data-ok]');try{var v=JSON.parse(lo
 var q=new URLSearchParams(location.search).get('m'),h=location.hash.match(/^#m-(.+)/);
 if(!q&&h){q=h[1];try{history.replaceState(null,'',location.pathname+'?m='+q)}catch(e){}}
 if(!q)return;
+var TB={'mubarayat-tarbiya':'ulm','mubarayat-wadiya':'wad','mubarayat-qiyada':'qy','mubarayat-didactique-mihani':'did','mubarayat-didactique-taftish':'did'},sl=location.pathname.replace(/^\/|\.html$/g,'');
+try{var rf=document.referrer?new URL(document.referrer):null,mt=rf&&rf.host==location.host&&rf.pathname.match(/mubarayat-(mihani|idara|tawjih|taftish)/);if(mt)sessionStorage.setItem('mb.ret.'+sl,'mubarayat-'+mt[1]+(TB[sl]?'#'+TB[sl]:''));var rt=sessionStorage.getItem('mb.ret.'+sl);if(rt){var bb=document.querySelector('.rd-bar .mb-back');if(bb)bb.href=rt}}catch(e){}
 var i=A.findIndex(function(c){return c.dataset.id===q});if(i<0)return;
 var c=A[i],base=location.pathname,sec=(document.querySelector('.mb-top h1')||{}).textContent||'';
 document.body.classList.add('rd');c.classList.add('cur');
